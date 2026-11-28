@@ -2513,6 +2513,19 @@ class AppTest {
         onAllNodesWithTag("agenda-block")[0].assert(hasAnyDescendant(hasText("Schedule pickup", substring = true)))
     }
 
+    // [utest->dsn~due-menu~1]
+    @Test
+    fun aLongPressOnATaskOfTodayOpensTheMenuOfItsDueDate() = runDesktopComposeUiTest(width = 412, height = 760) {
+        storage.companions["calendar.txt"] = "2026-11-12 w46 Thu  10:00-11:00 Thank Mom @phone\n"
+        val controller = TodoController(Settings(view = "TODAY"), { storage }, today = { LocalDate(2026, 11, 12) }, minuteOfDay = { 9 * 60 })
+        setContent { App(controller, "todo.txt") }
+
+        onAllNodesWithTag("task")[0].performTouchInput { longClick() }
+        onNodeWithTag("due-menu").assertExists()
+        // Lifting the finger does not open the task.
+        onNodeWithTag("edit-dialog").assertDoesNotExist()
+    }
+
     // [utest->dsn~today-phone-day~1]
     @Test
     fun onAPhoneTodayShowsTheDayAsACalendarByItsSwitch() = runDesktopComposeUiTest(width = 412, height = 760) {
