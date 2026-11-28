@@ -74,6 +74,17 @@ Covers:
 
 Needs: dsn
 
+### Note on hover
+`req~note-preview~1`
+
+On a computer, the user reads the note of a task by resting the mouse on its card, follows a link in it, and ticks off an item of its checklist without opening the task.
+
+Covers:
+
+* `feat~extensions~1`
+
+Needs: dsn
+
 ### Images of a task
 `req~note-images~1`
 
@@ -997,6 +1008,21 @@ It stands first among the labels and has the color of the text, so that it is no
 Covers:
 
 * `req~note-checklist~1`
+
+Needs: impl, utest
+
+### Note on hover
+`dsn~note-preview~1`
+
+When the mouse rests 600 ms on a card whose task has a note that is not empty, the note is shown rendered in a popup 12 dp below the mouse, or above it where the window ends.
+It renders headings in bold, list items with a bullet, links that a click follows, and the items of a checklist with check boxes; other Markdown stays as it is written.
+The popup stays where it opened, so that the mouse can move into it, and closes 300 ms after the mouse left both the card and the popup.
+A click on an item of the checklist changes its mark in the file of the note at once, as the dialog would with *Save*: the popup has no *Save*, as the change is already done.
+A touch opens no popup, and neither does a pressed button, which starts a click or the drag of a card.
+
+Covers:
+
+* `req~note-preview~1`
 
 Needs: impl, utest
 

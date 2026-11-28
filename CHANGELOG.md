@@ -10,6 +10,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 ### Added
 
 - A task with the contexts of several members of a family, such as `Tidy the hallway @Anna @Ben`, stands with each of them in the family view, with *With* and the others below its text, and is done for all when one ticks it off. It is kept as one line in the `todo.txt` of the family instead of in the list of the first member, and its stars go to the member in whose column it is ticked off, whom the tag `doneby:` names.
+- Resting the mouse on a task with a note shows the note rendered below the mouse, with links that can be followed and a checklist that can be ticked off.
 
 ### Changed
 

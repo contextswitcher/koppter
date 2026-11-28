@@ -404,6 +404,14 @@ class ScreenshotTest {
             onNodeWithText("Pack the swimming bag", substring = true, useUnmergedTree = true).performClick()
             onNodeWithTag("edit-dialog").assertExists()
         }
+        screen("note-preview", extra = "Pack the swimming bag +Sport @home note:swm.md\n") {
+            storage.companions["notes/swm.md"] = "# Swimming course\n\n- [x] towel\n- [ ] goggles\n- [ ] shampoo\n\nTimes: [pool schedule](https://pool.example.org/schedule)\n- the locker needs a coin\n"
+            onNodeWithTag("list-switch").performClick()
+            onNodeWithTag("task-list").performScrollToNode(hasText("Pack the swimming bag", substring = true))
+            onNodeWithText("Pack the swimming bag", substring = true, useUnmergedTree = true).performMouseInput { moveTo(center) }
+            mainClock.advanceTimeBy(1_000)
+            onNodeWithTag("note-preview").assertExists()
+        }
         // [utest->dsn~latex-todos~1]
         screen("latex-todo", extra = "Cite the survey on remote work +Paper #latex tex:1x2y3z\n") {
             onNodeWithTag("list-switch").performClick()

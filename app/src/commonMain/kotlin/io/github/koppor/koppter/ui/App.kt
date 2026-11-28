@@ -262,6 +262,7 @@ fun App(
             LocalFineColor provides fineColor(controller.settings.theme, dark),
             LocalPlanOf provides controller::planOf,
             LocalChecklistOf provides controller::checklistOf,
+            LocalNoteAccess provides remember(controller) { NoteAccess(controller::noteOf) { entry, note -> controller.replace(entry, entry.task, note) } },
             LocalKeyboard provides keyboard,
             LocalPriorityNames provides controller.priorityNames,
             LocalLabelLinks provides controller.labelLinks,

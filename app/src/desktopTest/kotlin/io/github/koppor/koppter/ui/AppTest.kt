@@ -1056,6 +1056,24 @@ class AppTest {
         onNode(hasTestTag("label-checklist") and hasAnyDescendant(hasText("2/2")), useUnmergedTree = true).assertExists()
     }
 
+    // [utest->dsn~note-preview~1]
+    @Test
+    fun restingTheMouseOnATaskShowsItsNoteAndTicksOffAnItem() = runComposeUiTest {
+        storage.text = "Pack the bag note:abc.md\n"
+        storage.companions["notes/abc.md"] = "# Beach\n- [ ] towel\nsee [list](https://example.org)\n"
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
+        setContent { App(controller, "todo.txt") }
+
+        onNodeWithText("Pack the bag").performMouseInput { moveTo(center) }
+        mainClock.advanceTimeBy(1_000)
+        onNodeWithTag("note-preview").assertExists()
+        onNodeWithText("Beach").assertExists()
+        onNodeWithText("see list").assertExists()
+        onNodeWithTag("note-preview-item-1").performClick()
+        assertEquals("# Beach\n- [x] towel\nsee [list](https://example.org)\n", storage.companions["notes/abc.md"])
+        onNode(hasTestTag("label-checklist") and hasAnyDescendant(hasText("1/1")), useUnmergedTree = true).assertExists()
+    }
+
     // [utest->dsn~note-images~1]
     @Test
     fun anImageIsAttachedToTheNoteOfATaskAndShownInItsDialog() = runComposeUiTest {
