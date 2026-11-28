@@ -363,7 +363,7 @@ class TodoController(
     /** What the plans of the members are made from: a change of it means planning anew. */
     val memberPlanKey: Any
         get() = members.filter { timeMapsOf(it).isNotEmpty() }.map { member ->
-            Triple(member, memberConfigs[member], file.entries.map { it.task }.filter { !it.completed && Family.memberOf(it, members) == member })
+            Triple(member, memberConfigs[member], file.entries.map { it.task }.filter { !it.completed && member in Family.membersOf(it, members) })
         } to today()
 
     /**
@@ -1401,7 +1401,7 @@ class TodoController(
         guarded {
             val dates = if (file.entries.any { it.task.completed && it.task.completionDate == null }) (storage as? SyncingStorage)?.dates().orEmpty() else emptyMap()
             // The task of a list stays in its file: the ranking of its member counts it, and `done.txt` is that of the main file.
-            val archived = archive(file, dates, today) { Family.memberOf(it, members) != null }
+            val archived = archive(file, dates, today) { Family.membersOf(it, members).isNotEmpty() }
             if (archived != null) {
                 val done = files.readCompanion(DONE_FILE).orEmpty().lines().filter { it.isNotBlank() }
                 // Before the todo.txt file, so that a failure in between leaves a task in both files instead of in none;
@@ -1569,7 +1569,10 @@ class TodoController(
     fun plannedToday(entry: Entry): Boolean =
         !entry.task.completed && planBlocks.orEmpty().any { it.date == today() && it.text == planNames[entry] }
 
-    fun toggle(entry: Entry) {
+    /**
+     * @param by the member of the family in whose column the task is ticked off
+     */
+    fun toggle(entry: Entry, by: String? = null) {
         // [impl->dsn~latex-todos~1]
         if (!entry.task.completable) return
         // [impl->dsn~outlook-complete~1]
@@ -1589,7 +1592,11 @@ class TodoController(
             val task = if (entry.task.started != null) stopped(entry.task) else entry.task
             // [impl->dsn~stars~1]
             // The ranking needs the day on which a member completed a task.
-            var new = file.replace(index, task.complete(today(), settings.writeDates || Family.memberOf(task, members) != null))
+            val own = Family.membersOf(task, members)
+            // [impl->dsn~tasks-of-several-members~1]
+            // Of several members, the one in whose column the task is ticked off gets the stars.
+            val done = if (by != null && own.size > 1) task.withTag(Task.DONE_BY, by) else task
+            var new = file.replace(index, done.complete(today(), settings.writeDates || own.isNotEmpty()))
             // [impl->dsn~recurrence-on-completion~1]
             entry.task.nextOccurrence(today())?.let { new = new.add(it.created(today(), settings.writeDates)) }
             write(new, "Complete task: ${entry.task.description}")

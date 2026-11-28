@@ -68,9 +68,25 @@ class FamilyTest {
 
     // [utest->dsn~family-day~1]
     @Test
-    fun aTaskBelongsToTheFirstMemberWhoseContextItHas() {
-        assertEquals("ben", Family.memberOf(Task.parse("Mow the lawn @garden @ben>chores"), members))
-        assertNull(Family.memberOf(Task.parse("Buy milk @benjamin"), members))
+    fun aTaskBelongsToTheMembersWhoseContextItHas() {
+        assertEquals(listOf("ben"), Family.membersOf(Task.parse("Mow the lawn @garden @ben>chores"), members))
+        assertEquals(emptyList(), Family.membersOf(Task.parse("Buy milk @benjamin"), members))
+    }
+
+    // [utest->dsn~tasks-of-several-members~1]
+    @Test
+    fun aTaskOfSeveralMembersIsATaskOfEachAndGivesItsStarsToTheOneWhoDidIt() {
+        val open = entries("Tidy the hallway stars:2 @anna @ben")
+        assertEquals(listOf("Tidy the hallway"), Family.todos(open, "anna", members, today, today).map { it.task.description })
+        assertEquals(listOf("Tidy the hallway"), Family.todos(open, "ben", members, today, today).map { it.task.description })
+        assertEquals(emptyList(), Family.todos(open, "carl", members, today, today))
+
+        fun ranking(line: String) = Family.ranking(listOf(Task.parse(line)), members, RankingPeriod.DAY, today).joinToString { "${it.member} ${it.stars}" }
+        assertEquals("ben 2, anna 0, carl 0", ranking("x 2026-11-21 Tidy the hallway stars:2 @anna @ben doneby:ben"))
+        // Completed elsewhere than in the column of a member, the task does not say who did it.
+        assertEquals("anna 2, ben 2, carl 0", ranking("x 2026-11-21 Tidy the hallway stars:2 @anna @ben"))
+        // Reopened, nobody did it.
+        assertNull(Task.parse("x 2026-11-21 Tidy the hallway @anna @ben doneby:ben").reopen().tag(Task.DONE_BY))
     }
 
     // [utest->dsn~family-day~1]

@@ -80,7 +80,7 @@ internal suspend fun noteImage(bytes: ByteArray): ByteArray = FileKit.compressIm
 // [impl->dsn~shared-lists~1]
 internal fun Context.storageFor(settings: Settings, gitSetup: GitSetup): TodoStorage =
     // [impl->dsn~member-lists~1]
-    SharedLists.of(mainStorage(settings, gitSetup), gitSetup.listsWithMembers(settings.sharedLists, mainFile(settings, gitSetup))) { gitSetup.sharedListStorage(it, settings.committerName, settings.committerEmail) }
+    SharedLists.of(mainStorage(settings, gitSetup), gitSetup.listsWithMembers(settings.sharedLists, mainFile(settings, gitSetup)), gitSetup.parentsOfMembers(settings.sharedLists, mainFile(settings, gitSetup))) { gitSetup.sharedListStorage(it, settings.committerName, settings.committerEmail) }
 
 /** The main file where it is a file of the file system, as [mainStorage] tells; `null` for a document. */
 private fun Context.mainFile(settings: Settings, gitSetup: GitSetup): java.nio.file.Path? = when {

@@ -86,12 +86,21 @@ class GitSetup(private val directory: Path, private val ownKey: Boolean = true) 
      * @param mainFile the main file where it is a file of the file system; `null` for a document, which has no directories to look into
      */
     // [impl->dsn~member-lists~1]
-    fun listsWithMembers(sharedLists: String, mainFile: Path?): String {
-        fun members(file: Path?) = file?.let(::memberFiles).orEmpty().map { it.toString() }
-        // The rule of [sharedListStorage] tells a file from an address.
-        fun fileOf(entry: String): Path? = if (entry.endsWith(".txt")) runCatching { Path.of(entry) }.getOrNull() else sharedDirectoryFor(entry).resolve(TODO_FILE)
-        return (members(mainFile) + SharedLists.entries(sharedLists).flatMap { listOf(it) + members(fileOf(it)) }).joinToString("\n")
-    }
+    fun listsWithMembers(sharedLists: String, mainFile: Path?): String =
+        (members(mainFile) + SharedLists.entries(sharedLists).flatMap { listOf(it) + members(fileOf(it)) }).joinToString("\n")
+
+    /**
+     * The list in whose directory the list of each member lies, by the entries of [listsWithMembers]: the empty text for the main file.
+     * A task of several members is kept there.
+     */
+    // [impl->dsn~tasks-of-several-members~1]
+    fun parentsOfMembers(sharedLists: String, mainFile: Path?): Map<String, String> =
+        members(mainFile).associateWith { "" } + SharedLists.entries(sharedLists).flatMap { entry -> members(fileOf(entry)).map { it to entry } }
+
+    private fun members(file: Path?) = file?.let(::memberFiles).orEmpty().map { it.toString() }
+
+    // The rule of [sharedListStorage] tells a file from an address.
+    private fun fileOf(entry: String): Path? = if (entry.endsWith(".txt")) runCatching { Path.of(entry) }.getOrNull() else sharedDirectoryFor(entry).resolve(TODO_FILE)
 
     /** The todo.txt file of the clone of the main repository. */
     val repositoryFile: Path get() = repositoryDirectory.resolve(TODO_FILE)

@@ -22,9 +22,10 @@ import io.github.koppor.koppter.todotxt.noteImages
  * a change that would write into it fails, and nothing is written.
  *
  * @param lists the name of each list, which is its context, and its storage
+ * @param parents the name of the list in whose directory a list lies, for the list of a member; a list without an entry lies next to the main file
  */
 // [impl->dsn~shared-lists~1]
-class SharedLists(main: TodoStorage, lists: List<Pair<String, TodoStorage>>) : SyncingStorage, CompanionFiles {
+class SharedLists(main: TodoStorage, lists: List<Pair<String, TodoStorage>>, private val parents: Map<String, String> = emptyMap()) : SyncingStorage, CompanionFiles {
     /** The main file first, without a name: it has no context of its own. */
     private val sources = listOf("" to main) + lists
     private val separators = MutableList(sources.size) { "\n" }
@@ -167,10 +168,19 @@ class SharedLists(main: TodoStorage, lists: List<Pair<String, TodoStorage>>) : S
         touched += i
     }
 
-    /** The file that a task belongs to: the first shared list whose context it has, or the main file. */
+    /**
+     * The file that a task belongs to: the shared list whose context it has, or the main file.
+     * A task with the contexts of several lists is one line that all of them see, so completing it completes it for all:
+     * it goes, with these contexts, to the list in whose directory they all lie, which is the file of a family for its members, and otherwise to the main file.
+     * That list itself does not count among the several: its context is appended to every line that is read from it.
+     */
+    // [impl->dsn~tasks-of-several-members~1]
     private fun owner(task: String): Int {
         val contexts = Task.parse(task).contexts
-        return sources.indices.drop(1).firstOrNull { i -> contexts.any { it.isWithin(sources[i].first) } } ?: 0
+        val own = sources.drop(1).map { it.first }.filter { name -> contexts.any { it.isWithin(name) } }
+        val lists = own.filter { name -> own.none { parents[it] == name } }
+        val name = lists.singleOrNull() ?: lists.map { parents[it].orEmpty() }.distinct().singleOrNull().orEmpty()
+        return sources.indexOfFirst { it.first == name }.coerceAtLeast(0)
     }
 
     override fun version(): Any? = sources.map { it.second.version() }
@@ -276,12 +286,13 @@ class SharedLists(main: TodoStorage, lists: List<Pair<String, TodoStorage>>) : S
          * The main storage with the shared lists of the settings; the main storage alone without any.
          * Without files next to the main file, which a document on Android lacks, there is no place for the notes, so the lists are left out.
          *
+         * @param parents the entry of the list in whose directory the list of an entry lies, or the empty text for the main file
          * @param storageOf the storage of an entry of the setting
          */
-        fun of(main: TodoStorage, sharedLists: String, storageOf: (String) -> TodoStorage): TodoStorage {
+        fun of(main: TodoStorage, sharedLists: String, parents: Map<String, String> = emptyMap(), storageOf: (String) -> TodoStorage): TodoStorage {
             val entries = entries(sharedLists)
             if (entries.isEmpty() || main !is CompanionFiles) return main
-            return SharedLists(main, entries.map { name(it) to storageOf(it) })
+            return SharedLists(main, entries.map { name(it) to storageOf(it) }, parents.entries.associate { (list, parent) -> name(list) to if (parent.isEmpty()) "" else name(parent) })
         }
     }
 }

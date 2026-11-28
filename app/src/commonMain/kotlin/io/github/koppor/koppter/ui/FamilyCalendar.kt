@@ -86,7 +86,8 @@ fun FamilyCalendar(
     nowMinute: Int,
     period: RankingPeriod,
     onPeriod: (RankingPeriod) -> Unit,
-    onToggle: (Entry) -> Unit,
+    /** Ticks a task off, or reopens it, in the column of a member. */
+    onToggle: (Entry, String) -> Unit,
     onOpen: (Entry) -> Unit,
     onAdd: (String) -> Unit,
     /** Opens the times at which the tasks of a member are planned. */
@@ -154,7 +155,7 @@ fun FamilyCalendar(
                 )
             }
             val tasks: @Composable (Modifier) -> Unit = { modifier ->
-                MemberTasks(members.associateWith { Family.todos(entries, it, members, day, today) }, today, onToggle, onOpen, onAdd, onTimes, modifier)
+                MemberTasks(members.associateWith { Family.todos(entries, it, members, day, today) }, members, today, onToggle, onOpen, onAdd, onTimes, modifier)
             }
             // A window that is wider than high, such as a tablet or a phone held across, has few hours to give away:
             // the calendar keeps the height and the tasks stand beside it.
@@ -236,8 +237,9 @@ private fun MemberCalendars(
 @Composable
 private fun MemberTasks(
     tasks: Map<String, List<Entry>>,
+    members: List<String>,
     today: LocalDate,
-    onToggle: (Entry) -> Unit,
+    onToggle: (Entry, String) -> Unit,
     onOpen: (Entry) -> Unit,
     onAdd: (String) -> Unit,
     onTimes: (String) -> Unit,
@@ -255,7 +257,7 @@ private fun MemberTasks(
                         if (own.isEmpty()) {
                             Text("No tasks", Modifier.padding(horizontal = 12.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        for (entry in own) FamilyTask(entry, today, onToggle = { onToggle(entry) }, onOpen = { onOpen(entry) })
+                        for (entry in own) FamilyTask(entry, Family.membersOf(entry.task, members) - member, today, onToggle = { onToggle(entry, member) }, onOpen = { onOpen(entry) })
                     }
                 }
             }
@@ -288,7 +290,7 @@ private fun MemberHeader(member: String, onAdd: (() -> Unit)?, modifier: Modifie
 
 /** A task of a member: the box to tick it off, its text, which opens it, and the stars that it is worth. */
 @Composable
-private fun FamilyTask(entry: Entry, today: LocalDate, onToggle: () -> Unit, onOpen: () -> Unit) {
+private fun FamilyTask(entry: Entry, others: List<String>, today: LocalDate, onToggle: () -> Unit, onOpen: () -> Unit) {
     val task = entry.task
     Row(Modifier.fillMaxWidth().clickable(onClick = onOpen).testTag("family-task"), verticalAlignment = Alignment.CenterVertically) {
         DoneBox(task, onToggle, "family-toggle")
@@ -300,6 +302,11 @@ private fun FamilyTask(entry: Entry, today: LocalDate, onToggle: () -> Unit, onO
                 textDecoration = if (task.completed) TextDecoration.LineThrough else null,
                 color = if (task.completed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             )
+            // [impl->dsn~tasks-of-several-members~1]
+            // Without it, nothing says that ticking the task off takes it from the column of somebody else as well.
+            if (others.isNotEmpty()) {
+                Text("With ${others.joinToString()}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("family-with"))
+            }
             // In words: a color alone does not say what is wrong with the task.
             if (task.isOverdue(today)) {
                 Text("Overdue since ${task.deadline ?: task.due}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("family-overdue"))

@@ -41,8 +41,17 @@ data class Appointment(val span: Span, val entry: Entry)
  * Completing a task gives its member the stars of the task.
  */
 object Family {
-    /** The member that a task belongs to: the first one whose context, or a level below it, the task has. */
-    fun memberOf(task: Task, members: List<String>): String? = members.firstOrNull { member -> task.contexts.any { it.isWithin(member) } }
+    /** The members that a task belongs to: those whose context, or a level below it, the task has. */
+    // [impl->dsn~tasks-of-several-members~1]
+    fun membersOf(task: Task, members: List<String>): List<String> = members.filter { member -> task.contexts.any { it.isWithin(member) } }
+
+    /**
+     * The members who get the stars of a completed task: the one who ticked it off, if the task says so, and otherwise all its members,
+     * as a task of several that is completed elsewhere than in the column of a member does not say who did it.
+     */
+    // [impl->dsn~tasks-of-several-members~1]
+    fun doersOf(task: Task, members: List<String>): List<String> =
+        membersOf(task, members).let { own -> own.filter { it.equals(task.tag(Task.DONE_BY), ignoreCase = true) }.ifEmpty { own } }
 
     /**
      * The members by the stars of the tasks that they completed in the period that holds [day], the most stars first.
@@ -52,7 +61,7 @@ object Family {
     fun ranking(tasks: List<Task>, members: List<String>, period: RankingPeriod, day: LocalDate): List<Rank> {
         val start = period.start(day)
         val stars = members.associateWith { member ->
-            tasks.filter { task -> task.completed && task.completionDate?.let(period::start) == start && memberOf(task, members) == member }.sumOf { it.stars }
+            tasks.filter { task -> task.completed && task.completionDate?.let(period::start) == start && member in doersOf(task, members) }.sumOf { it.stars }
         }
         return members.sortedByDescending { stars.getValue(it) }.map { member ->
             Rank(member, stars.getValue(member), 1 + stars.values.count { it > stars.getValue(member) })
@@ -85,9 +94,10 @@ object Family {
         val (named, hidden) = blocks.mapNotNull { block ->
             val travel = block.text.startsWith(TRAVEL)
             val task = tasks[block.text.removePrefix(TRAVEL)]
-            when (task?.let { memberOf(it, members) }) {
-                null -> block.copy(text = CalendarTxt.BUSY)
-                member -> block.copy(text = "${CalendarTxt.BUSY}: ${if (travel) TRAVEL else ""}${task.description}")
+            val own = task?.let { membersOf(it, members) }.orEmpty()
+            when {
+                own.isEmpty() -> block.copy(text = CalendarTxt.BUSY)
+                member in own -> block.copy(text = "${CalendarTxt.BUSY}: ${if (travel) TRAVEL else ""}${task!!.description}")
                 else -> null
             }
         }.partition { it.text != CalendarTxt.BUSY }
@@ -108,7 +118,7 @@ object Family {
     fun planned(entries: List<Entry>, member: String, members: List<String>, config: PlanConfig, blocks: List<TextBlock>, today: LocalDate, days: Int): List<TextBlock> {
         val busy = blocks.filterNot { it.text.startsWith("${CalendarTxt.PLANNED}: ") }.groupBy({ it.date }) { it.span }
         val until = today.plus(DatePeriod(days = days))
-        return plan(entries.filter { memberOf(it.task, members) == member }, config, busy, today, 0).blocks
+        return plan(entries.filter { member in membersOf(it.task, members) }, config, busy, today, 0).blocks
             .filter { it.entry.task.at == null && it.date <= until }
             .map { TextBlock(it.date, it.span, "${CalendarTxt.PLANNED}: ${if (it.travel) TRAVEL else ""}${it.entry.task.description}") }
     }
@@ -116,7 +126,7 @@ object Family {
     /** The tasks of a member that have a time on the day, completed or not, each for its duration or for [DEFAULT_DURATION]. */
     // [impl->dsn~family-day~1]
     fun appointments(entries: List<Entry>, member: String, members: List<String>, day: LocalDate): List<Appointment> =
-        entries.filter { isAppointment(it.task, day) && memberOf(it.task, members) == member }.map { entry ->
+        entries.filter { isAppointment(it.task, day) && member in membersOf(it.task, members) }.map { entry ->
             val start = entry.task.at!!
             Appointment(Span(start, minOf(start + (entry.task.duration ?: DEFAULT_DURATION).inWholeMinutes.toInt(), MINUTES_PER_DAY)), entry)
         }.sortedBy { it.span.start }
@@ -133,7 +143,7 @@ object Family {
         entries.filter { entry ->
             val task = entry.task
             when {
-                memberOf(task, members) != member || isAppointment(task, day) -> false
+                member !in membersOf(task, members) || isAppointment(task, day) -> false
                 task.completed -> task.completionDate == day
                 task.threshold.let { it != null && it > day } -> false
                 else -> task.due == day || day == today && task.due.let { it == null || it < day }

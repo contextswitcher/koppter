@@ -76,6 +76,37 @@ class SharedListsTest {
         assertFailsWith<IllegalStateException> { lists.writeCompanionOf("elsewhere", "calendar.txt", "", "Nothing") }
     }
 
+    // [utest->dsn~tasks-of-several-members~1]
+    @Test
+    fun aTaskWithTheContextsOfSeveralListsStaysInTheMainFile() {
+        val main = Memory()
+        val anna = Memory()
+        val ben = Memory()
+        val lists = SharedLists(main, listOf("anna" to anna, "ben" to ben))
+        lists.read()
+        lists.write("Tidy the hallway @anna @ben\nFeed the cat @anna\n", "Add tasks")
+        assertEquals("Tidy the hallway @anna @ben\n", main.text)
+        assertEquals("Feed the cat\n", anna.text)
+        assertEquals("", ben.text)
+    }
+
+    // [utest->dsn~tasks-of-several-members~1]
+    @Test
+    fun aTaskOfSeveralMembersGoesToTheListInWhoseDirectoryTheirListsLie() {
+        val main = Memory()
+        val family = Memory()
+        val lists = SharedLists(main, listOf("family" to family, "anna" to Memory(), "ben" to Memory()), mapOf("anna" to "family", "ben" to "family"))
+        lists.read()
+        lists.write("Tidy the hallway @anna @ben\n", "Add a task")
+        assertEquals("", main.text)
+        assertEquals("Tidy the hallway @anna @ben\n", family.text)
+        // Read from there, the line has the context of that list as well, and stays where it is.
+        assertEquals("Tidy the hallway @anna @ben @family\n", lists.read())
+        lists.write("x Tidy the hallway @anna @ben @family doneby:ben\n", "Complete the task")
+        assertEquals("x Tidy the hallway @anna @ben doneby:ben\n", family.text)
+        assertEquals("", main.text)
+    }
+
     @Test
     fun theTasksOfASharedListAreShownWithItsContext() {
         assertEquals("Call Mom @phone\nBuy milk @household\nClean @kitchen @household\n", lists.read())

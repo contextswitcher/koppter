@@ -206,7 +206,7 @@ fun main(args: Array<String>) {
             // [impl->dsn~shared-lists~1]
             // [impl->dsn~member-lists~1]
             val mainFile = mainFileOf(settings)
-            SharedLists.of(main, gitSetup.listsWithMembers(settings.sharedLists, mainFile)) { gitSetup.sharedListStorage(it, settings.committerName, settings.committerEmail) }
+            SharedLists.of(main, gitSetup.listsWithMembers(settings.sharedLists, mainFile), gitSetup.parentsOfMembers(settings.sharedLists, mainFile)) { gitSetup.sharedListStorage(it, settings.committerName, settings.committerEmail) }
         },
         saveSettings = settingsFile::save,
         today = { java.time.LocalDate.now().let { LocalDate(it.year, it.monthValue, it.dayOfMonth) } },

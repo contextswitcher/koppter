@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Calendar Versioning](https://calver.org/) with the scheme `YYYY-0M-0D`.
 
+## [Unreleased]
+
+### Added
+
+- A task with the contexts of several members of a family, such as `Tidy the hallway @Anna @Ben`, stands with each of them in the family view, with *With* and the others below its text, and is done for all when one ticks it off. It is kept as one line in the `todo.txt` of the family instead of in the list of the first member, and its stars go to the member in whose column it is ticked off, whom the tag `doneby:` names.
+
 ## [2026-11-26] - 2026-11-26
 
 ### Added

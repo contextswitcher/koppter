@@ -78,6 +78,18 @@ Covers:
 
 Needs: dsn
 
+### Tasks of several members
+`req~tasks-of-several-members~1`
+
+A task that names several members stands with each of them, and it is done for all of them when one of them ticks it off.
+Its stars go to the member who ticked it off.
+
+Covers:
+
+* `feat~family~1`
+
+Needs: dsn
+
 ## Design
 
 ### Stars and ranking
@@ -99,7 +111,7 @@ Needs: impl, utest
 ### Members, their tasks and appointments
 `dsn~family-day~1`
 
-The members are the names of the lists of `SharedLists` in their order (`SharedLists.names`), which `TodoController.members` holds; `Family.memberOf` gives the first member whose context, or a level below it, a task has.
+The members are the names of the lists of `SharedLists` in their order (`SharedLists.names`), which `TodoController.members` holds; `Family.membersOf` gives the members whose context, or a level below it, a task has.
 `Family.appointments` gives the tasks of a member with a fixed time (`at:`) whose due date is the day, completed or not, each for its duration or for 30 minutes.
 `Family.todos` gives the other tasks of a member for a day in the order of the list: the open ones that are due on the day, on the current day also the overdue ones and those without a due date, without those before their start date; behind them the tasks that were completed on the day.
 `SharedLists.readCompanionOf` reads the `calendar.txt` next to the list of a member, whose blocks `TodoController.blocksOf` holds; they are read with the configuration, so that a synchronization updates them.
@@ -214,5 +226,24 @@ The answers to the flow: the times are set rarely, so the button is a word besid
 Covers:
 
 * `req~member-plan~1`
+
+Needs: impl, utest
+
+### One line for a task of several members
+`dsn~tasks-of-several-members~1`
+
+`SharedLists` writes a line with the contexts of several lists, with these contexts, into the list in whose directory these lists lie, so that it is one line that every member has: the main file for the members next to it, and the shared list of the family on a device with a main file of its own.
+`GitSetup.parentsOfMembers` names that list for each member, and a list that is named among the several only because the line was read from it does not count.
+Lists that lie in no common directory leave the line in the main file.
+`Family.todos`, `Family.appointments` and `Family.planned` take a task for each member that `Family.membersOf` gives.
+The row of such a task in the family view says below its text whom it is shared with, as *With* and the other members, so that it is seen that ticking it off takes it from their columns as well.
+`TodoController.toggle` is told the member in whose column the box is ticked and writes that member as the tag `doneby:` of a task of several members; `Task.reopen` removes the tag.
+`Family.doersOf` gives the members who get the stars of a completed task: the one that the tag names, and without the tag, or with a name that is none of its members, all its members; `Family.ranking` counts with it.
+The answers to the flow: ticking is what is done most and is the box that every task has; it takes effect at once and the same box in the column of any of the members undoes it; a failure to write shows as any other; nothing is kept in the settings; on a phone, the label is text and needs no hover.
+
+Covers:
+
+* `req~tasks-of-several-members~1`
+* `adr~task-of-several-members~1`
 
 Needs: impl, utest

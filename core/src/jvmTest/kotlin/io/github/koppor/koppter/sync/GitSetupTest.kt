@@ -49,6 +49,8 @@ class GitSetupTest {
             listOf(anna, ben, household, guest, "git@example.org:us/flat.git").joinToString("\n"),
             setup.listsWithMembers("$household\ngit@example.org:us/flat.git", main),
         )
+        // [utest->dsn~tasks-of-several-members~1]
+        assertEquals(mapOf("$anna" to "", "$ben" to "", "$guest" to "$household"), setup.parentsOfMembers("$household\ngit@example.org:us/flat.git", main))
         // A document of Android has no directories to look into.
         assertEquals("", setup.listsWithMembers("", null))
     }

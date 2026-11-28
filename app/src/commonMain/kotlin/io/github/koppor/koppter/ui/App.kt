@@ -632,12 +632,13 @@ controller::search,
                             val running = controller.running
                             val clock: (Entry) -> Unit = { if (it == running) controller.stop(it) else controller.start(it) }
                             // [impl->dsn~replan-on-completion~1]
-                            val toggle: (Entry) -> Unit = { entry ->
+                            val toggleBy: (Entry, String?) -> Unit = { entry, by ->
                                 val replan = controller.plannedToday(entry)
-                                controller.toggle(entry)
+                                controller.toggle(entry, by)
                                 val settings = controller.planSettings
                                 if (replan && settings != null) scope.launch { controller.planWithCalendars(settings, controller.calendars) }
                             }
+                            val toggle: (Entry) -> Unit = { toggleBy(it, null) }
                             // [impl->dsn~outlook-appointments~1]
                             val appointmentScope = rememberCoroutineScope()
                             val sidelineWords = controller.sidelineWords
@@ -693,7 +694,7 @@ controller::search,
                             } else if (controller.view == View.FAMILY) {
                                 FamilyCalendar(
                                     controller.file.entries, controller.members, controller::blocksOf, controller.today(), minute,
-                                    controller.rankingPeriod, { controller.rankingPeriod = it }, toggle, open,
+                                    controller.rankingPeriod, { controller.rankingPeriod = it }, toggleBy, open,
                                     onAdd = { editing = Editing(null, context = it) },
                                     onTimes = { timesOf = it },
                                     problems = controller.absenceProblems,

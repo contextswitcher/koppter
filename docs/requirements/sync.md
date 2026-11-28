@@ -394,7 +394,7 @@ Needs: impl, utest
 
 `SharedLists` is a storage that combines the storage of the main file with one storage per shared list, each a `GitStorage` or a `FileStorage` as for the main file, or the storage of a clone by its address.
 It reads the lines of the main file, followed by those of each list with the context of the list appended (`SharedLists.shown`), unless the line has that context or a level below it.
-On a write, it gives each line that has the context of a list, or a level below it, to the first such list without the context (`SharedLists.stripped`), and every other line to the main file.
+On a write, it gives each line that has the context of one list, or a level below it, to that list without the context (`SharedLists.stripped`), and every other line to the main file; a line with the contexts of several lists goes where `dsn~tasks-of-several-members~1` says.
 A line without a task, such as a blank line, goes with the next line that has one, as it usually heads it, and at the end of the text with the line above.
 It writes only the files whose lines changed or whose companion files were written.
 A note that does not exist yet waits until the line that names it is written and goes to the file of that line, with the images that it shows.

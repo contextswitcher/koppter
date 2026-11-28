@@ -186,7 +186,9 @@ data class Task(
             priority = kept,
             completionDate = null,
             body = if (kept == null) body else tokens.filterNot { it == "$PRIORITY:$kept" }.joinToString(" "),
-        )
+            // [impl->dsn~tasks-of-several-members~1]
+            // Who did the task is said anew when it is completed again. Only then: removing a tag puts the line into the order of the edit dialog.
+        ).let { if (it.tag(DONE_BY) == null) it else it.withTag(DONE_BY, null) }
     }
 
     /**
@@ -301,6 +303,9 @@ data class Task(
         const val SPENT = "spent"
         const val STARTED = "started"
         const val STARS = "stars"
+
+        /** The member of a family who completed a task of several members. */
+        const val DONE_BY = "doneby"
 
         /** As topydo writes dependencies: a task with [ID] waits for the tasks whose [PARENT] has the same value. */
         const val ID = "id"

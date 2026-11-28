@@ -4215,6 +4215,24 @@ class AppTest {
         onNodeWithText("Do the homework").assertExists()
     }
 
+    // [utest->dsn~tasks-of-several-members~1]
+    @Test
+    fun aTaskOfSeveralMembersStandsInTheColumnOfEachAndGivesItsStarsToTheOneInWhoseColumnItIsTickedOff() = runComposeUiTest {
+        storage.text = "Tidy the hallway @anna @ben stars:2\n"
+        val controller = TodoController(Settings(view = "FAMILY"), { SharedLists(storage, listOf("anna" to MemoryStorage(""), "ben" to MemoryStorage(""))) }, today = { LocalDate(2026, 11, 12) })
+        setContent { App(controller, "todo.txt") }
+
+        onAllNodesWithText("Tidy the hallway").assertCountEquals(2)
+        onNode(hasTestTag("family-with") and hasAnyAncestor(hasTestTag("family-tasks-ben")), useUnmergedTree = true).assertTextEquals("With anna")
+        onNode(hasTestTag("family-toggle") and hasAnyAncestor(hasTestTag("family-tasks-ben"))).performClick()
+        assertEquals("x 2026-11-12 Tidy the hallway @anna @ben stars:2 doneby:ben\n", storage.text)
+        onNodeWithTag("family-rank-ben").assertTextEquals("1. ben 2")
+        onNodeWithTag("family-rank-anna").assertTextEquals("2. anna 0")
+        // The one line is done for both, and either of them reopens it.
+        onNode(hasTestTag("family-toggle") and hasAnyAncestor(hasTestTag("family-tasks-anna"))).assertIsOn().performClick()
+        assertEquals("Tidy the hallway @anna @ben stars:2\n", storage.text)
+    }
+
     private fun ComposeUiTest.startFamily() {
         val anna = MemoryStorage("Feed the cat\n").apply { companions["calendar.txt"] = "2026-11-12 w46 Thu  08:00-13:00 Absent\n" }
         val controller = TodoController(Settings(view = "FAMILY"), { SharedLists(storage, listOf("anna" to anna, "ben" to MemoryStorage("Mow the lawn\n"))) }, today = { LocalDate(2026, 11, 12) })

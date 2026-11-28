@@ -535,7 +535,7 @@ class ScreenshotTest {
             onNodeWithTag("edit-before-add").performScrollTo()
         }
         // On a phone, the switch lies outside of the row of the switches until it is scrolled there.
-        screen("family", members = true) { onNodeWithTag("family-switch").performScrollTo().performClick() }
+        screen("family", members = true, extra = "Tidy the hallway @Anna @Ben stars:2 due:2026-11-12") { onNodeWithTag("family-switch").performScrollTo().performClick() }
         screen("family-times", members = true) {
             onNodeWithTag("family-switch").performScrollTo().performClick()
             onNodeWithTag("family-times-Anna").performScrollTo().performClick()
