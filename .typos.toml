@@ -11,3 +11,5 @@ mitf = "mitf"
 nd = "nd"
 # "Caf" stands before the character reference of the "é" of "Café" in a test of page titles
 Caf = "Caf"
+# "fixe" is the second word of "jour fixe", a regular meeting, in the tests of the events on the sideline
+fixe = "fixe"
