@@ -7,6 +7,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ## [Unreleased]
 
+### Added
+
+- Resting the mouse on a task with a note shows the note rendered below the mouse, with links that can be followed and a checklist that can be ticked off.
+
 ### Changed
 
 - The button of the templates shows an icon, a plus on a stack of pages, in place of the text *++*.
