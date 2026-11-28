@@ -7,6 +7,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ## [Unreleased]
 
+### Changed
+
+- The button of the templates shows an icon, a plus on a stack of pages, in place of the text *++*.
+
 ### Fixed
 
 - A long press on a task in *Today* opens the menu of its due date on a touch screen.
