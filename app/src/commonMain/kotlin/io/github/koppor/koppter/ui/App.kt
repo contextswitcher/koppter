@@ -542,7 +542,7 @@ controller::search,
                 if (wideNow && controller.view != View.FAMILY) {
                     BarButton(Icons.Default.Add, "New task", "new-task") { editing = Editing(null) }
                     // [impl->dsn~templates~1]
-                    if (controller.canSchedule) TemplateButton { templates = controller.templates() }
+                    if (controller.canSchedule) BarButton(TemplateIcon, TEMPLATE_BUTTON, "new-from-template") { templates = controller.templates() }
                 }
                 // [impl->dsn~restart-to-update~1]
                 // Words, as no icon tells that the application ends and comes back.
@@ -588,7 +588,7 @@ controller::search,
                             }
                             // [impl->dsn~templates~1]
                             if (controller.canSchedule) SmallFloatingActionButton(onClick = { templates = controller.templates() }, modifier = Modifier.testTag("new-from-template")) {
-                                Text("++", Modifier.semantics { contentDescription = TEMPLATE_BUTTON })
+                                Icon(TemplateIcon, contentDescription = TEMPLATE_BUTTON)
                             }
                         }
                     }
@@ -967,18 +967,15 @@ private fun Modifier.sidewaysScroll(): Modifier {
     }.horizontalScroll(state)
 }
 
-/** The button of the templates beside the one of a new task: two signs, as one stands for one new task. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TemplateButton(onClick: () -> Unit) {
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
-        tooltip = { PlainTooltip { Text(TEMPLATE_BUTTON) } },
-        state = rememberTooltipState(),
-    ) {
-        TextButton(onClick = onClick, modifier = Modifier.testTag("new-from-template").semantics { contentDescription = TEMPLATE_BUTTON }) { Text("++") }
-    }
-}
+/**
+ * The icon of the templates beside the one of a new task: a plus on a stack of pages, as a template adds several tasks.
+ * It is Material's "library_add", which the core set of icons lacks.
+ */
+private val TemplateIcon: ImageVector = ImageVector.Builder("LibraryAdd", 24.dp, 24.dp, 24f, 24f)
+    .addPath(
+        addPathNodes("M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9h-4v4h-2v-4H9V9h4V5h2v4h4v2z"),
+        fill = SolidColor(Color.Black),
+    ).build()
 
 private const val TEMPLATE_BUTTON = "New tasks from a template"
 

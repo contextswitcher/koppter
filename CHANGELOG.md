@@ -11,6 +11,20 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 - A task with the contexts of several members of a family, such as `Tidy the hallway @Anna @Ben`, stands with each of them in the family view, with *With* and the others below its text, and is done for all when one ticks it off. It is kept as one line in the `todo.txt` of the family instead of in the list of the first member, and its stars go to the member in whose column it is ticked off, whom the tag `doneby:` names.
 
+### Changed
+
+- The button of the templates shows an icon, a plus on a stack of pages, in place of the text *++*.
+
+### Fixed
+
+- A long press on a task in *Today* opens the menu of its due date on a touch screen.
+
+## [2026-11-27] - 2026-11-27
+
+### Changed
+
+- The settings take the height of the window, so that the dialog keeps its size when another tab is shown.
+
 ## [2026-11-26] - 2026-11-26
 
 ### Added
@@ -464,6 +478,8 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - The release of a day on GitHub carries the signed Android application as an APK file.
 - Project infrastructure: Gradle build with a Kotlin Multiplatform `core` module, requirements tracing, decision records and continuous integration.
 
+[Unreleased]: https://github.com/contextswitcher/koppter/compare/v2026-11-27...HEAD
+[2026-11-27]: https://github.com/contextswitcher/koppter/compare/v2026-11-26...v2026-11-27
 [2026-11-26]: https://github.com/contextswitcher/koppter/compare/v2026-11-25...v2026-11-26
 [2026-11-25]: https://github.com/contextswitcher/koppter/compare/v2026-11-24...v2026-11-25
 [2026-11-24]: https://github.com/contextswitcher/koppter/compare/v2026-11-23...v2026-11-24

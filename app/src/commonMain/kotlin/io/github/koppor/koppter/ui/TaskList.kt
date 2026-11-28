@@ -15,6 +15,7 @@ import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.DisposableEffect
@@ -29,6 +30,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
@@ -313,7 +316,7 @@ private fun DragMarks(state: CardDrag<*>, description: String?, line: Pair<Rect,
 // [impl->dsn~task-card~1]
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TaskCard(entry: Entry, today: LocalDate, onToggle: () -> Unit, onOpen: () -> Unit, trailing: @Composable () -> Unit = {}) {
+fun TaskCard(entry: Entry, today: LocalDate, onToggle: () -> Unit, onOpen: () -> Unit, longPress: Boolean = false, trailing: @Composable () -> Unit = {}) {
     val task = entry.task
     var dueMenu by remember { mutableStateOf(false) }
     // Where the secondary click was, in the coordinates of the card; `null` while the menu belongs to the label of the due date.
@@ -328,6 +331,23 @@ fun TaskCard(entry: Entry, today: LocalDate, onToggle: () -> Unit, onOpen: () ->
                     menuAt = event.changes.first().position.round()
                     dueMenu = true
                 }
+            }
+        }
+    }.pointerInput(longPress) {
+        // A touch screen has no secondary button; where a long press does not pick up the card, it opens the menu.
+        if (longPress) awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            if (down.type == PointerType.Mouse) return@awaitEachGesture
+            try {
+                withTimeout(viewConfiguration.longPressTimeoutMillis) { waitForUpOrCancellation(PointerEventPass.Initial) }
+            } catch (_: PointerEventTimeoutCancellationException) {
+                menuAt = down.position.round()
+                dueMenu = true
+                // The rest of the touch is taken, so that lifting the finger does not open the task.
+                do {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    event.changes.forEach { it.consume() }
+                } while (event.changes.any { it.pressed })
             }
         }
     }

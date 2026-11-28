@@ -1716,6 +1716,19 @@ class AppTest {
         onNodeWithTag("calendar-appointment", useUnmergedTree = true).assertHasNoClickAction()
     }
 
+    // [utest->dsn~settings-dialog~1]
+    @Test
+    fun theSettingsKeepTheirSizeWhenAnotherTabIsShown() = runDesktopComposeUiTest(width = 1280, height = 720) {
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) }, outlook = FakeOutlook(blocks = 7))
+        setContent { App(controller, "todo.txt") }
+        onNodeWithTag("open-settings").performClick()
+        val file = onNodeWithTag("settings-dialog").getBoundsInRoot()
+        for (tab in listOf("tasks", "colors", "integrations")) {
+            onNodeWithTag("settings-tab-$tab").performClick()
+            assertEquals(file, onNodeWithTag("settings-dialog").getBoundsInRoot(), tab)
+        }
+    }
+
     // [utest->dsn~outlook-clear~1]
     @Test
     fun theBlocksOfKoppterAreRemovedFromOutlookAfterTheUserConfirmedTheirNumber() = runComposeUiTest {
@@ -2498,6 +2511,19 @@ class AppTest {
         val tops = onAllNodesWithTag("agenda-block").fetchSemanticsNodes().map { it.boundsInRoot.top }
         assertEquals(tops.sorted(), tops)
         onAllNodesWithTag("agenda-block")[0].assert(hasAnyDescendant(hasText("Schedule pickup", substring = true)))
+    }
+
+    // [utest->dsn~due-menu~1]
+    @Test
+    fun aLongPressOnATaskOfTodayOpensTheMenuOfItsDueDate() = runDesktopComposeUiTest(width = 412, height = 760) {
+        storage.companions["calendar.txt"] = "2026-11-12 w46 Thu  10:00-11:00 Thank Mom @phone\n"
+        val controller = TodoController(Settings(view = "TODAY"), { storage }, today = { LocalDate(2026, 11, 12) }, minuteOfDay = { 9 * 60 })
+        setContent { App(controller, "todo.txt") }
+
+        onAllNodesWithTag("task")[0].performTouchInput { longClick() }
+        onNodeWithTag("due-menu").assertExists()
+        // Lifting the finger does not open the task.
+        onNodeWithTag("edit-dialog").assertDoesNotExist()
     }
 
     // [utest->dsn~today-phone-day~1]

@@ -947,7 +947,7 @@ A heading of another level, such as the title `# Templates`, ends the template a
 Each further line that does not start with a blank is a task of the template in the notation of todo.txt, as a list item `- …` or as a plain line, and the indented lines below a task are its note, without the indentation of their first line.
 A separator such as `---` between two templates is allowed and ignored.
 A line that starts with `#` without a blank, such as a hashtag, is a task.
-For a storage with companion files, the button `++` stands right of the button `+` of a new task, on a phone among the floating buttons and in a wide window in the row of the views.
+For a storage with companion files, the button with a plus on a stack of pages stands right of the button `+` of a new task, on a phone among the floating buttons and in a wide window in the row of the views.
 It opens a dialog that lists the templates with the descriptions of their tasks, a single template already chosen, and the due date and time for all tasks, both optional, with the days of the due chips; *Add* names the number of tasks.
 Without `templates.txt`, the dialog says where the templates are kept and shows an example.
 *Add* adds all tasks of the template in one change `Add template: <name>`, each with the chosen `due:` and `dueby:` in place of its own, and each note in a file of its own with a new name.
