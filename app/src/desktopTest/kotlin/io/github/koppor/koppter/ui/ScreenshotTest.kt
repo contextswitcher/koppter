@@ -494,6 +494,11 @@ class ScreenshotTest {
             if (width < 840) onNodeWithTag("open-search").performClick()
             onNodeWithTag("filter-text").performTextInput("photos")
         }
+        screen("list-filtered") {
+            if (width < 840) onNodeWithTag("open-search").performClick()
+            onNodeWithTag("filter-text").performTextInput("photos")
+            if (width < 840) onNodeWithTag("filter-close").performClick()
+        }
         screen("filter-search") {
             if (width < 840) onNodeWithTag("open-search").performClick()
             onNodeWithTag("filter-contexts-search").performScrollTo().performTextInput("o")

@@ -896,6 +896,19 @@ Covers:
 
 Needs: impl, utest
 
+### Sign of an active filter
+`dsn~filter-active~1`
+
+In a narrower window, the drawer hides the criteria of the filter, so the search button tells whether they narrow the list.
+While the filter differs from its default or *Top* or *Next* is on, which is when *Clear all* is enabled, the button has the accent color of a selected switch, and its description for a screen reader adds that a filter is active.
+A wide window shows the criteria beside the list and has no such sign.
+
+Covers:
+
+* `req~filter-panel~1`
+
+Needs: impl, utest
+
 ### Matches of the filter text in the drawer
 `dsn~filter-matches~1`
 
