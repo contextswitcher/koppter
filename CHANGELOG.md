@@ -10,6 +10,8 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 ### Changed
 
 - On a phone, the search button has the accent color while a filter narrows the list.
+- A long press on a task opens its menu in the list and on the board as well, once the finger is lifted; a finger that moves instead drags the task.
+- *Focus in Outlook* and the click on the label *Outlook* are offered only where Outlook can be reached, not on Android.
 
 ## [2026-11-28] - 2026-11-28
 

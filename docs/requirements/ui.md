@@ -641,7 +641,8 @@ Choosing a day calls `TodoController.setDue`, which sets the `due:` tag and leav
 For a task that names an item of Outlook in its tag `ol:`, *Focus in Outlook* follows the days and shows the item in Outlook, as the label *Outlook* does.
 For a task with a due date, the menu ends with *No due date*, which removes the tag.
 The cards of the board and of the agenda are the same `TaskCard` and have the menu as well.
-In the agenda, where a long press does not pick up the card, a long press with the finger opens the menu at the finger.
+A long press with the finger vibrates, and lifting the finger then opens the menu where the finger was; a finger that moves instead drags the card where the card can be dragged.
+*Focus in Outlook* stands only where the bridge to Outlook runs, as the label *Outlook* opens the item only there.
 
 Covers:
 
