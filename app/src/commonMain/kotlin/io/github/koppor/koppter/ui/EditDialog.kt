@@ -5,6 +5,8 @@ import io.github.koppor.koppter.todotxt.toggleItem
 import io.github.koppor.koppter.todotxt.checklist
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.material3.Checkbox
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.input.key.isMetaPressed
@@ -55,7 +57,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -84,6 +85,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -121,6 +123,7 @@ import io.github.koppor.koppter.todotxt.oneNoteLinks
 import io.github.koppor.koppter.todotxt.Entry
 import io.github.koppor.koppter.todotxt.Task
 import io.github.koppor.koppter.todotxt.waitingFor
+import io.github.koppor.koppter.todotxt.withAncestors
 import io.github.koppor.koppter.todotxt.waitsFor
 import io.github.koppor.koppter.todotxt.withDependencies
 import io.github.koppor.koppter.todotxt.deadlineChoices
@@ -451,13 +454,20 @@ fun EditDialog(
                             modifier = Modifier.fillMaxWidth().testTag("edit-cs"),
                         )
 
+                        // [impl->dsn~edit-related-names~1]
+                        // A task below a context is in that context too, so `@errands>city` marks the projects of `@errands`.
+                        val contextProjects = remember(contexts, knownProjects) {
+                            val held = contexts.flatMap { it.withAncestors() }.toSet()
+                            knownProjects.filter { project -> contextsOf(project).any { it in held } }.toSet()
+                        }
+                        val projectContexts = remember(projects) { projects.flatMap(contextsOf).toSet() }
                         // [impl->dsn~project-contexts~1]
                         // Only when the project is added, so that a context that the user removes stays removed.
                         NameList("Project", "+", projects, knownProjects, { chosen ->
                             contexts = (contexts + (chosen - projects).flatMap(contextsOf)).distinct()
                             projects = chosen
-                        }, "edit-project", projectColors(), nameUses)
-                        NameList("Context", "@", contexts, knownContexts, { contexts = it }, "edit-context", contextColors(), nameUses)
+                        }, "edit-project", projectColors(), nameUses, highlighted = contextProjects, highlightColors = contextColors())
+                        NameList("Context", "@", contexts, knownContexts, { contexts = it }, "edit-context", contextColors(), nameUses, highlighted = projectContexts, highlightColors = projectColors())
                         // [impl->dsn~hashtags-in-ui~1]
                         // "#123" in a line is a word of the description, not a hashtag.
                         NameList("Hashtag", "#", hashtags, knownHashtags, { hashtags = it }, "edit-hashtag", hashtagColors(), nameUses, outlined = true, valid = Task::isHashtagName)
@@ -947,6 +957,10 @@ private fun NameList(
     outlined: Boolean = false,
     /** Whether the name is one that the todo.txt line keeps as this kind of metadata. */
     valid: (String) -> Boolean = { true },
+    /** The known names that belong to a name of the other kind that the task has: the projects of its contexts, or the contexts of its projects. */
+    highlighted: Set<String> = emptySet(),
+    /** Container and content color of a highlighted name: those of the other kind, which tell where the relation comes from. */
+    highlightColors: Pair<Color, Color> = chipColors,
 ) {
     var input by remember { mutableStateOf("") }
     fun add(name: String) {
@@ -954,13 +968,15 @@ private fun NameList(
         if (clean.isNotEmpty() && clean !in names && valid(clean)) onChange(names + clean)
         input = ""
     }
-    var more by remember { mutableStateOf(false) }
+    // Null until *More…* or *Less* is pressed: until then the list is open exactly when it hides a highlighted name.
+    var more by remember { mutableStateOf<Boolean?>(null) }
     // Any part of the name counts, so that a name below another one is found by its last level: `rea` finds `research>reading`.
     val matching = known.filter { it !in names && it.contains(input.trim().removePrefix(sign), ignoreCase = true) }
     // A file has dozens of names; all of them as chips push the fields below out of view.
-    // So without typed text only the most used ones are chips, and the others scroll in one row behind *More…*.
+    // So without typed text only the most used ones are chips, and the others are behind *More…*.
     val top = if (input.isBlank()) matching.sortedByDescending { uses["$sign$it"] ?: 0 }.take(TOP_NAMES) else matching
     val rest = if (input.isBlank()) matching - top.toSet() else emptyList()
+    val expanded = more ?: rest.any { it in highlighted }
     val colors = MaterialTheme.colorScheme
     val field: @Composable (Modifier) -> Unit = { modifier ->
         BasicTextField(
@@ -1002,19 +1018,17 @@ private fun NameList(
                         modifier = Modifier.testTag("$tag-$name"),
                     )
                 }
-                for (name in top) {
-                    SuggestionChip(onClick = { add(name) }, label = { Text("$sign$name") }, modifier = Modifier.testTag("$tag-suggest-$name"))
-                }
-                if (more && rest.isNotEmpty()) {
-                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("$tag-rest"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        for (name in rest) {
-                            SuggestionChip(onClick = { add(name) }, label = { Text("$sign$name") }, modifier = Modifier.testTag("$tag-suggest-$name"))
-                        }
-                    }
+                for (name in if (expanded) top + rest else top) {
+                    SuggestionChip(
+                        onClick = { add(name) },
+                        label = { Text("$sign$name") },
+                        colors = if (name in highlighted) SuggestionChipDefaults.suggestionChipColors(containerColor = highlightColors.first, labelColor = highlightColors.second) else SuggestionChipDefaults.suggestionChipColors(),
+                        modifier = Modifier.testTag("$tag-suggest-$name").semantics { if (name in highlighted) stateDescription = "Related" },
+                    )
                 }
                 if (rest.isNotEmpty()) {
                     // A button, not a chip: as a chip it read as one more name. After the rest, so that *Less* ends the list it shortens.
-                    TextButton(onClick = { more = !more }, modifier = Modifier.testTag("$tag-more")) { Text(if (more) "Less" else "More (${rest.size})…") }
+                    TextButton(onClick = { more = !expanded }, modifier = Modifier.testTag("$tag-more")) { Text(if (expanded) "Less" else "More (${rest.size})…") }
                 }
                 if (!wide) field(Modifier.align(Alignment.CenterVertically))
             }

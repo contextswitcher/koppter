@@ -1983,6 +1983,37 @@ class AppTest {
         onNodeWithTag("edit-line").assertTextEquals("(A) Thank Mom @phone @xx due:2026-11-20")
     }
 
+    // [utest->dsn~edit-related-names~1]
+    @Test
+    fun theNamesThatBelongToANameOfTheTaskAreMarkedAndOpenTheirList() = runComposeUiTest {
+        storage.companions["koppter.yml"] = "project-contexts:\n  \"+Fair\": \"@phone @errands\"\n"
+        // Used more often than +Fair and @errands, which are so behind More; the priority keeps the task of +Fair in view of the list.
+        storage.text += "A +P1 @c1\nB +P1 @c1\nC +P2 @c2\nD +P2 @c2\nE +P3 @c3\nF +P3 @c3\nG +P3 @phone\n(A) Order the tables +Fair\nBuy tape @errands\n"
+        start()
+        val related = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Related")
+        val plain = SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription)
+
+        // The task has @phone: its project is marked, and the list is open as it would hide it.
+        openTask("Thank Mom")
+        onNodeWithTag("edit-project-suggest-Fair").assert(related)
+        onNodeWithTag("edit-project-suggest-P1").assert(plain)
+        onNodeWithTag("edit-project-more").assertTextEquals("Less")
+        // No project yet, so no context is marked and the others stay behind More.
+        onNodeWithTag("edit-context-suggest-errands").assertDoesNotExist()
+        // Less wins over the marked name.
+        onNodeWithTag("edit-project-more").performScrollTo().performClick()
+        onNodeWithTag("edit-project-suggest-Fair").assertDoesNotExist()
+        onNodeWithTag("edit-cancel").performClick()
+
+        // The task has +Fair: its contexts are marked, the one behind More as well.
+        openTask("Order the tables")
+        onNodeWithTag("edit-context-suggest-errands").assert(related)
+        onNodeWithTag("edit-context-suggest-phone").assert(related)
+        onNodeWithTag("edit-context-suggest-c1").assert(plain)
+        onNodeWithTag("edit-context-more").assertTextEquals("Less")
+        onNodeWithTag("edit-project-more").assertTextEquals("More (2)…")
+    }
+
     // [utest->dsn~context-hierarchy~1]
     @Test
     fun aContextBelowAnotherShowsItsLastLevelAndFiltersByAClick() = runComposeUiTest {

@@ -7,11 +7,16 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ## [Unreleased]
 
+### Added
+
+- The dialog of a task marks the offered projects that belong to a context of the task in the color of a context, and the contexts of its projects that it lacks in the color of a project, as *Contexts of projects* in the settings states them. A list that would hide a marked name behind *More…* starts open.
+
 ### Changed
 
 - On a phone, the search button has the accent color while a filter narrows the list.
 - A long press on a task opens its menu in the list and on the board as well, once the finger is lifted; a finger that moves instead drags the task.
 - *Focus in Outlook* and the click on the label *Outlook* are offered only where Outlook can be reached, not on Android.
+- *More…* in the dialog of a task shows the other projects, contexts and hashtags wrapped below each other instead of in one row that scrolls sideways.
 
 ## [2026-11-28] - 2026-11-28
 
