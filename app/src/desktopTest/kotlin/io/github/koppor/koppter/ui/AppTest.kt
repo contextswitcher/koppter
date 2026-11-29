@@ -1023,13 +1023,16 @@ class AppTest {
 
     // [utest->dsn~templates-file~1]
     @Test
-    fun withoutAProgramForFilesTheDialogOfTheTemplatesCreatesNothing() = runComposeUiTest {
+    fun withoutAProgramForFilesTheDialogOfTheTemplatesAddsTheExampleAndListsIt() = runComposeUiTest {
         storage.text = ""
         val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
         setContent { App(controller, "todo.txt") }
         onNodeWithTag("new-from-template").performClick()
-        onNodeWithTag("template-empty").assertExists()
-        onNodeWithTag("template-create").assertDoesNotExist()
+        onNodeWithTag("template-create").assertTextEquals("Add example").performClick()
+        onNodeWithTag("template-dialog").assertExists()
+        onNodeWithTag("template-empty").assertDoesNotExist()
+        onNodeWithTag("template-1").assertExists()
+        assertEquals(listOf("Swimming", "Business trip"), parseTemplates(storage.companions.getValue("templates.txt")).map { it.name })
     }
 
     // [utest->dsn~note-checklist~1]

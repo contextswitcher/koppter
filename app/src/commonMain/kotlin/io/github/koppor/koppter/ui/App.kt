@@ -800,7 +800,12 @@ controller::search,
         TemplateDialog(it, controller.today(), onAdd = { template, due, by ->
             controller.addTemplate(template, due, by)
             templates = null
-        }, onDismiss = { templates = null }, onCreate = if (controller.createsTemplates) ({ controller.createTemplates(NEW_TEMPLATES) }) else null)
+        }, onDismiss = { templates = null }, onCreate = if (controller.createsTemplates) ({
+            controller.createTemplates(NEW_TEMPLATES)
+            // The user goes on in the other program, and the templates are read again when the dialog is opened next;
+            // without one, the dialog lists the example at once.
+            templates = if (controller.editsTemplates) null else controller.templates()
+        }) else null, creates = if (controller.editsTemplates) "Create templates.txt and edit it" else "Add example")
     }
     schedule?.let {
         ScheduleDialog(

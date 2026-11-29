@@ -977,7 +977,7 @@ Needs: impl, utest
 On the desktop, the dialog without `templates.txt` has the button *Create templates.txt and edit it*: it writes the file with the title, the rules below it, which stand outside of the templates and are therefore ignored, and two templates separated by `---`, and opens it in the program that the system has for it.
 An existing file is opened as it is.
 The dialog closes, as the user goes on in the other program; the templates are read again when it is opened next.
-Android has no such program for a file of the folder, and the button is not shown there.
+Android has no such program for a file of the folder: there the button is *Add example*, which writes the same file, and the dialog stays open and lists its templates.
 `GitStorage` commits `templates.txt` with every commit, also when no write of the application names it, so that a change made in another program is committed at the next synchronization.
 
 Covers:

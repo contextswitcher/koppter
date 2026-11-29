@@ -1531,18 +1531,20 @@ class TodoController(
         null
     }
 
-    /** Whether the dialog of the templates can create `templates.txt` and open it in the program of the system. */
-    val createsTemplates: Boolean get() = openFile != null && companionPath != null && storage is CompanionFiles
+    /** Whether the dialog of the templates can create `templates.txt`. */
+    val createsTemplates: Boolean get() = storage is CompanionFiles
 
-    /** Writes `templates.txt` with [example] unless it exists, and opens it in the program that the system has for it. */
+    /** Whether `templates.txt` can be opened in the program of the system; Android has none for a file of the folder. */
+    val editsTemplates: Boolean get() = openFile != null && companionPath != null && storage is CompanionFiles
+
+    /** Writes `templates.txt` with [example] unless it exists, and opens it in the program that the system has for it where there is one. */
     // [impl->dsn~templates-file~1]
     fun createTemplates(example: String) {
         val files = storage as? CompanionFiles ?: return
-        val path = companionPath?.invoke(settings, TEMPLATES_FILE) ?: return
-        val open = openFile ?: return
         guarded {
             if (files.readCompanion(TEMPLATES_FILE) == null) files.writeCompanion(TEMPLATES_FILE, example)
-            open("", path, 1)
+            val path = companionPath?.invoke(settings, TEMPLATES_FILE) ?: return@guarded
+            openFile?.invoke("", path, 1)
         }
     }
 

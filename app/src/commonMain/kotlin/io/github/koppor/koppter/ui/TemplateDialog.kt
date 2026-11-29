@@ -70,8 +70,10 @@ fun TemplateDialog(
     today: LocalDate,
     onAdd: (Template, LocalDate?, String?) -> Unit,
     onDismiss: () -> Unit,
-    /** Creates `templates.txt` with an example and opens it in another program; `null` where the platform cannot. */
+    /** Creates `templates.txt` with an example, and opens it in another program where the platform has one; `null` without companion files. */
     onCreate: (() -> Unit)? = null,
+    /** The text of the button of [onCreate]. */
+    creates: String = "Add example",
 ) {
     // A single template needs no choice.
     var chosen by remember { mutableStateOf(templates.singleOrNull()) }
@@ -106,9 +108,8 @@ fun TemplateDialog(
                         Text(TEMPLATE_EXAMPLE, fontFamily = FontFamily.Monospace)
                         Text("A section ## starts a template, each list item below it is a task, and the lines indented below a task are its note.")
                         // [impl->dsn~templates-file~1]
-                        // It opens another program, so the dialog closes: the templates are read again when it is opened next.
                         onCreate?.let { create ->
-                            Button(onClick = { create(); onDismiss() }, modifier = Modifier.testTag("template-create")) { Text("Create templates.txt and edit it") }
+                            Button(onClick = create, modifier = Modifier.testTag("template-create")) { Text(creates) }
                         }
                     }
                     Column(Modifier.selectableGroup()) {
