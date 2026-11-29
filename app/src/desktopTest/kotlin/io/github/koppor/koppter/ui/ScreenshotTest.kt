@@ -561,6 +561,13 @@ class ScreenshotTest {
             onNodeWithTag("edit-dialog").assertExists()
             onNodeWithTag("edit-before-add").performScrollTo()
         }
+        // [utest->dsn~new-name-chip~1]
+        screen("edit-new-name") {
+            onNodeWithTag("list-switch").performClick()
+            onNodeWithText("Prepare the slides for the team meeting", useUnmergedTree = true).performClick()
+            onNodeWithTag("edit-context-add").performScrollTo().performTextInput("o")
+            onNodeWithTag("edit-before-add").performScrollTo()
+        }
         // On a phone, the switch lies outside of the row of the switches until it is scrolled there.
         screen("family", members = true, extra = "Tidy the hallway @Anna @Ben stars:2 due:2026-11-12") { onNodeWithTag("family-switch").performScrollTo().performClick() }
         screen("family-times", members = true) {

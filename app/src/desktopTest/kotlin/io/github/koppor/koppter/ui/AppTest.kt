@@ -1999,6 +1999,52 @@ class AppTest {
         onNodeWithTag("edit-line").assertTextEquals("(A) Thank Mom @phone @research>reading due:2026-11-20")
     }
 
+    // [utest->dsn~new-name-chip~1]
+    @Test
+    fun typedTextIsANewNameToAddByClickOrEnter() = runComposeUiTest {
+        storage.text += "Read the survey @research>reading\n"
+        start()
+        openTask("Thank Mom")
+        onNodeWithTag("edit-context-add").performScrollTo().performTextInput("rea")
+        onNodeWithTag("edit-context-new").assertTextEquals("@rea")
+        onNodeWithTag("edit-context-new").performClick()
+        onNodeWithTag("edit-line").assertTextEquals("(A) Thank Mom @phone @rea due:2026-11-20")
+        onNodeWithTag("edit-context-add").performTextInput("UHH")
+        onNodeWithTag("edit-context-add").performKeyInput { pressKey(Key.Enter) }
+        onNodeWithTag("edit-line").assertTextEquals("(A) Thank Mom @phone @rea @UHH due:2026-11-20")
+    }
+
+    // [utest->dsn~new-name-chip~1]
+    @Test
+    fun aNameInAnotherCaseIsTheKnownOne() = runComposeUiTest {
+        storage.text += "Read the survey @Research\n"
+        start()
+        openTask("Thank Mom")
+        onNodeWithTag("edit-context-add").performScrollTo().performTextInput("research")
+        onNodeWithTag("edit-context-new").assertDoesNotExist()
+        onNodeWithTag("edit-context-add").performKeyInput { pressKey(Key.Enter) }
+        onNodeWithTag("edit-line").assertTextEquals("(A) Thank Mom @phone @Research due:2026-11-20")
+    }
+
+    // [utest->dsn~new-name-chip~1]
+    @Test
+    fun shiftTabFromTheFieldReachesTheNewNameThenTheFoundOnes() = runComposeUiTest {
+        storage.text += "Read the survey @research>reading\n"
+        start()
+        openTask("Thank Mom")
+        onNodeWithTag("edit-context-add").performScrollTo().performClick().performTextInput("rea")
+        onNodeWithTag("edit-context-add").performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.Tab) } }
+        onNodeWithTag("edit-context-new").assertIsFocused()
+        onNodeWithTag("edit-context-new").performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.Tab) } }
+        onNodeWithTag("edit-context-suggest-research>reading").assertIsFocused()
+        onNodeWithTag("edit-context-suggest-research>reading").performKeyInput { pressKey(Key.Tab) }
+        onNodeWithTag("edit-context-new").assertIsFocused().performKeyInput { pressKey(Key.Tab) }
+        onNodeWithTag("edit-context-add").assertIsFocused()
+        onNodeWithTag("edit-context-add").performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.Tab) } }
+        onNodeWithTag("edit-context-new").performKeyInput { pressKey(Key.Enter) }
+        onNodeWithTag("edit-line").assertTextEquals("(A) Thank Mom @phone @rea due:2026-11-20")
+    }
+
     // [utest->dsn~edit-dialog~1]
     @Test
     fun onlyTheMostUsedNamesAreChipsAndTheOthersAreBehindMore() = runComposeUiTest {

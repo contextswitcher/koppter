@@ -836,6 +836,21 @@ Covers:
 
 Needs: impl, utest
 
+### New name in the edit dialog
+`dsn~new-name-chip~1`
+
+Typed text that is no known name of its kind shows one more chip after the found ones: the sign and exactly the typed letters, marked with a plus.
+Creating a name is rarer than choosing a known one, so the chip comes last, and it is the first one that Shift+Tab reaches from the field.
+Enter in the field, a click on that chip, or Enter on it while it has the focus adds the name; a click on a found chip adds that one instead.
+Shift+Tab goes on to the left through the chips, Tab to the right and back into the field.
+Text that differs from a known name only in case adds the known name and shows no chip, as two spellings would split the tasks of one name.
+
+Covers:
+
+* `req~edit-dialog~1`
+
+Needs: impl, utest
+
 ### Dependencies in the edit dialog
 `dsn~edit-dependencies~1`
 

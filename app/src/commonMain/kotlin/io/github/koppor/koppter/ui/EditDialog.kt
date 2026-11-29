@@ -63,6 +63,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Refresh
@@ -963,11 +964,17 @@ private fun NameList(
     highlightColors: Pair<Color, Color> = chipColors,
 ) {
     var input by remember { mutableStateOf("") }
+    fun clean(name: String) = name.trim().removePrefix(sign).replace(Regex("\\s+"), "-")
+    // [impl->dsn~new-name-chip~1]
+    // A typed name that differs from a known one only in case is that one: two spellings of one project split its tasks.
+    fun existing(name: String) = (names + known).firstOrNull { it.equals(name, ignoreCase = true) }
     fun add(name: String) {
-        val clean = name.trim().removePrefix(sign).replace(Regex("\\s+"), "-")
+        val clean = clean(name).let { existing(it) ?: it }
         if (clean.isNotEmpty() && clean !in names && valid(clean)) onChange(names + clean)
         input = ""
     }
+    val typed = clean(input)
+    val new = typed.takeIf { it.isNotEmpty() && existing(it) == null && valid(it) }
     // Null until *More…* or *Less* is pressed: until then the list is open exactly when it hides a highlighted name.
     var more by remember { mutableStateOf<Boolean?>(null) }
     // Any part of the name counts, so that a name below another one is found by its last level: `rea` finds `research>reading`.
@@ -1024,6 +1031,15 @@ private fun NameList(
                         label = { Text("$sign$name") },
                         colors = if (name in highlighted) SuggestionChipDefaults.suggestionChipColors(containerColor = highlightColors.first, labelColor = highlightColors.second) else SuggestionChipDefaults.suggestionChipColors(),
                         modifier = Modifier.testTag("$tag-suggest-$name").semantics { if (name in highlighted) stateDescription = "Related" },
+                    )
+                }
+                if (new != null) {
+                    // Last, so that Shift+Tab from the field reaches it first.
+                    SuggestionChip(
+                        onClick = { add(new) },
+                        label = { Text("$sign$new") },
+                        icon = { Icon(Icons.Default.Add, contentDescription = "New $kind") },
+                        modifier = Modifier.testTag("$tag-new"),
                     )
                 }
                 if (rest.isNotEmpty()) {
