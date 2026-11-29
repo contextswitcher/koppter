@@ -31,8 +31,7 @@ Chosen option: "A tag `tt:30m` with one time that counts for the way there and f
 
 * Good, because the tag has the form of the tag `dur:` and is a plain tag of the todo.txt format, which other programs leave in place.
 * Good, because the duration of the task stays the time of the task itself, for limits and for what a calendar shows.
-* Bad, because two tasks at the same place after each other each get both ways.
-* Bad, because a way that is longer in one direction cannot be stated.
+* Neutral, because a value with `/`, such as `tt:1h30m/0`, gives the way there and the way back each, added later for two tasks at the same place after each other and for ways of different length.
 * Bad, because no other todo.txt program is known to read the tag.
 
 ## Pros and Cons of the Options

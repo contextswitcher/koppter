@@ -46,7 +46,7 @@ private val VALUES: Map<String, Pair<String, (String) -> Any?>> = mapOf(
     Task.DEADLINE to ("a date as YYYY-MM-DD, or with a time as YYYY-MM-DDTHH:MM and an offset such as -12:00" to { text: String -> Task.parseDeadline(text) }),
     Task.RECURRENCE to ("a recurrence such as 2w or +1m" to Recurrence::parse),
     Task.DURATION to ("a duration such as 30m or 1h30m" to Task::parseDuration),
-    Task.TRAVEL to ("a duration such as 30m or 1h30m" to Task::parseDuration),
+    Task.TRAVEL to ("a duration such as 30m, or 1h30m/0 for the way there and the way back" to Task::parseTravel),
     Task.SPENT to ("a duration such as 30m or 1h30m" to Task::parseDuration),
     Task.AT to ("a time as HH:MM, or end" to { text: String -> if (text == Task.END) text else Task.parseTime(text) }),
     Task.BY to ("a time as HH:MM" to Task::parseTime),

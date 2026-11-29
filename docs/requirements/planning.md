@@ -150,6 +150,7 @@ Needs: dsn
 
 A task can state the time that the way to it takes.
 Planning keeps that time free before and after the task.
+The way there and the way back can take times of their own, and either can be none.
 
 Covers:
 
@@ -585,7 +586,7 @@ Needs: impl, utest
 ### Travel time
 `dsn~travel-time~1`
 
-The tag `tt:` holds a time in the form of the tag `dur:`; `Task.travel` reads it, and the edit dialog has a field for it that rejects what is no time.
+The tag `tt:` holds a time in the form of the tag `dur:` for both ways, or two such times or `0` separated by `/` for the way there and the way back; `Task.travel` reads it, and the edit dialog has a field for it that rejects what is no time.
 The planner gives a task with that tag a free time that holds the way there, the task and the way back, and does not cut the task into parts.
 A task with a fixed time gets the ways before and after its block, whatever is planned or busy there.
 The ways are blocks of their own, marked as travel: the plan shows them as `Travel:` followed by the text of the task, and they do not count for the limits of the task.

@@ -206,11 +206,11 @@ private fun fixedBlocks(
 /** The block of a task with the times before and after it that the way there and the way back take. */
 // [impl->dsn~travel-time~1]
 private fun withTravel(block: Block): List<Block> {
-    val travel = block.entry.task.travel?.inWholeMinutes?.toInt() ?: return listOf(block)
+    val travel = block.entry.task.travel ?: return listOf(block)
     return listOf(
-        block.copy(span = Span(maxOf(block.span.start - travel, 0), block.span.start), travel = true),
+        block.copy(span = Span(maxOf(block.span.start - travel.there.inWholeMinutes.toInt(), 0), block.span.start), travel = true),
         block,
-        block.copy(span = Span(block.span.end, minOf(block.span.end + travel, 24 * 60)), travel = true),
+        block.copy(span = Span(block.span.end, minOf(block.span.end + travel.back.inWholeMinutes.toInt(), 24 * 60)), travel = true),
     ).filter { it.span.length > 0 }
 }
 
@@ -325,7 +325,8 @@ private class Planning(
         val limits = config.limitsOf(task)
         val block = config.blockOf(task)
         val map = config.mapOf(task)
-        val travel = task.travel?.inWholeMinutes?.toInt() ?: 0
+        val there = task.travel?.there?.inWholeMinutes?.toInt() ?: 0
+        val back = task.travel?.back?.inWholeMinutes?.toInt() ?: 0
         var missing = wanted
         var date = from.first
         while (missing > 0 && left.getValue(entry) > 0 && date <= until) {
@@ -341,12 +342,12 @@ private class Planning(
                     )
                 } ?: Int.MAX_VALUE
                 // A task with a way to it is not cut: each part would need the way.
-                val shortest = if (travel > 0) rest else minOf(block, rest)
-                var length = minOf(free.end - start - 2 * travel, maxOf(missing, shortest), rest, allowed)
+                val shortest = if (there + back > 0) rest else minOf(block, rest)
+                var length = minOf(free.end - start - there - back, maxOf(missing, shortest), rest, allowed)
                 // What stays of the task for later is a whole block as well.
                 if (rest - length in 1 until block) length = rest - block
                 if (length < shortest) continue
-                val part = Block(date, Span(start + travel, start + travel + length), entry)
+                val part = Block(date, Span(start + there, start + there + length), entry)
                 for (placed in withTravel(part)) {
                     blocks.getOrPut(entry) { mutableListOf() } += placed
                     taken.getOrPut(date) { mutableListOf() } += placed.span

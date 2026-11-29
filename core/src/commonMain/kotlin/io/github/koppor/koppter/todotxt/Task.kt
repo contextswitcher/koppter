@@ -148,9 +148,9 @@ data class Task(
     // [impl->dsn~not-before-time~1]
     val after: Int? get() = tag(AFTER)?.let(::parseTime)
 
-    /** The time that the way to the task takes, and the way back as well. */
+    /** The times that the way to the task and the way back take. */
     // [impl->dsn~travel-time~1]
-    val travel: Duration? get() = tag(TRAVEL)?.let(::parseDuration)
+    val travel: Travel? get() = tag(TRAVEL)?.let(::parseTravel)
 
     /** The minutes of the due date by which the task is due, for a task that is due at a time of that day. */
     // [impl->dsn~due-time~1]
@@ -327,6 +327,16 @@ data class Task(
         fun between(from: LocalDateTime, to: LocalDateTime): Duration =
             maxOf(0, from.date.daysUntil(to.date) * 24 * 60 + (to.hour * 60 + to.minute) - (from.hour * 60 + from.minute)).minutes
 
+        /**
+         * Reads a travel time: `30m` for the way there and the way back, `1h30m/0` or `0/1h30m` for ways of their own;
+         * `null` if the text is none or both ways are zero.
+         */
+        // [impl->dsn~travel-time~1]
+        fun parseTravel(text: String): Travel? {
+            val ways = text.split('/').takeIf { it.size <= 2 }?.map { if (it == "0") Duration.ZERO else parseDuration(it) ?: return null } ?: return null
+            return Travel(ways.first(), ways.last()).takeIf { it.there.isPositive() || it.back.isPositive() }
+        }
+
         /** Reads a duration such as `45m`, `2h` or `1h30m`; `null` if the text is none or not positive. */
         // [impl->dsn~duration~1]
         fun parseDuration(text: String): Duration? = Duration.parseOrNull(text)?.takeIf { it.isPositive() && it.isFinite() }
@@ -450,3 +460,6 @@ data class Task(
         private fun isMetadata(token: String) = isProject(token) || isContext(token) || isHashtag(token) || isTag(token)
     }
 }
+
+/** The times that the way to a task and the way back from it take. */
+data class Travel(val there: Duration, val back: Duration)

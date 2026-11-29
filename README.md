@@ -261,7 +261,7 @@ The column *Source* names the tool or document that defines each of them; those 
 | `after:15:00` | The time of the threshold date before which the task is not planned | This application | Written by *Postpone* in the notification of a block on Android, together with `t:` of today, or typed into the task. [Planning](#planning) starts the task on its threshold date at that time; on other days the tag has no effect ([decision 0058](docs/decisions/0058-tag-for-the-time-before-which-a-task-is-not-planned.md)). |
 | `spent:1h30m` | The time that was worked on the task so far | This application | Field *Time spent* in the edit dialog, the button of a block in the agenda, or typed into the task. [Planning](#time-spent) gives the task the rest of its duration ([decision 0034](docs/decisions/0034-tag-for-the-time-spent-on-a-task.md)). |
 | `started:2026-11-19T16:50` | The start of the clock of the task, while it runs | This application | *Start* beside a task of today in the agenda or in *Today*; *Stop* adds the time since then to `spent:` and removes the tag ([decision 0044](docs/decisions/0044-clock-of-a-task-as-a-tag-with-its-start.md)). |
-| `tt:30m` | The time that the way to the task takes, and the way back as well | This application | Field *Travel time* in the edit dialog, or typed into the task. [Planning](#travel-time) keeps that time free before and after the task ([decision 0023](docs/decisions/0023-tag-for-the-travel-time-of-a-task.md)). |
+| `tt:30m`, `tt:1h30m/0` | The time that the way to the task takes, and the way back as well; with `/`, the way there and the way back each | This application | Field *Travel time* in the edit dialog, or typed into the task. [Planning](#travel-time) keeps that time free before and after the task ([decision 0023](docs/decisions/0023-tag-for-the-travel-time-of-a-task.md)). |
 | `map:Evenings` | The time map in which the task is planned | This application | Typed into the task. [Planning](#planning) takes it before the time map of the contexts of the task ([decision 0047](docs/decisions/0047-time-map-of-a-task-as-a-tag.md)). |
 | `stars:3` | The stars that a member of a family gets for completing the task | This application | Typed into the task. The [family view](#family-calendar) adds them up in its ranking; a task without the tag is worth one star ([decision 0052](docs/decisions/0052-tag-for-the-stars-of-a-task.md)). |
 | `doneby:Ben` | The member of a family who completed a task of several members | This application | Written when the task is ticked off in the column of a member of the [family view](#family-calendar), who gets its stars; reopening the task removes it ([decision 0060](docs/decisions/0060-task-of-several-members-as-one-line-in-the-file-of-the-family.md)). |
@@ -632,7 +632,10 @@ A task with the tag `tt:` takes place somewhere else: the plan keeps the stated 
 | --- | --- |
 | `Dentist at:15:00 dur:1h tt:30m due:2026-11-20` | the way from 14:30, the dentist from 15:00 to 16:00, the way back until 16:30 |
 | `Fetch the parcel @errands dur:30m tt:20m` | a free time of 70 minutes: 20 minutes for the way, 30 for the parcel, 20 for the way back |
+| `Workshop at:9:00 dur:2h tt:1h30m/0` | the way from 7:30, the workshop from 9:00 to 11:00, no way back |
+| `Seminar at:13:00 dur:1h tt:0/1h30m` | no way there, the seminar from 13:00 to 14:00, the way back until 15:30 |
 
+* Two tasks at one place on one day state the way there on the first and the way back on the last, with `0` for the way that is not taken.
 * The ways are blocks of their own, which the plan shows as `Travel:` followed by the task.
 * A task with a travel time is not cut into parts, so it needs a free time that holds it with both ways.
 * The ways do not count for a budget of the project and the contexts of the task.

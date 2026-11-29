@@ -245,7 +245,7 @@ fun EditDialog(
     val recurrenceValid = recurrence.isBlank() || Recurrence.parse(recurrence.trim()) != null
     val durationValid = duration.isBlank() || Task.parseDuration(duration.trim()) != null
     val atValid = at.isBlank() || at.trim() == Task.END || Task.parseTime(at.trim()) != null
-    val travelValid = travel.isBlank() || Task.parseDuration(travel.trim()) != null
+    val travelValid = travel.isBlank() || Task.parseTravel(travel.trim()) != null
     val spentValid = spent.isBlank() || Task.parseDuration(spent.trim()) != null
     val byValid = by.isBlank() || Task.parseTime(by.trim()) != null
     val fields = base
@@ -436,7 +436,7 @@ fun EditDialog(
                                 DurationField("Duration", "45m, 1h30m", duration, { duration = it }, durationValid, field.testTag("edit-duration"))
                             }
                             // [impl->dsn~travel-time~1]
-                            WithHelp("The way to the task, kept free before and after it (tt:).") {
+                            WithHelp("The way to the task, kept free before and after it; 1h/0 for the way there only (tt:).") {
                                 DurationField("Travel time", "30m", travel, { travel = it }, travelValid, field.testTag("edit-travel"))
                             }
                             // [impl->dsn~time-spent~1]

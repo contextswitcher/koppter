@@ -9,6 +9,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ### Added
 
+- The tag `tt:` takes the way there and the way back each, such as `tt:1h30m/0` for the first of two tasks at one place and `tt:0/1h30m` for the last.
 - A task with `at:end`, such as `Prepare the next day at:end dur:15m`, takes the end of the green times of its time map on its day, before a meeting that takes the end of the day; the other tasks are planned around it, so that a full day moves them into the yellow times and not that task. If the green times leave no room for it, it takes the end of the yellow times, and then of the red ones.
 - On Android, the repository of a shared list has an SSH key of its own, which a button below its address in the settings copies; for a repository of GitHub, GitLab or Codeberg, the button opens the page that adds it as a deploy key. GitHub accepts a deploy key for one repository only, so the key of the device, registered for the repository of the tasks, did not open a second one: the clone failed with *Repository not found*. A clone or a check of a shared list that fails now asks whether that key is registered.
 - In the dialog of a task, text typed into the field of projects, contexts or hashtags shows the new name as the last chip after the found ones; Enter or a click adds it, and text that differs from a known name only in case adds the known one. Shift+Tab from the field moves through these chips from the right.

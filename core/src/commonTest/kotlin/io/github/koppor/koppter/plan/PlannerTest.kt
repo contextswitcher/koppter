@@ -491,6 +491,29 @@ class PlannerTest {
 
     // [utest->dsn~travel-time~1]
     @Test
+    fun theWayThereAndTheWayBackCanTakeTimesOfTheirOwn() {
+        val plan = plan(
+            """
+            (A) Workshop at site dur:2h tt:1h/0
+            Seminar at site at:15:00 dur:1h tt:0/1h30m
+            """,
+        )
+        assertEquals(
+            listOf(
+                "2026-11-12 8:00 60 Travel: Workshop at site",
+                "2026-11-12 9:00 120 Workshop at site",
+                "2026-11-12 15:00 60 Seminar at site",
+                "2026-11-12 16:00 90 Travel: Seminar at site",
+            ),
+            plan.lines(),
+        )
+        assertEquals(null, Task.parse("Seminar tt:0/0").travel)
+        assertEquals(null, Task.parse("Seminar tt:1h/1h/1h").travel)
+        assertEquals(null, Task.parse("Seminar tt:1h/soon").travel)
+    }
+
+    // [utest->dsn~travel-time~1]
+    @Test
     fun theWayToATaskAndBackIsKeptFreeBeforeAndAfterItAndTheTaskIsNotCut() {
         val plan = plan(
             """
