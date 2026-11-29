@@ -30,7 +30,7 @@ class LintTest {
             listOf(
                 "todo.txt:1: error: due:tomorrow is not a date as YYYY-MM-DD",
                 "todo.txt:1: error: dur:long is not a duration such as 30m or 1h30m",
-                "todo.txt:2: error: at:25 is not a time as HH:MM",
+                "todo.txt:2: error: at:25 is not a time as HH:MM, or end",
                 "todo.txt:2: error: rec:weekly is not a recurrence such as 2w or +1m",
                 "todo.txt:3: error: p:7 names no task: no line has id:7",
                 "todo.txt:3: error: the note lost.md does not exist",

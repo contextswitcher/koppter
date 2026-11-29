@@ -453,6 +453,35 @@ class PlannerTest {
         assertEquals(null, Task.parse("Lunch at:noon").at)
     }
 
+    // [utest->dsn~end-of-day-time~1]
+    @Test
+    fun aTaskAtTheEndTakesTheLastFreeGreenTimeOfItsDayBeforeTheOthersArePlanned() {
+        val plan = plan(
+            """
+            (A) Write the report dur:10h
+            Prepare the next day at:end dur:15m
+            Prepare the next day at:end dur:15m due:2026-11-13
+            Plan the weekend @home at:end due:2026-11-14
+            """,
+            busy = mapOf(friday to listOf(span("17:00", "18:00"))),
+        )
+        assertEquals(
+            listOf(
+                "2026-11-12 8:00 240 Write the report",
+                "2026-11-12 13:00 285 Write the report",
+                "2026-11-12 17:45 15 Prepare the next day",
+                "2026-11-13 8:00 75 Write the report",
+                // Before the meeting that takes the end of the day.
+                "2026-11-13 16:45 15 Prepare the next day",
+            ),
+            plan.lines(),
+        )
+        // The map has no time on Saturday: the task is left out, and not reported as one that does not fit.
+        assertEquals(emptyList(), plan.unplaced)
+        // Once the green times of today are over, the task is not planned any more.
+        assertEquals(emptyList(), plan("Prepare the next day at:end dur:15m", now = "18:00").blocks)
+    }
+
     // [utest->dsn~travel-time~1]
     @Test
     fun theWayToATaskAndBackIsKeptFreeBeforeAndAfterItAndTheTaskIsNotCut() {

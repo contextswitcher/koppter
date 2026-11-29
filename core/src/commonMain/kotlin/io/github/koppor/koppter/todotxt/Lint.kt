@@ -48,7 +48,7 @@ private val VALUES: Map<String, Pair<String, (String) -> Any?>> = mapOf(
     Task.DURATION to ("a duration such as 30m or 1h30m" to Task::parseDuration),
     Task.TRAVEL to ("a duration such as 30m or 1h30m" to Task::parseDuration),
     Task.SPENT to ("a duration such as 30m or 1h30m" to Task::parseDuration),
-    Task.AT to ("a time as HH:MM" to Task::parseTime),
+    Task.AT to ("a time as HH:MM, or end" to { text: String -> if (text == Task.END) text else Task.parseTime(text) }),
     Task.BY to ("a time as HH:MM" to Task::parseTime),
     Task.AFTER to ("a time as HH:MM" to Task::parseTime),
 )

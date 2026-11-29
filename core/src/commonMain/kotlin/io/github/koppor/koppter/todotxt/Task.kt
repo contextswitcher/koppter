@@ -140,6 +140,10 @@ data class Task(
     // [impl->dsn~fixed-time~1]
     val at: Int? get() = tag(AT)?.let(::parseTime)
 
+    /** Whether the task takes the last free time of the green times of its time map on its day, as `at:end` states. */
+    // [impl->dsn~end-of-day-time~1]
+    val atEnd: Boolean get() = tag(AT) == END
+
     /** The time of the day of the threshold date before which the task is not planned; ignored on other days and without a threshold date. */
     // [impl->dsn~not-before-time~1]
     val after: Int? get() = tag(AFTER)?.let(::parseTime)
@@ -296,6 +300,9 @@ data class Task(
         const val LATEX = "tex"
         const val DURATION = "dur"
         const val AT = "at"
+
+        /** The value of [AT] for the end of the green times of the time map. */
+        const val END = "end"
         const val AFTER = "after"
         const val BY = "dueby"
         const val TRAVEL = "tt"

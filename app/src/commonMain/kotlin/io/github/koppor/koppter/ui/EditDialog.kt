@@ -243,7 +243,7 @@ fun EditDialog(
     val thresholdValid = threshold.isBlank() || startDate != null
     val recurrenceValid = recurrence.isBlank() || Recurrence.parse(recurrence.trim()) != null
     val durationValid = duration.isBlank() || Task.parseDuration(duration.trim()) != null
-    val atValid = at.isBlank() || Task.parseTime(at.trim()) != null
+    val atValid = at.isBlank() || at.trim() == Task.END || Task.parseTime(at.trim()) != null
     val travelValid = travel.isBlank() || Task.parseDuration(travel.trim()) != null
     val spentValid = spent.isBlank() || Task.parseDuration(spent.trim()) != null
     val byValid = by.isBlank() || Task.parseTime(by.trim()) != null

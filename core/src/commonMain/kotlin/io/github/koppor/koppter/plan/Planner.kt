@@ -170,16 +170,36 @@ private const val UPCOMING_DAYS = 27
  * A block whose time is over is left out.
  */
 // [impl->dsn~fixed-time~1]
-private fun fixedBlocks(open: List<Entry>, upcoming: List<Pair<LocalDate, Task>>, today: LocalDate, now: Int): List<Block> =
+private fun fixedBlocks(
+    open: List<Entry>,
+    upcoming: List<Pair<LocalDate, Task>>,
+    today: LocalDate,
+    now: Int,
+    config: PlanConfig,
+    busy: Map<LocalDate, List<Span>>,
+): List<Block> {
     // What a schedule adds gets an index that no line of the file has.
-    (open.map { (it.task.due ?: it.task.threshold ?: today) to it } + upcoming.mapIndexed { index, (date, task) -> date to Entry(-1 - index, task) })
-        .flatMap { (date, entry) ->
-            val start = entry.task.at ?: return@flatMap emptyList()
-            val end = minOf(start + (entry.task.duration ?: DEFAULT_DURATION).inWholeMinutes.toInt(), 24 * 60)
-            if (date > today || (date == today && end > now)) withTravel(Block(date, Span(start, end), entry)) else emptyList()
-        }
-        // A task that is in the list already for a later day is not planned a second time for its schedule.
-        .distinctBy { Triple(it.date, it.span, it.text) }
+    val days = open.map { (it.task.due ?: it.task.threshold ?: today) to it } + upcoming.mapIndexed { index, (date, task) -> date to Entry(-1 - index, task) }
+    fun Block.ahead() = date > today || (date == today && span.end > now)
+    val timed = days.flatMap { (date, entry) ->
+        val start = entry.task.at ?: return@flatMap emptyList()
+        val end = minOf(start + (entry.task.duration ?: DEFAULT_DURATION).inWholeMinutes.toInt(), 24 * 60)
+        Block(date, Span(start, end), entry).takeIf { it.ahead() }?.let(::withTravel).orEmpty()
+    }
+    // [impl->dsn~end-of-day-time~1]
+    // These are placed after the tasks with a time, so that lunch at the end of the green times pushes the task before it.
+    val taken = timed.groupBy({ it.date }) { it.span }.toMutableMap()
+    val ending = days.filter { it.second.task.atEnd }.flatMap { (date, entry) ->
+        val length = (entry.task.duration ?: DEFAULT_DURATION).inWholeMinutes.toInt()
+        val free = config.maps.spans(config.mapOf(entry.task), date).without(busy[date].orEmpty() + taken[date].orEmpty())
+        val last = free.lastOrNull { it.length >= length } ?: return@flatMap emptyList()
+        val block = Block(date, Span(last.end - length, last.end), entry).takeIf { it.ahead() } ?: return@flatMap emptyList()
+        taken[date] = taken[date].orEmpty() + block.span
+        listOf(block)
+    }
+    // A task that is in the list already for a later day is not planned a second time for its schedule.
+    return (timed + ending).distinctBy { Triple(it.date, it.span, it.text) }
+}
 
 /** The block of a task with the times before and after it that the way there and the way back take. */
 // [impl->dsn~travel-time~1]
@@ -269,7 +289,7 @@ private class Planning(
             if (block.entry in left) blocks.getOrPut(block.entry) { mutableListOf() } += block
         }
         // A task with a time is not moved: nothing of it is left for a free time, also when its time is over.
-        dependencies.order.filter { it.task.at != null }.forEach { left[it] = 0 }
+        dependencies.order.filter { it.task.at != null || it.task.atEnd }.forEach { left[it] = 0 }
     }
 
     private fun use(block: Block, sign: Int) {
@@ -428,7 +448,7 @@ fun plan(
 
 /** Whether the plan does not plan the task although it is due for planning, or ends it after its due date. */
 private fun endsLate(entry: Entry, plan: Plan): Boolean {
-    if (entry.task.at != null) return false
+    if (entry.task.at != null || entry.task.atEnd) return false
     if (entry in plan.unplaced) return true
     val due = entry.task.due ?: return false
     val last = plan.blocks.filter { it.entry == entry && !it.travel }.maxWithOrNull(compareBy({ it.date }, { it.span.end })) ?: return false
@@ -444,7 +464,7 @@ private fun planInOrder(
     upcoming: List<Pair<LocalDate, Task>>,
     paints: Map<Entry, Paint>,
 ): Plan {
-    val fixed = fixedBlocks(dependencies.order, upcoming, today, now)
+    val fixed = fixedBlocks(dependencies.order, upcoming, today, now, config, busy)
     val plain = Planning(config, busy, today, now, dependencies, fixed, paints).run(emptyMap())
     val reserveUntil = config.minimums.mapNotNull { limit ->
         val days = plain.blocks.filter { limit.names(it.entry.task) }.map { it.date } +

@@ -120,6 +120,18 @@ Covers:
 
 Needs: dsn
 
+### Task at the end of the day
+`req~end-of-day-time~1`
+
+A task can state that it takes the end of the green times of its time map on its day, such as a review of the day that is meant to be its last task.
+Planning gives it that time before it plans the other tasks, before a meeting that takes the end of the day.
+
+Covers:
+
+* `feat~planning~1`
+
+Needs: dsn
+
 ### Time by which a task is due
 `req~due-time~1`
 
@@ -506,6 +518,21 @@ Covers:
 
 * `req~fixed-time~1`
 * `adr~fixed-time-tag~1`
+
+Needs: impl, utest
+
+### Task at the end of the day
+`dsn~end-of-day-time~1`
+
+The tag `at:` with the value `end` holds no time; `Task.atEnd` reads it, and the edit dialog and the check of the tags accept it.
+The planner gives an open task with it one block on the same day as a task with a time: the last free time of the green times of its time map that is as long as the task, after the busy times and the blocks of the tasks with a time, at the end of that free time.
+The block is placed before the other tasks are planned; a day without such a free time, and a block whose end has passed, leave the task without a block, and it is not reported as not planned.
+The same holds for the tasks that the entries of `ice_recur.txt` add on later days.
+
+Covers:
+
+* `req~end-of-day-time~1`
+* `adr~end-of-day-tag~1`
 
 Needs: impl, utest
 
