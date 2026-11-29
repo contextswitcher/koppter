@@ -1,6 +1,8 @@
 package io.github.koppor.koppter.ui
 
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.round
 import androidx.compose.foundation.ScrollState
 import androidx.compose.ui.text.style.TextDecoration
 import kotlin.math.abs
@@ -576,6 +578,7 @@ internal fun DayColumn(
 private fun EventBox(event: CalendarEvent, actions: CalendarAppointments, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     var menu by remember { mutableStateOf(false) }
+    var menuAt by remember { mutableStateOf(Offset.Zero) }
     val byId = event.uid.isNotEmpty() && event.uid in actions.sidelinedEvents
     val byWord = sidelined(event.block.text, actions.sidelineWords)
     val sidelined = byId || byWord
@@ -585,7 +588,7 @@ private fun EventBox(event: CalendarEvent, actions: CalendarAppointments, modifi
             contentColor = if (sidelined) colors.onSurface else colors.onTertiaryContainer,
             shape = MaterialTheme.shapes.extraSmall,
             border = if (sidelined) BorderStroke(1.dp, colors.outline) else null,
-            modifier = Modifier.padding(horizontal = 2.dp).padding(bottom = 1.dp).fillMaxSize().opensMenu { menu = true }
+            modifier = Modifier.padding(horizontal = 2.dp).padding(bottom = 1.dp).fillMaxSize().opensMenu({ menuAt = it }) { menu = true }
                 .testTag(if (sidelined) "calendar-event-sideline" else "calendar-event"),
         ) {
             // A bar on the left, as Outlook marks the entries of a calendar, tells an event from a block of the plan.
@@ -600,30 +603,35 @@ private fun EventBox(event: CalendarEvent, actions: CalendarAppointments, modifi
                 )
             }
         }
-        DropdownMenu(menu, onDismissRequest = { menu = false }, modifier = Modifier.testTag("event-menu")) {
-            // A word sidelines the event already: putting it on the sideline by its UID as well would change nothing that shows.
-            if (event.uid.isNotEmpty() && (byId || !byWord)) {
-                DropdownMenuItem(
-                    text = { Text((if (byId) "Take this event off the sideline" else "Sideline this event: its time counts as free") + if (event.recurring) ", all its occurrences" else "") },
-                    onClick = {
-                        menu = false
-                        actions.onEventSideline(event, !byId)
-                    },
-                    modifier = Modifier.testTag("event-sideline"),
-                )
+        // A menu opens below its anchor: one of no size at the click puts it under the pointer, not below the whole event.
+        Box(Modifier.offset { menuAt.round() }) {
+            DropdownMenu(menu, onDismissRequest = { menu = false }, modifier = Modifier.testTag("event-menu")) {
+                // A word sidelines the event already: putting it on the sideline by its UID as well would change nothing that shows.
+                if (event.uid.isNotEmpty() && (byId || !byWord)) {
+                    DropdownMenuItem(
+                        text = { Text((if (byId) "Take this event off the sideline" else "Sideline this event: its time counts as free") + if (event.recurring) ", all its occurrences" else "") },
+                        onClick = {
+                            menu = false
+                            actions.onEventSideline(event, !byId)
+                        },
+                        modifier = Modifier.testTag("event-sideline"),
+                    )
+                }
+                TitleSidelineItem(event.block.text, actions) { menu = false }
             }
-            TitleSidelineItem(event.block.text, actions) { menu = false }
         }
     }
 }
 
-/** Opens a menu on a click and on a secondary click, which a user of a mouse expects for a menu. */
-private fun Modifier.opensMenu(open: () -> Unit): Modifier =
+/** Opens a menu on a click and on a secondary click, which a user of a mouse expects for a menu; [at] learns where the pointer pressed. */
+private fun Modifier.opensMenu(at: (Offset) -> Unit, open: () -> Unit): Modifier =
     clickable(onClick = open).pointerInput(Unit) {
         awaitPointerEventScope {
             while (true) {
                 val event = awaitPointerEvent()
-                if (event.type == PointerEventType.Press && event.buttons.isSecondaryPressed) open()
+                if (event.type != PointerEventType.Press) continue
+                event.changes.firstOrNull()?.let { at(it.position) }
+                if (event.buttons.isSecondaryPressed) open()
             }
         }
     }
@@ -664,6 +672,7 @@ private fun shortTitle(title: String): String = if (title.length <= 40) title el
 private fun AppointmentBox(appointment: OutlookBusy, span: Span, actions: CalendarAppointments, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     var menu by remember { mutableStateOf(false) }
+    var menuAt by remember { mutableStateOf(Offset.Zero) }
     val sidelined = actions.sidelined(appointment)
     // The color is data that Outlook gives, not a color of the application: it is what the user knows the appointment by.
     val own = OutlookCalendar.rgb(appointment.color)?.let { (red, green, blue) -> Color(red, green, blue) }
@@ -682,7 +691,7 @@ private fun AppointmentBox(appointment: OutlookBusy, span: Span, actions: Calend
             border = if (sidelined) BorderStroke(1.dp, own ?: colors.outline) else null,
             // [impl->dsn~outlook-mirror~1]
             // One of a mirror or of an iCalendar file has no EntryID: Outlook cannot open or sideline it.
-            modifier = Modifier.padding(horizontal = 2.dp).fillMaxSize().then(if (appointment.entryId.isEmpty()) Modifier else Modifier.opensMenu { menu = true })
+            modifier = Modifier.padding(horizontal = 2.dp).fillMaxSize().then(if (appointment.entryId.isEmpty()) Modifier else Modifier.opensMenu({ menuAt = it }) { menu = true })
                 .testTag(if (sidelined) "calendar-appointment-sideline" else "calendar-appointment"),
         ) {
             Text(
@@ -693,32 +702,34 @@ private fun AppointmentBox(appointment: OutlookBusy, span: Span, actions: Calend
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
             )
         }
-        DropdownMenu(menu, onDismissRequest = { menu = false }, modifier = Modifier.testTag("appointment-menu")) {
-            DropdownMenuItem(
-                text = { Text("Open in Outlook") },
-                onClick = {
-                    menu = false
-                    actions.onOpen(appointment)
-                },
-                modifier = Modifier.testTag("appointment-open"),
-            )
-            if (appointment.sideline || !sidelined) {
+        Box(Modifier.offset { menuAt.round() }) {
+            DropdownMenu(menu, onDismissRequest = { menu = false }, modifier = Modifier.testTag("appointment-menu")) {
                 DropdownMenuItem(
-                    text = {
-                        Text(
-                            (if (appointment.sideline) "Take off the sideline" else "Sideline: its time counts as free") +
-                                if (appointment.recurring) ", the whole series" else "",
-                        )
-                    },
+                    text = { Text("Open in Outlook") },
                     onClick = {
                         menu = false
-                        actions.onSideline(appointment, !appointment.sideline)
+                        actions.onOpen(appointment)
                     },
-                    modifier = Modifier.testTag("appointment-sideline"),
+                    modifier = Modifier.testTag("appointment-open"),
                 )
+                if (appointment.sideline || !sidelined) {
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                (if (appointment.sideline) "Take off the sideline" else "Sideline: its time counts as free") +
+                                    if (appointment.recurring) ", the whole series" else "",
+                            )
+                        },
+                        onClick = {
+                            menu = false
+                            actions.onSideline(appointment, !appointment.sideline)
+                        },
+                        modifier = Modifier.testTag("appointment-sideline"),
+                    )
+                }
+                // [impl->dsn~title-sideline~1]
+                TitleSidelineItem(appointment.subject, actions) { menu = false }
             }
-            // [impl->dsn~title-sideline~1]
-            TitleSidelineItem(appointment.subject, actions) { menu = false }
         }
     }
 }
