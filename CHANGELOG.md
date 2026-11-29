@@ -14,6 +14,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 ### Changed
 
 - On a phone, the search button has the accent color while a filter narrows the list.
+- A task with a note has the label *Note* instead of the name of the file of the note. A tap or a click on it, or on the progress of the checklist, shows the note with links that can be followed and a checklist that can be ticked off, which a phone could not reach before.
 - *More…* in the dialog of a task shows the other projects, contexts and hashtags wrapped below each other instead of in one row that scrolls sideways.
 
 ## [2026-11-28] - 2026-11-28

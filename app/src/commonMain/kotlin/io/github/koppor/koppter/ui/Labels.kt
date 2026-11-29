@@ -265,7 +265,14 @@ fun TaskLabels(task: Task, today: LocalDate, onDue: () -> Unit) {
     }
     // [impl->dsn~checklist-label~1]
     // First and in the color of the text, so that the progress is not read as one more tag and no tag pushes it into a second line.
-    checklist?.let { (checked, all) -> Label("$checked/$all", colors.surfaceVariant, colors.onSurface, Modifier.testTag("label-checklist"), key = "checklist:") }
+    // [impl->dsn~note-preview~1]
+    val showNote = LocalShowNote.current
+    val noteLabel = if (showNote == null) {
+        Modifier
+    } else {
+        Modifier.clip(RoundedCornerShape(percent = 50)).clickable(onClickLabel = "Show the note", role = Role.Button, onClick = showNote).pointerHoverIcon(PointerIcon.Hand)
+    }
+    checklist?.let { (checked, all) -> Label("$checked/$all", colors.surfaceVariant, colors.onSurface, noteLabel.testTag("label-checklist"), key = "checklist:") }
     // [impl->dsn~project-hierarchy~1]
     val showProject = LocalShowProject.current
     task.projects.forEach { project ->
@@ -330,6 +337,8 @@ fun TaskLabels(task: Task, today: LocalDate, onDue: () -> Unit) {
             // [impl->dsn~checklist-label~1]
             // Shown first, instead of the name of the file, which says nothing to the user.
             key == Task.NOTE && checklist != null -> {}
+            // [impl->dsn~note-preview~1]
+            key == Task.NOTE && showNote != null -> Label("Note", linkColors().first, linkColors().second, noteLabel.testTag("label-note"))
             // [impl->dsn~onenote-tag~1]
             // The name of a page can be longer than the card is wide.
             key == Task.ONENOTE -> WithTooltip(Task.oneNotePage(value) ?: value) {

@@ -19,7 +19,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,6 +40,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -59,6 +62,9 @@ class NoteAccess(val read: (Task) -> String?, val write: (Entry, String) -> Unit
 /** How a card reaches the note of its task; `null` where the note is not shown on hover. */
 val LocalNoteAccess = staticCompositionLocalOf<NoteAccess?> { null }
 
+/** Shows the note of the card around it until it is dismissed, as a touch cannot rest on the card; `null` outside such a card. */
+val LocalShowNote = compositionLocalOf<(() -> Unit)?> { null }
+
 // Long enough that a mouse passing over the list opens nothing, short enough that resting on a card feels like an answer.
 private const val OPEN_DELAY_MILLIS = 600L
 // Lets the mouse cross the gap between the card and the popup.
@@ -67,6 +73,7 @@ private const val CLOSE_DELAY_MILLIS = 300L
 /**
  * A box around a card that, while the mouse rests on the card, shows the note of its task rendered below the mouse.
  * The mouse can move into the note to follow a link or tick off an item of its checklist, which is saved at once.
+ * [LocalShowNote] opens the same note for a label of the card, where it stays until a click beside it.
  */
 // [impl->dsn~note-preview~1]
 @Composable
@@ -82,8 +89,13 @@ fun NotePreviewBox(entry: Entry, content: @Composable BoxScope.() -> Unit) {
     var onNote by remember { mutableStateOf(false) }
     /** The text of the note while it is shown. */
     var shown by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(onCard, onNote) {
-        if (onCard && shown == null) {
+    /** Opened by a label: a finger that is lifted leaves the note as a mouse does, and must not close it. */
+    var pinned by remember { mutableStateOf(false) }
+    var byFinger by remember { mutableStateOf(false) }
+    LaunchedEffect(onCard, onNote, pinned) {
+        if (pinned) {
+            return@LaunchedEffect
+        } else if (onCard && shown == null) {
             delay(OPEN_DELAY_MILLIS)
             shown = access.read(current.task)?.takeIf { it.isNotBlank() }
         } else if (!onCard && !onNote) {
@@ -97,22 +109,34 @@ fun NotePreviewBox(entry: Entry, content: @Composable BoxScope.() -> Unit) {
                 while (true) {
                     val event = awaitPointerEvent()
                     val change = event.changes.first()
+                    // The note stays where it opened, so that the mouse can reach it; a finger opens it at the label it touches.
+                    if (shown == null) {
+                        at = change.position.round()
+                        byFinger = change.type == PointerType.Touch
+                    }
                     // A touch has no hover, and a pressed button is a click or the drag of a card.
                     if (change.type != PointerType.Mouse) continue
                     onCard = event.type != PointerEventType.Exit && !event.buttons.areAnyPressed
-                    // The note stays where it opened, so that the mouse can reach it.
-                    if (shown == null) at = change.position.round()
                 }
             }
         },
     ) {
-        content()
+        CompositionLocalProvider(
+            LocalShowNote provides {
+                shown = access.read(current.task)?.takeIf { it.isNotBlank() }
+                pinned = shown != null
+            },
+        ) { content() }
         shown?.let { text ->
             val gap = with(LocalDensity.current) { 12.dp.roundToPx() }
             Popup(
                 popupPositionProvider = remember(at, gap) { BelowPointer(at, gap) },
-                onDismissRequest = { shown = null },
-                properties = PopupProperties(focusable = false),
+                onDismissRequest = {
+                    shown = null
+                    pinned = false
+                },
+                // With the focus, Esc and back on Android close a note that no mouse closes by leaving it.
+                properties = PopupProperties(focusable = pinned),
             ) {
                 Surface(
                     shape = MaterialTheme.shapes.medium,
@@ -125,7 +149,8 @@ fun NotePreviewBox(entry: Entry, content: @Composable BoxScope.() -> Unit) {
                     },
                 ) {
                     Box(Modifier.verticalScroll(rememberScrollState()).padding(12.dp)) {
-                        NoteView(text) { line ->
+                        // A finger covers two lines of text: the links and the items stand apart so far that it hits the one it means.
+                        NoteView(text, if (byFinger) 14.dp else 2.dp) { line ->
                             val changed = toggleItem(text, line)
                             shown = changed
                             access.write(current, changed)
@@ -140,7 +165,8 @@ fun NotePreviewBox(entry: Entry, content: @Composable BoxScope.() -> Unit) {
 /** Below the point [at] of the anchor, or above it where the window ends; never beyond its edges. */
 private class BelowPointer(private val at: IntOffset, private val gap: Int) : PopupPositionProvider {
     override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
-        val x = (anchorBounds.left + at.x).coerceAtMost(windowSize.width - popupContentSize.width).coerceAtLeast(0)
+        // A label stands at the right end of its card: the note opened there keeps the distance to the edge that it has to the label.
+        val x = (anchorBounds.left + at.x).coerceAtMost(windowSize.width - popupContentSize.width - gap).coerceAtLeast(0)
         val below = anchorBounds.top + at.y + gap
         val y = if (below + popupContentSize.height <= windowSize.height) below else (anchorBounds.top + at.y - gap - popupContentSize.height).coerceAtLeast(0)
         return IntOffset(x, y)
@@ -157,9 +183,9 @@ private val BULLET = Regex("^\\s*[-*+]\\s+(.*)$")
  */
 // [impl->dsn~note-preview~1]
 @Composable
-fun NoteView(note: String, onToggle: (Int) -> Unit) {
+fun NoteView(note: String, spacing: Dp, onToggle: (Int) -> Unit) {
     val items = checklist(note).associateBy { it.line }
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(spacing)) {
         note.trimEnd().lines().forEachIndexed { i, line ->
             val indent = ((line.length - line.trimStart().length) * 6).dp
             val item = items[i]

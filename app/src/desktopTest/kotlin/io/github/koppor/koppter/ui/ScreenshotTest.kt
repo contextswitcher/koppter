@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollToNode
@@ -413,6 +414,15 @@ class ScreenshotTest {
             onNodeWithTag("task-list").performScrollToNode(hasText("Pack the swimming bag", substring = true))
             onNodeWithText("Pack the swimming bag", substring = true, useUnmergedTree = true).performMouseInput { moveTo(center) }
             mainClock.advanceTimeBy(1_000)
+            onNodeWithTag("note-preview").assertExists()
+        }
+        // The note as a finger opens it: by the label of the card.
+        screen("note-label", extra = "Buy a present for Mia +Family note:prs.md\n") {
+            storage.companions["notes/prs.md"] = "Ideas:\n- [wooden train](https://toys.example.org/train)\n- https://books.example.org/picture-books\n"
+            onNodeWithTag("list-switch").performClick()
+            onNodeWithTag("task-list").performScrollToNode(hasText("Buy a present for Mia", substring = true))
+            // The example tasks have a note as well; the task of this screen is the last one.
+            onAllNodesWithTag("label-note", useUnmergedTree = true).onLast().performTouchInput { click() }
             onNodeWithTag("note-preview").assertExists()
         }
         // [utest->dsn~latex-todos~1]

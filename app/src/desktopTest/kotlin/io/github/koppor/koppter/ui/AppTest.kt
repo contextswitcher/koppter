@@ -1077,6 +1077,37 @@ class AppTest {
         onNode(hasTestTag("label-checklist") and hasAnyDescendant(hasText("1/1")), useUnmergedTree = true).assertExists()
     }
 
+    // [utest->dsn~note-preview~1]
+    @Test
+    fun aTapOnTheLabelOfANoteShowsItUntilATapBesideIt() = runComposeUiTest {
+        storage.text = "Buy a present note:abc.md\nPack the bag note:def.md\n"
+        storage.companions["notes/abc.md"] = "https://example.org/shop\n"
+        storage.companions["notes/def.md"] = "- [ ] towel\n- [ ] goggles\n"
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
+        setContent { App(controller, "todo.txt") }
+
+        // The label names the note, not its file.
+        onNodeWithText("abc.md", substring = true, useUnmergedTree = true).assertDoesNotExist()
+        onNodeWithTag("label-note", useUnmergedTree = true).performTouchInput { click() }
+        onNodeWithTag("note-preview").assertExists()
+        onNodeWithText("https://example.org/shop").assertExists()
+        // The tap on the label does not open the task, and the note stays without a mouse on it.
+        mainClock.advanceTimeBy(1_000)
+        onNodeWithTag("note-preview").assertExists()
+        onNodeWithTag("edit-dialog").assertDoesNotExist()
+        // The tap beside the note closes it and nothing else.
+        onNodeWithText("Buy a present").performTouchInput { click() }
+        onNodeWithTag("note-preview").assertDoesNotExist()
+        onNodeWithTag("edit-dialog").assertDoesNotExist()
+
+        // A finger that ticks off an item leaves the note open for the next item.
+        onNodeWithTag("label-checklist", useUnmergedTree = true).performTouchInput { click() }
+        onNodeWithTag("note-preview-item-0").performTouchInput { click() }
+        mainClock.advanceTimeBy(1_000)
+        onNodeWithTag("note-preview-item-1").performTouchInput { click() }
+        assertEquals("- [x] towel\n- [x] goggles\n", storage.companions["notes/def.md"])
+    }
+
     // [utest->dsn~note-images~1]
     @Test
     fun anImageIsAttachedToTheNoteOfATaskAndShownInItsDialog() = runComposeUiTest {
