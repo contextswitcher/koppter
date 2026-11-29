@@ -2609,6 +2609,18 @@ class AppTest {
         onNodeWithTag("edit-dialog").assertDoesNotExist()
     }
 
+    // [utest->dsn~due-menu~1]
+    @Test
+    fun aLongPressOnATaskOfTheListOpensTheMenuWithoutOutlookWhereOutlookIsNotReachable() = runComposeUiTest {
+        storage.text = "Book the hotel ol:${Outlook.tag("00000000E5F60718")}\n"
+        start()
+
+        onNodeWithText("Book the hotel").performTouchInput { longClick() }
+        onNodeWithTag("due-menu").assertExists()
+        onNodeWithTag("menu-outlook").assertDoesNotExist()
+        onNodeWithTag("edit-dialog").assertDoesNotExist()
+    }
+
     // [utest->dsn~today-phone-day~1]
     @Test
     fun onAPhoneTodayShowsTheDayAsACalendarByItsSwitch() = runDesktopComposeUiTest(width = 412, height = 760) {
@@ -4171,6 +4183,8 @@ class AppTest {
         }
 
         assertEquals("(A) Schedule pickup +GarageSale @phone", storage.text.lines()[0])
+        // The move dragged the card instead of opening its menu.
+        onNodeWithTag("due-menu").assertDoesNotExist()
         onNodeWithTag("edit-dialog").assertDoesNotExist()
     }
 

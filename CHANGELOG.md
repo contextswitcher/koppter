@@ -15,6 +15,8 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 - On a phone, the search button has the accent color while a filter narrows the list.
 - A task with a note has the label *Note* instead of the name of the file of the note. A tap or a click on it, or on the progress of the checklist, shows the note with links that can be followed and a checklist that can be ticked off, which a phone could not reach before.
+- A long press on a task opens its menu in the list and on the board as well, once the finger is lifted; a finger that moves instead drags the task.
+- *Focus in Outlook* and the click on the label *Outlook* are offered only where Outlook can be reached, not on Android.
 - *More…* in the dialog of a task shows the other projects, contexts and hashtags wrapped below each other instead of in one row that scrolls sideways.
 
 ## [2026-11-28] - 2026-11-28

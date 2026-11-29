@@ -166,7 +166,7 @@ fun Agenda(
                     }
                     val card = @Composable {
                         if (entry != null) {
-                            TaskCard(entry, today, onToggle = { onToggle(entry) }, onOpen = { onOpen(entry) }, longPress = true)
+                            TaskCard(entry, today, onToggle = { onToggle(entry) }, onOpen = { onOpen(entry) })
                         } else {
                             // The task was completed, deleted or edited after it was planned.
                             Text(block.text, Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -229,7 +229,7 @@ fun Agenda(
                     )
                     for (entry in dueUnplanned) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (narrow) 4.dp else 8.dp)) {
-                            Box(Modifier.weight(1f)) { TaskCard(entry, today, onToggle = { onToggle(entry) }, onOpen = { onOpen(entry) }, longPress = true) }
+                            Box(Modifier.weight(1f)) { TaskCard(entry, today, onToggle = { onToggle(entry) }, onOpen = { onOpen(entry) }) }
                             todayActions { ClockButton(entry, running, onClock) }
                         }
                     }

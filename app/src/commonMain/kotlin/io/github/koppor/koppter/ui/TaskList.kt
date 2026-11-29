@@ -30,7 +30,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
@@ -232,7 +234,8 @@ private fun <K : Any> Modifier.cardDrag(state: CardDrag<K>, key: K, onDrop: () -
             val start = if (down.type == PointerType.Mouse) {
                 awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
             } else {
-                awaitLongPressOrCancellation(down.id)
+                // The long press opens the menu of the card; only a move after it picks the card up.
+                awaitLongPressOrCancellation(down.id)?.let { pressed -> awaitTouchSlopOrCancellation(pressed.id) { change, _ -> change.consume() } }
             } ?: return@awaitEachGesture
             state.pointer = coordinates?.localToRoot(start.position) ?: return@awaitEachGesture
             state.dragged = key
@@ -316,9 +319,10 @@ private fun DragMarks(state: CardDrag<*>, description: String?, line: Pair<Rect,
 // [impl->dsn~task-card~1]
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TaskCard(entry: Entry, today: LocalDate, onToggle: () -> Unit, onOpen: () -> Unit, longPress: Boolean = false, trailing: @Composable () -> Unit = {}) {
+fun TaskCard(entry: Entry, today: LocalDate, onToggle: () -> Unit, onOpen: () -> Unit, trailing: @Composable () -> Unit = {}) {
     val task = entry.task
     var dueMenu by remember { mutableStateOf(false) }
+    val haptics = LocalHapticFeedback.current
     // Where the secondary click was, in the coordinates of the card; `null` while the menu belongs to the label of the due date.
     var menuAt by remember { mutableStateOf<IntOffset?>(null) }
     // [impl->dsn~due-menu~1]
@@ -333,21 +337,27 @@ fun TaskCard(entry: Entry, today: LocalDate, onToggle: () -> Unit, onOpen: () ->
                 }
             }
         }
-    }.pointerInput(longPress) {
-        // A touch screen has no secondary button; where a long press does not pick up the card, it opens the menu.
-        if (longPress) awaitEachGesture {
+    }.pointerInput(Unit) {
+        // A touch screen has no secondary button: a long press stands for it. The menu opens when the finger is lifted,
+        // as an open menu would take the rest of the touch, and a finger that moves instead drags the card.
+        awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             if (down.type == PointerType.Mouse) return@awaitEachGesture
             try {
                 withTimeout(viewConfiguration.longPressTimeoutMillis) { waitForUpOrCancellation(PointerEventPass.Initial) }
             } catch (_: PointerEventTimeoutCancellationException) {
-                menuAt = down.position.round()
-                dueMenu = true
-                // The rest of the touch is taken, so that lifting the finger does not open the task.
-                do {
-                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                    event.changes.forEach { it.consume() }
-                } while (event.changes.any { it.pressed })
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                while (true) {
+                    val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                    if (!change.pressed) {
+                        // Taken, so that lifting the finger does not open the task.
+                        change.consume()
+                        menuAt = down.position.round()
+                        dueMenu = true
+                        break
+                    }
+                    if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) break
+                }
             }
         }
     }
@@ -444,7 +454,7 @@ private fun DueMenu(expanded: Boolean, entry: Entry, today: LocalDate, onDismiss
             )
         }
         // [impl->dsn~outlook-tag~1]
-        entry.task.tag(Task.OUTLOOK)?.let(Outlook::entryId)?.let { entryId ->
+        entry.task.tag(Task.OUTLOOK)?.let(Outlook::entryId)?.takeIf { LocalOpensOutlook.current }?.let { entryId ->
             DropdownMenuItem(
                 text = { Text("Focus in Outlook") },
                 onClick = {

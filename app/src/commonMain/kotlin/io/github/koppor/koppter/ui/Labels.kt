@@ -109,6 +109,9 @@ val LocalShowContext = staticCompositionLocalOf<(String) -> Unit> { {} }
 val LocalShowProject = staticCompositionLocalOf<(String) -> Unit> { {} }
 
 /** Sets the due date of a task of the list, as the menu of a task card does. */
+/** Whether a link of AnchorHub opens an item in Outlook: only where the bridge to Outlook runs, not on Android or without Outlook. */
+val LocalOpensOutlook = staticCompositionLocalOf { false }
+
 val LocalSetDue = staticCompositionLocalOf<(Entry, LocalDate?) -> Unit> { { _, _ -> } }
 
 /** The number of characters of an address that a task shows. */
@@ -227,8 +230,13 @@ fun OutlookLabel(value: String) {
         linkColors().first,
         linkColors().second,
         Modifier.clip(RoundedCornerShape(percent = 50))
-            .clickable(onClickLabel = "Open the item in Outlook", role = Role.Button) { uriHandler.openUri(Outlook.anchor(entryId)) }
-            .pointerHoverIcon(PointerIcon.Hand)
+            .then(
+                if (LocalOpensOutlook.current) {
+                    Modifier.clickable(onClickLabel = "Open the item in Outlook", role = Role.Button) { uriHandler.openUri(Outlook.anchor(entryId)) }.pointerHoverIcon(PointerIcon.Hand)
+                } else {
+                    Modifier
+                },
+            )
             .testTag("label-outlook"),
     )
 }
