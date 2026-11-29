@@ -15,13 +15,131 @@ The roadmap that followed from the idea, with its state:
 
 | Step | State |
 | --- | --- |
-| 1. Survey of the planning applications, as a table of features by tools | Open; [Planning applications](#planning-applications) lists the tools, and [organizing.md](organizing.md#coming-from-skedpal) maps the terms of SkedPal |
+| 1. Survey of the planning applications, as a table of features by tools | Begun: [SkedPal](#skedpal) feature by feature; [Planning applications](#planning-applications) lists the other tools, and [organizing.md](organizing.md#coming-from-skedpal) maps the terms of SkedPal |
 | 2. Survey of the todo.txt format: its variants and its tools | Begun: the [README](../README.md#related-work), the comparisons below and [Applications still to compare](#applications-still-to-compare) |
 | 3. What the todo.txt format offers for the features of step 1 | Done feature by feature, in the context of each [decision](../decisions/README.md) on a tag; not as one table |
 | 4. Extensions of the format where needed | Done as tags and as files next to the `todo.txt` file; see [Extensions of the todo.txt format](../README.md#extensions-of-the-todotxt-format) |
 | 5. Planning with calendars | Done; see [Planning](../README.md#planning) and [Calendars](../README.md#calendars) |
 | 6. Optional: import of existing tasks | Tasks of Outlook only; see [Tasks of Outlook](../README.md#tasks-of-outlook) |
-| 7. Evaluation: the table of step 1 with a column for koppter | Open |
+| 7. Evaluation: the table of step 1 with a column for koppter | Begun: the tables of [SkedPal](#skedpal) have that column, and [What koppter lacks](#what-koppter-lacks) follows from them |
+
+## SkedPal
+
+[SkedPal](https://www.skedpal.com/) is the application whose planning koppter started from.
+The comparison follows its [product pages](https://www.skedpal.com/) and its [knowledge base](https://docs.skedpal.com) of November 2026: the column for SkedPal states what these pages say, and *not documented* marks what they do not mention.
+The answers to the questions on the product pages are left out, as these pages show them only in a browser.
+[organizing.md](organizing.md#coming-from-skedpal) maps the terms of SkedPal to those of koppter.
+
+### Data and platforms
+
+| Aspect | SkedPal, according to its pages | koppter |
+| --- | --- | --- |
+| Platforms | A web application, in which the planning is done; applications for Android and iOS; the Status Tracker as a desktop application for Windows, macOS and Linux | Android, Wear OS, and Windows, Linux and macOS desktops, the phone and the desktop with all views; no iOS and no web application |
+| Price | A subscription in the plans Core and Pro, about 10 and 15 US dollars a month when billed by the year; 14 days of trial | Free and open source |
+| Data | The store of the service, behind an account | The `todo.txt` file and the files next to it |
+| Export | None yet: the titles of the tasks are copied and pasted elsewhere | The files are the export |
+| Work without a connection | Not documented | Yes |
+| Synchronization | Through the service | git, a folder of the device, or a storage service through the platform |
+
+### Tasks
+
+| Aspect | SkedPal, according to its pages | koppter |
+| --- | --- | --- |
+| Outline | Lines over any number of levels: a line with lines below it is a project, and its plan, time map, zone and priority hold for them | No task below a task; projects and contexts have levels, and the time map, limit and barrier of one hold for those below it; the note of a task holds a checklist |
+| Order within a project | In parallel, in sequence, or one task at a time | The order of the list; a task waits for another one through `id:` and `p:`, which are set task by task |
+| Capture | *Quick Add* from every view; a mail to the address of the account; a list pasted with its indentation; Zapier; speech on a phone | The line and the dialog that add a task; on Android, sharing with [share actions](../README.md#sharing-to-koppter-on-android) and the widget; the link `koppter://new`; any program that writes the file; no address for mails and no speech |
+| Inbox | A line of the outline that takes what is captured | The open tasks without context |
+| Dates in words | Phrases in the title of a task, such as `next week` or `by Wed`; no recurrence | The same phrases, see [Dates in words](../README.md#dates-in-words); no recurrence either |
+| Properties from a tag | A smart tag gives a task its duration, time maps, plan, zone and priority | A context gives its time map, limits and barrier; a project brings its contexts; a new task and a shared one start with set values; no label gives a duration |
+| Notes | Formatted text with images and a checklist; files as attachments | One Markdown file per task, with a checklist and images; no other attachments |
+| Templates | A branch of the outline that is duplicated | `templates.txt`: the tasks of a template are added with one due date |
+| Favorites | Lines marked with a star, listed in the left pane | None; a link `koppter://filter?…` in another program opens a project or a context |
+| Search | The titles; a search by many criteria, such as the state of the plan, the time map and the dates, which is kept as a filter with a name | The text of the lines; the filter panel; filter expressions for the columns of the board; the last filter is kept, and none has a name |
+| Several tasks at once | Marked together, then given properties, moved, copied or duplicated | None |
+| Keyboard | Keys complete, delete, move and indent a line and open its details | Keys open the views, the search, the plan dialog and the dialog of a new task, and give contexts in the inbox; none acts on a task of the list |
+| Completed tasks | Archived after seven days; brought back per project | In the file for the rest of the month and the month after it, then in `done.txt`, which the application does not show |
+
+### Planning
+
+| Aspect | SkedPal, according to its pages | koppter |
+| --- | --- | --- |
+| Start of planning | *Update Schedule*; in the plan Pro, by itself a few seconds after a change of today | *Plan*; by itself when a task with a block of today is completed, and when a block is postponed on Android |
+| How far ahead | A window of days: 21 in the plan Core, 60 in Pro | Up to the barrier: the week, the month, the quarter, which is the default, the year or a date, set in general, per project and per context |
+| Order | The relative priority, set on a board with up to nine columns; a task whose time frame ends soon comes before a flexible one of a higher priority | Priority, then due date, then the order in the file; a task that would be done after its due date is moved before the higher priorities |
+| Time frame of a task | A plan with a start, an end or both, or a flexible one; several plans for one task, such as 20 hours in each of two months | `t:` and `due:`, with `after:` and `dueby:` for the times on these days; one of each per task |
+| Deadline | A date for reference next to the plan, which planning does not read | `deadline:` next to `due:`: the days between them are a buffer, and a plan that ends in it is marked yellow |
+| Fixed time | A plan with a time, such as `tomorrow 3pm` | `at:` |
+| Duration | Per task; a project shows the sum of its tasks | `dur:`, half an hour without it; `spent:` leaves the rest to plan; no sums |
+| Time maps | Times of the week in green, yellow, red and black; changed for single weeks; repeated every one, two or three weeks; several for one task | The same four kinds of times; other times on given dates; a map restricted to another one; one map per task, its own (`map:`) or that of its context; no weeks that alternate |
+| Preferred times of one task | Painted for the task on the calendar | None beside `map:` |
+| Time map from a calendar | An event titled `[morning]` adds its time to that time map; a whole calendar serves as a time map | None |
+| Holidays | A calendar of holidays, which a time map follows or ignores | *Add holidays* writes the public holidays of a German state as dates of the first time map |
+| Shortest part of a task | Minimum block length | Limit `block` |
+| Buffer | A share of the duration or a fixed time after each task; 5 to 120 minutes before and after each appointment of a calendar | None: a task follows the one before it without a gap, and after an event it starts on a quarter of an hour; `tt:` keeps the way to and from a task free |
+| Budget | At most so many hours a day or a week for a zone or a line, and for the tasks without zone | Limit `max` for a project, a context or all tasks |
+| Minimum | None as a rule: the knowledge base names the highest priority and bundles with times of their own | Limit `min`, per week |
+| Short tasks | Bundled into one block, which lists them | Every task has a block of its own |
+| Dependencies | Before or after another task; right before, right after or during an event of a calendar, with a gap | `id:` and `p:` between tasks; none to an event |
+| On hold | A switch at the task, which also stops what depends on it | A threshold date `t:`; `@waiting` marks a task for the lists and does not keep it out of the plan |
+| Recurrence | Daily, weekly, monthly, yearly, or after completion; so many times a week or a month on any day; an end after a number of times or on a date; paused or skipped for a time | `rec:` after completion; `ice_recur.txt` by the calendar, with a start and an end; no number of times a week on days that the plan chooses; a schedule pauses while its line is a comment |
+| What does not fit | *Suggestions* propose a later time frame, and *triage* orders the tasks that compete; if wanted, a missed time frame is moved by itself, and time maps, budgets, the block length and buffers give way | The yellow and red times of the time maps give way; the tasks that do not fit before their barrier are listed, and the icon of such a task is red; no proposal, and no date is moved |
+| Why a task has no time | The icon of the plan names the reason | Not told per task |
+| Moving a block by hand | Dragged in the calendar, which pins it | Not in the calendar: `at:` with a due date fixes the time |
+| State of the plan | An icon per task: green, yellow or red by the slack before the end of its time frame | An icon per task: green, yellow or red by the end of the plan against the due date and the deadline |
+| The plan as data | In the store of the service | `calendar.txt`, one line per day, and in a git repository one commit per plan |
+
+### Calendar
+
+| Aspect | SkedPal, according to its pages | koppter |
+| --- | --- | --- |
+| Calendars read | Accounts of Google, Office 365 and iCloud; subscribed calendars are not supported | Calendars published as iCalendar files, by their address; on Windows, the main calendar of the classic Outlook |
+| Plan written | Into a calendar named SkedPal of the account, or into a chosen one; with or without titles, as free or busy | `calendar.ics` for import; on Windows, into the calendar of Outlook as private and tentative appointments; into no other calendar |
+| Events left out of the busy times | *Sideline* per event; free events and those of whole days | The sideline per event, per word of the title, or as a category in Outlook; free, canceled and whole-day events |
+| Events | Created in the application; added to the outline as a task | Not created: a task with `at:` has its time; an event is not coupled to a task |
+| Views | Day, week, month and a number of days; views kept under a name; colors by task, by zone, or by slack | *Today*, *Week*, *Agenda* for seven days and *Family*; no month; appointments of Outlook in the colors of their categories |
+| Lists of the days | *Today* and *Next 7 Days*, with defer and skip | *Today* and *Agenda*; the menu of the due date moves a task; *Postpone* and *Not today* in the notification on Android |
+
+### Through the day
+
+| Aspect | SkedPal, according to its pages | koppter |
+| --- | --- | --- |
+| Clock | The Status Tracker starts, stops, defers and skips tasks; a small window that stays on top, the menu bar or the taskbar; on iOS, the lock screen | *Start* and *Stop* at a task of today, *Away*, and a bar above every view; no window of its own and no entry in a menu bar |
+| Time spent | Tracked per task, with the past activities on the calendar | `spent:` per task, and `timelog.txt` with a line per stretch of work |
+| Hours per area | The board shows the hours scheduled and completed per zone | *Today* sums the planned time of the day; no sum per project or context |
+| Notifications | On desktop and phone, in the plan Pro | On Android and on a connected watch, when a block starts; none on the desktop |
+| Widget and watch | Not documented | A widget on Android; an application and a tile for Wear OS |
+
+### Other programs and other people
+
+| Aspect | SkedPal, according to its pages | koppter |
+| --- | --- | --- |
+| Other task managers | Asana in both directions, for the tasks assigned to the user; Zapier | The To-Do list of the classic Outlook on Windows, with its flagged mails; other todo.txt tools work on the same file |
+| Links | A link to a line and to a filter | Links `koppter://` to a filter and to a new task; tags that lead to a task of ContextSwitcher, an item of Outlook and a page of OneNote |
+| Assistants | *Skyler*, the assistant of the service, which adds a task by speech | A [skill](../README.md#skills-for-agents) that tells an agent how to write tasks into the file, and a [check of the file](../README.md#checking-a-file) on the command line |
+| Several people | Each for themselves; shared work is planned in Asana | Shared lists as repositories; the [family view](../README.md#family-calendar) with a column, tasks and stars per member |
+
+### What koppter lacks
+
+What SkedPal has and koppter does not, in the order of its use to someone who plans with koppter already:
+
+1. A buffer after a task, and before and after an appointment.
+2. A proposal for a task that does not fit, and the reason why a task has no time.
+3. Tasks below a task, and a project whose tasks follow each other without `id:` and `p:` set by hand.
+4. A block that is moved by hand in the calendar and stays there.
+5. A recurrence of so many times a week, on days that the plan chooses.
+6. A plan that follows every change by itself.
+7. Notifications on the desktop, and a small window that shows the running task.
+8. The plan in a calendar of Google or iCloud, and their accounts in place of published addresses.
+9. Short tasks bundled into one block.
+10. The hours planned and spent per project or context.
+11. Applications for iOS and for the web.
+12. Changes to several tasks at once, keys that act on a task, and filters with a name, which the comparison with [tuxedo](#tuxedo) names as well.
+13. A mail that becomes a task.
+14. A calendar of a month.
+
+None of these is planned yet.
+
+What koppter has and the pages of SkedPal do not mention: data in text files that other tools read, work without a connection, the history of the tasks and of the plan in git, a travel time, a buffer between the due date and the deadline, a minimum per week, the tasks of Outlook, a widget and a watch, and the family view.
 
 ## Beorg
 
@@ -91,7 +209,7 @@ Keys that act on a marked task of the list, and undo, would give the desktop app
 ## Planning applications
 
 These applications put tasks into a calendar.
-Each line states what the linked page says; none of them except SkedPal has been tried for this document, and the table of features by tools is still to be written.
+Each line states what the linked page says; none of them except SkedPal has been tried for this document, and only [SkedPal](#skedpal) is compared feature by feature.
 
 | Application | Tasks | Planning | Calendar |
 | --- | --- | --- | --- |
@@ -102,7 +220,8 @@ Each line states what the linked page says; none of them except SkedPal has been
 | koppter | The `todo.txt` file | Automatic, from priority, duration, time maps, barriers, limits and dependencies | Reads calendars published as iCalendar files and the calendar of Outlook; writes the plan to `calendar.txt` and `calendar.ics` and, on Windows, into the calendar of Outlook |
 
 [Timefold](https://timefold.ai) is not an application for tasks but a constraint solver, with an open source edition, for timetables and routes.
-The planner of koppter is a greedy one, which gives each task in the order of the list the earliest free times; a solver would be the way to go if the plan were to be optimized, for example to meet the due dates that the [limits of planning](../README.md#limits-of-planning) name.
+The planner of koppter is a greedy one: it gives each task in the order of the list the earliest free times, and plans again with a task at the front that would otherwise be done after its due date.
+A solver would be the way to go if the plan were to be optimized, for example to give such a task the latest times that keep its due date instead of the earliest ones, which the [limits of planning](../README.md#limits-of-planning) name.
 
 ## Links to the context of a task
 

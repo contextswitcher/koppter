@@ -132,6 +132,8 @@ A task of more than a day of work is a project: split it into tasks of at most a
 
 ## Coming from SkedPal
 
+The table maps the terms; [related-work.md](related-work.md#skedpal) compares the two feature by feature and lists what koppter lacks.
+
 | SkedPal | koppter |
 | --- | --- |
 | Level of the outline | Project `+`, with `>` for the levels |

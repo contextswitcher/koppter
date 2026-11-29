@@ -29,6 +29,7 @@
   A name or term that it does not know goes into `.aspell.en.pws`, whose first line states the number of words.
   Check: `for f in $(git ls-files '*.md'); do aspell --mode=markdown -l en_US --encoding=utf-8 -p ./.aspell.en.pws list < "$f" | sort -u | sed "s|^|$f: |"; done` prints nothing.
 * Prose in documents, comments, commit messages and UI texts: precise and sober, no marketing language.
+  `docs/marketing/` is the exception: it addresses people who do not know koppter yet, and states only what the README backs.
 * Code comments explain a non-obvious *why*, not the *what*.
 * Kotlin, official code style, package `io.github.koppor.koppter`.
   `:core` `commonMain` stays free of JVM APIs; dates are `kotlinx.datetime.LocalDate`, and "today" is always passed in.

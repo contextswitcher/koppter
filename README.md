@@ -533,6 +533,8 @@ The arrow keys up and down mark another task, to leave one where it is.
 The `todo.txt` file leads: the plan is computed from it, and planning does not change it.
 
 * A task with a higher priority is planned first, and every task gets the earliest free times, so that tasks without dates are planned soon as well.
+* A task that would be done after its due date is planned before the tasks with a higher priority, the one that is due first first.
+  The file keeps its priority.
 * A task takes its duration (`dur:`), half an hour without one, and is not planned before its start date (`t:`).
   A free time that is too short takes a part of the task, but no part is shorter than an hour, the **block**; a task that is shorter is not cut.
 * A task follows the task before it without a gap; after an event of a calendar, it starts on a quarter of an hour.
@@ -705,9 +707,9 @@ Do not enter the published address of the same calendar under *Calendars with bu
 
 * A budget counts what is planned from now on: what was planned earlier in the running week is not counted.
 * A minimum is planned in the weeks up to the day on which the tasks of its context would be done without it; a week in which they have no time left gets nothing.
-* A due date that has not passed, with or without a time, does not move a task forward in the plan: the order of the task list decides, and the icon tells when the plan ends too late.
-  An overdue task is planned before the others, as it stands first in the list.
-  A higher priority gives the task earlier times.
+* A due date moves a task before the higher priorities only if its plan would end after that date; such a task then gets the earliest free times, not the latest that still keep the date.
+  A task that ends late even so keeps these times, and its icon tells that the plan ends too late.
+  A task with a fixed time is not moved.
 * The list marks a task as overdue from the day after its due date on, not from the time by which it was due.
 * The travel time is one flat value per task: two tasks at the same place after each other each get both ways, and a way that is longer in one direction cannot be stated.
 * A task with a fixed time and without a date counts for today as long as it is open: a training of Tuesday that was not completed is planned again on Wednesday.
@@ -1041,7 +1043,8 @@ The workflows build the release variant, signed with a key that is a secret of t
 | --- | --- |
 | [CHANGELOG.md](CHANGELOG.md) | User-visible changes, [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format, [CalVer](https://calver.org/) releases |
 | [docs/organizing.md](docs/organizing.md) | A way to organize many tasks with contexts, projects, dates and the plan |
-| [docs/related-work.md](docs/related-work.md) | The idea koppter started from, its roadmap, and the comparison with other applications for tasks and for planning |
+| [docs/related-work.md](docs/related-work.md) | The idea koppter started from, its roadmap, and the comparison with other applications for tasks and for planning, [SkedPal](docs/related-work.md#skedpal) feature by feature |
+| [docs/marketing](docs/marketing/README.md) | How koppter is presented to people who do not know it yet, and the [homepage](docs/marketing/index.html) |
 | [docs/requirements](docs/requirements/README.md) | Features, requirements and design, traced to code |
 | [docs/decisions](docs/decisions/README.md) | Architectural decisions as [MADR](https://adr.github.io/madr/) |
 | [CLAUDE.md](CLAUDE.md) | Conventions for development sessions with Claude Code |
