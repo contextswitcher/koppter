@@ -355,6 +355,7 @@ Needs: dsn
 `req~project-contexts~1`
 
 The user states which contexts the tasks of a project have, and a task that is given the project in its dialog is given these contexts with it.
+The dialog shows which of the offered projects belong to a context of the task, and which contexts to a project of it.
 
 Covers:
 
@@ -589,6 +590,23 @@ Covers:
 
 Needs: impl, utest
 
+### Related names in the dialog of a task
+`dsn~edit-related-names~1`
+
+Among the known names that the dialog of a task offers, `EditDialog` marks those that belong to a name of the other kind that the task has.
+A project is marked when one of its contexts (`ConfigFile.contextsOf`) is a context of the task or a level above one, and has the colors of a context (`contextColors`).
+A context is marked when it is one of the contexts of a project of the task and the task does not have it, and has the colors of a project (`projectColors`).
+The colors of the other kind tell where the relation comes from, and a marked name cannot be taken for one of the task, which has the colors of its own kind and a cross.
+A screen reader reads a marked name as *Related*.
+A list that would hide a marked name behind *More…* starts open, as a whole, so that the order of the names stays the same; *Less* closes it, and what the user chose with *More…* or *Less* stays while the dialog is open.
+Picking the project of a context that is already chosen, such as the one that the filter gave a new task, is the frequent case: the marked project is in view without a search.
+
+Covers:
+
+* `req~project-contexts~1`
+
+Needs: impl, utest
+
 ### Completion of projects and contexts in the settings
 `dsn~config-completion~1`
 
@@ -801,7 +819,7 @@ The description starts with the cursor at its end.
 Projects, contexts and hashtags are chips: those of the task, then the three known ones that the most open tasks carry, to add with a click, then *More…*.
 A field of the size of a chip to search for a name or add another one stands at the right end of the row in a dialog at least 600 dp wide, so that the three fields stand one below the other; in a narrower one it follows the chips, as a column of its own would leave one chip per line.
 Adding a known name is what the user does here most often, and a file has dozens of them: all as chips would push the fields below out of view on a phone.
-*More…* shows the other known names in one row that scrolls sideways, in the order of the hierarchy; *Less* hides them again.
+*More…* shows the other known names after them, in the order of the hierarchy and wrapped like the chips before them, as a row that scrolls sideways hid names on a phone; *Less* hides them again.
 Typing into the field shows, instead, all known ones that contain the typed text, so that a context below another one is found by its last level.
 A chip of the task has the colors of its label in the list (`projectColors`, `contextColors`, `hashtagColors`).
 The calendar of the deadline has the button *Use due date* while the task has a due date, as the two are often the same day.

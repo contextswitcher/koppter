@@ -939,6 +939,8 @@ due = next weekend
   A context added this way is removed like any other; it comes back only when the project is added again.
 * A project below another one, such as `+Fair>Booth`, brings the contexts of that one as well.
 * A project typed into the description brings no contexts.
+* Among the names that the dialog offers, a project of a context that the task has is shown in the color of a context, and a context of one of its projects that the task lacks in the color of a project.
+  A list that would hide such a name behind *More…* starts open.
 * The contexts are kept in `koppter.yml` and are therefore the same on every device that synchronizes the file.
 
 ## Board

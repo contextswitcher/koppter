@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Calendar Versioning](https://calver.org/) with the scheme `YYYY-0M-0D`.
 
+## [Unreleased]
+
+### Added
+
+- The dialog of a task marks the offered projects that belong to a context of the task in the color of a context, and the contexts of its projects that it lacks in the color of a project, as *Contexts of projects* in the settings states them. A list that would hide a marked name behind *More…* starts open.
+
+### Changed
+
+- *More…* in the dialog of a task shows the other projects, contexts and hashtags wrapped below each other instead of in one row that scrolls sideways.
+
 ## [2026-11-28] - 2026-11-28
 
 ### Added

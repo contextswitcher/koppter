@@ -81,6 +81,9 @@ class ScreenshotTest {
                 limits:
                   "@errands": max 2h/week
                   "+Work": min 1h/week, block 90m
+                project-contexts:
+                  "+Work": "@computer @phone"
+                  "+Vacation": "@computer"
             """.trimIndent(),
             // As "Save and plan" writes it on the day of the screenshots at noon; the bike and the present were added afterwards.
             "calendar.txt" to """
@@ -518,7 +521,7 @@ class ScreenshotTest {
             onNodeWithText("Prepare the slides for the team meeting", useUnmergedTree = true).performClick()
             onNodeWithTag("edit-dialog").assertExists()
             onNodeWithTag("edit-context-more").performScrollTo().performClick()
-            onNodeWithTag("edit-context-rest").performScrollTo()
+            onNodeWithTag("edit-context-more").performScrollTo()
         }
         screen("edit-deadline-menu") {
             onNodeWithTag("list-switch").performClick()
