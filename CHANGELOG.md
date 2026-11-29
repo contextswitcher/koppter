@@ -20,6 +20,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 ### Fixed
 
 - A long press on a task in *Today* opens the menu of its due date on a touch screen.
+- In *Today*, the cards of the tasks end at the same edge, whatever the length of their block, after *spent* was pressed, and for a task without a block.
 
 ## [2026-11-27] - 2026-11-27
 

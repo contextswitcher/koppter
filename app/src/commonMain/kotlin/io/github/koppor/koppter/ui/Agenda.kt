@@ -138,6 +138,14 @@ fun Agenda(
     val counted = remember { mutableStateListOf<TextBlock>() }
     BoxWithConstraints {
         val narrow = maxWidth < 500.dp
+        // A fixed width keeps the cards of today flush, whatever the length of a block, once it is counted, and for a task without a block.
+        val todayActions = @Composable { content: @Composable () -> Unit ->
+            if (narrow) {
+                Column(Modifier.width(88.dp), horizontalAlignment = Alignment.CenterHorizontally) { content() }
+            } else {
+                Row(Modifier.width(184.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) { content() }
+            }
+        }
         // The space below lets the last task scroll clear of the floating buttons.
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 8.dp, top = 8.dp, end = 8.dp, bottom = LocalFloatingButtonsRoom.current).testTag("agenda"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (blocks == null) Text(NO_PLAN, Modifier.padding(8.dp))
@@ -189,13 +197,13 @@ fun Agenda(
                         Row(Modifier.testTag("agenda-block"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             if (times) Text(CalendarTxt.timesText(block.span).replace("-", "\n"), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.labelLarge)
                             Box(Modifier.weight(1f)) { card() }
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) { actions() }
+                            if (offset == 0) todayActions(actions)
                         }
                     } else {
                         Row(Modifier.testTag("agenda-block"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (times) time()
                             Box(Modifier.weight(1f)) { card() }
-                            actions()
+                            if (offset == 0) todayActions(actions)
                         }
                     }
                 }
@@ -220,9 +228,9 @@ fun Agenda(
                         modifier = Modifier.padding(top = 8.dp, start = 4.dp).testTag("agenda-due"),
                     )
                     for (entry in dueUnplanned) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (narrow) 4.dp else 8.dp)) {
                             Box(Modifier.weight(1f)) { TaskCard(entry, today, onToggle = { onToggle(entry) }, onOpen = { onOpen(entry) }, longPress = true) }
-                            ClockButton(entry, running, onClock)
+                            todayActions { ClockButton(entry, running, onClock) }
                         }
                     }
                 }
