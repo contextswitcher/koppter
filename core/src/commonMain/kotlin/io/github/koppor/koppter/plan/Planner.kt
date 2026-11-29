@@ -191,8 +191,10 @@ private fun fixedBlocks(
     val taken = timed.groupBy({ it.date }) { it.span }.toMutableMap()
     val ending = days.filter { it.second.task.atEnd }.flatMap { (date, entry) ->
         val length = (entry.task.duration ?: DEFAULT_DURATION).inWholeMinutes.toInt()
-        val free = config.maps.spans(config.mapOf(entry.task), date).without(busy[date].orEmpty() + taken[date].orEmpty())
-        val last = free.lastOrNull { it.length >= length } ?: return@flatMap emptyList()
+        // As the other tasks, it takes the yellow times only if the green ones leave no room for it, and then the red ones.
+        val last = listOf(Paint.GREEN, Paint.YELLOW, Paint.RED).firstNotNullOfOrNull { paint ->
+            config.maps.spans(config.mapOf(entry.task), date, paint).without(busy[date].orEmpty() + taken[date].orEmpty()).lastOrNull { it.length >= length }
+        } ?: return@flatMap emptyList()
         val block = Block(date, Span(last.end - length, last.end), entry).takeIf { it.ahead() } ?: return@flatMap emptyList()
         taken[date] = taken[date].orEmpty() + block.span
         listOf(block)

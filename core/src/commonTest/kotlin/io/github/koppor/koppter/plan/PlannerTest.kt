@@ -478,8 +478,15 @@ class PlannerTest {
         )
         // The map has no time on Saturday: the task is left out, and not reported as one that does not fit.
         assertEquals(emptyList(), plan.unplaced)
-        // Once the green times of today are over, the task is not planned any more.
+        // Once the times of today are over, the task is not planned any more.
         assertEquals(emptyList(), plan("Prepare the next day at:end dur:15m", now = "18:00").blocks)
+        // Without room in the green times, it takes the end of the yellow ones, and then of the red ones.
+        val colored = PlanConfig(TimeMaps(listOf("General" to "Mon-Fri 08:00-18:00, Mon-Fri 18:00-19:00 yellow, Mon-Fri 07:00-08:00 red")))
+        val meetings = mapOf(today to listOf(span("08:00", "18:00")), friday to listOf(span("08:00", "19:00")))
+        assertEquals(
+            listOf("2026-11-12 18:45 15 Prepare the next day", "2026-11-13 7:45 15 Prepare the next day"),
+            plan("Prepare the next day at:end dur:15m\nPrepare the next day at:end dur:15m due:2026-11-13", colored, meetings).lines(),
+        )
     }
 
     // [utest->dsn~travel-time~1]

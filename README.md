@@ -601,6 +601,7 @@ Use it for what has its time, such as lunch, a training or an appointment, so th
 
 A task with `at:end` takes the end of the green times of its time map on its day instead of a time ([decision 0062](docs/decisions/0062-value-of-the-fixed-time-for-the-end-of-the-green-times.md)): the last free time that is as long as the task, before a meeting at the end of the day.
 It gets that time before the other tasks are planned, so a full day pushes them into the yellow times, not the task.
+Only if the green times leave no room for it, it takes the end of the yellow times, and then of the red ones.
 `weekly ; day Monday, Tuesday, Wednesday, Thursday, Friday - Prepare the next day at:end dur:15m` in `ice_recur.txt` makes it the last task of each working day.
 
 ### Time spent
