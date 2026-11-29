@@ -22,6 +22,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - A long press on a task opens its menu in the list and on the board as well, once the finger is lifted; a finger that moves instead drags the task.
 - *Focus in Outlook* and the click on the label *Outlook* are offered only where Outlook can be reached, not on Android.
 - *More…* in the dialog of a task shows the other projects, contexts and hashtags wrapped below each other instead of in one row that scrolls sideways.
+- The menu of an event or an Outlook appointment in the calendar opens where it was clicked, not below the whole entry.
 
 ## [2026-11-28] - 2026-11-28
 
