@@ -3443,6 +3443,21 @@ class AppTest {
         onNodeWithTag("edit-description").assertIsNotFocused()
     }
 
+    // [utest->dsn~filter-active~1]
+    @Test
+    fun theSearchButtonTellsThatAFilterNarrowsTheList() = runDesktopComposeUiTest(width = 412, height = 760) {
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
+        setContent { App(controller, "todo.txt") }
+
+        onNodeWithTag("open-search").assertContentDescriptionEquals("Search")
+        controller.filter = Filter(text = "garage")
+        onNodeWithTag("open-search").assertContentDescriptionEquals("Search, a filter is active")
+        controller.filter = Filter()
+        onNodeWithTag("open-search").assertContentDescriptionEquals("Search")
+        controller.topOnly = true
+        onNodeWithTag("open-search").assertContentDescriptionEquals("Search, a filter is active")
+    }
+
     // [utest->dsn~filter-matches~1]
     @Test
     fun theDrawerCountsTheMatchesOfTheTextAndGoesToThem() = runDesktopComposeUiTest(width = 412, height = 760) {

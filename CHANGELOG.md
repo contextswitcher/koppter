@@ -13,6 +13,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ### Changed
 
+- On a phone, the search button has the accent color while a filter narrows the list.
 - *More…* in the dialog of a task shows the other projects, contexts and hashtags wrapped below each other instead of in one row that scrolls sideways.
 
 ## [2026-11-28] - 2026-11-28
@@ -491,6 +492,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - The release of a day on GitHub carries the signed Android application as an APK file.
 - Project infrastructure: Gradle build with a Kotlin Multiplatform `core` module, requirements tracing, decision records and continuous integration.
 
+[Unreleased]: https://github.com/contextswitcher/koppter/compare/v2026-11-28...HEAD
 [2026-11-28]: https://github.com/contextswitcher/koppter/compare/v2026-11-27...v2026-11-28
 [2026-11-27]: https://github.com/contextswitcher/koppter/compare/v2026-11-26...v2026-11-27
 [2026-11-26]: https://github.com/contextswitcher/koppter/compare/v2026-11-25...v2026-11-26

@@ -50,6 +50,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -581,8 +582,15 @@ controller::search,
                     // The family view has a button for a new task per member and nothing to search; buttons that float would cover its calendar.
                     if (controller.view != View.FAMILY && !wideNow) AnimatedVisibility(floatingShown, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            SmallFloatingActionButton(onClick = { focusSearch() }, modifier = Modifier.testTag("open-search")) {
-                                Icon(Icons.Default.Search, contentDescription = "Search")
+                            // [impl->dsn~filter-active~1]
+                            // The drawer hides the criteria, so the button that opens it tells that they narrow the list.
+                            val filterActive = !controller.filter.isDefault || controller.topOnly || controller.nextOnly
+                            SmallFloatingActionButton(
+                                onClick = { focusSearch() },
+                                containerColor = if (filterActive) MaterialTheme.colorScheme.primary else FloatingActionButtonDefaults.containerColor,
+                                modifier = Modifier.testTag("open-search"),
+                            ) {
+                                Icon(Icons.Default.Search, contentDescription = if (filterActive) "Search, a filter is active" else "Search")
                             }
                             SmallFloatingActionButton(onClick = { editing = Editing(null) }, modifier = Modifier.testTag("new-task")) {
                                 Icon(Icons.Default.Add, contentDescription = "New task")
