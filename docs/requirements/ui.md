@@ -844,6 +844,7 @@ Creating a name is rarer than choosing a known one, so the chip comes last, and 
 Enter in the field, a click on that chip, or Enter on it while it has the focus adds the name; a click on a found chip adds that one instead.
 Shift+Tab goes on to the left through the chips, Tab to the right and back into the field.
 Text that differs from a known name only in case adds the known name and shows no chip, as two spellings would split the tasks of one name.
+A name that is known in the very spelling of the text, as a chip offers it, is that one, even if the file holds it in another case as well.
 
 Covers:
 

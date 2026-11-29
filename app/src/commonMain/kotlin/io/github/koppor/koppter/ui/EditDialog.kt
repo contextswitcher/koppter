@@ -967,7 +967,8 @@ private fun NameList(
     fun clean(name: String) = name.trim().removePrefix(sign).replace(Regex("\\s+"), "-")
     // [impl->dsn~new-name-chip~1]
     // A typed name that differs from a known one only in case is that one: two spellings of one project split its tasks.
-    fun existing(name: String) = (names + known).firstOrNull { it.equals(name, ignoreCase = true) }
+    // An exact spelling wins: a file may already hold both `@Research` and `@research`, and the chip of one must not add the other.
+    fun existing(name: String) = (names + known).let { all -> all.firstOrNull { it == name } ?: all.firstOrNull { it.equals(name, ignoreCase = true) } }
     fun add(name: String) {
         val clean = clean(name).let { existing(it) ?: it }
         if (clean.isNotEmpty() && clean !in names && valid(clean)) onChange(names + clean)

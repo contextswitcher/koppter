@@ -2016,6 +2016,17 @@ class AppTest {
 
     // [utest->dsn~new-name-chip~1]
     @Test
+    fun theChipOfOneOfTwoSpellingsAddsThatSpelling() = runComposeUiTest {
+        storage.text += "Read the survey @Research\nRead the paper @research\n"
+        start()
+        openTask("Thank Mom")
+        onNodeWithTag("edit-context-add").performScrollTo().performTextInput("res")
+        onNodeWithTag("edit-context-suggest-research").performClick()
+        onNodeWithTag("edit-line").assertTextEquals("(A) Thank Mom @phone @research due:2026-11-20")
+    }
+
+    // [utest->dsn~new-name-chip~1]
+    @Test
     fun aNameInAnotherCaseIsTheKnownOne() = runComposeUiTest {
         storage.text += "Read the survey @Research\n"
         start()
