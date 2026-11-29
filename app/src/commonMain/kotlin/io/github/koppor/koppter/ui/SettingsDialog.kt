@@ -87,6 +87,12 @@ interface GitSetupActions {
      */
     fun publicKey(): String?
 
+    /**
+     * The public SSH key that this device has for the repository at the address alone, created with the first call;
+     * `null` where the application uses the SSH configuration of the user.
+     */
+    suspend fun publicKeyOf(url: String): String? = null
+
     /** Clones the repository and returns the location of its todo.txt file. */
     suspend fun clone(url: String): String
 
@@ -418,7 +424,7 @@ fun SettingsDialog(
                                 if (chooseFileNote != null) Text(chooseFileNote, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("settings-choose-file-note"))
                             }
                             // [impl->dsn~shared-lists-setting~1]
-                            SharedListsSection(sharedLists, { sharedLists = it }, git, chooseFolder, onGitFailed)
+                            SharedListsSection(sharedLists, { sharedLists = it }, git, chooseFolder, onGitFailed, clipboard, uriHandler)
                             // [impl->dsn~absences~1]
                             if (memberCalendars != null) {
                                 Text("Calendars of the members", style = MaterialTheme.typography.titleMedium)
@@ -690,19 +696,24 @@ private fun SharedListsSection(
     git: GitSetupActions?,
     chooseFolder: (suspend () -> String?)?,
     onGitFailed: (String, Exception) -> Unit,
+    clipboard: Clipboard,
+    uriHandler: UriHandler,
 ) {
     val scope = rememberCoroutineScope()
     val entries = SharedLists.entries(sharedLists)
     var address by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    /** The last message of each entry, and of the entry to add under the key "", with whether it reports a failure. */
+    /** The last message of each entry, of the address to clone under the key "" and of the folder to add under [FOLDER], with whether it reports a failure. */
     var messages by remember { mutableStateOf(mapOf<String, Pair<String, Boolean>>()) }
     fun add(entry: String) {
         if (entry !in entries) onChange((entries + entry).joinToString("\n"))
     }
+    // Asked once: on a device with a key of its own, the first call creates that key.
+    val ownKey = remember { git?.let { runCatching(it::publicKey).getOrNull() } != null }
     fun failed(key: String, shown: String, logged: String, e: Exception) {
         onGitFailed(logged, e)
-        messages += key to ("$shown: ${failureText(e)}" to true)
+        // A server that knows the key of the device from another repository answers that it does not find this one.
+        messages += key to ("$shown: ${failureText(e)}" + (if (ownKey) "\nIs the key that this device has for this repository registered with the server?" else "") to true)
     }
 
     Text("Shared lists", style = MaterialTheme.typography.titleMedium)
@@ -750,6 +761,7 @@ private fun SharedListsSection(
                     color = if (failure) MaterialTheme.colorScheme.error else Color.Unspecified,
                     modifier = Modifier.testTag("settings-shared-message-$index"),
                 )
+                if (failure && ownKey && git != null && isGitAddress(entry)) RepositoryKeyButton(git, entry, "Check", "settings-shared-key-$index", clipboard, uriHandler)
             }
         }
     }
@@ -785,6 +797,10 @@ private fun SharedListsSection(
                 modifier = Modifier.testTag("settings-clone-shared"),
             ) { Text("Clone") }
         }
+        // Directly below the button that it answers, above what helps against a failure.
+        Message(messages[""], "settings-shared-message")
+        // [impl->dsn~key-per-repository~1]
+        if (ownKey && isGitAddress(address.trim())) RepositoryKeyButton(git, sshAddress(address.trim()), "Clone", "settings-shared-key", clipboard, uriHandler)
     }
     if (chooseFolder != null) {
         OutlinedButton(
@@ -792,23 +808,60 @@ private fun SharedListsSection(
                 scope.launch {
                     try {
                         // A folder behind a document provider, as on Android, has no repository that the list could be synchronized with.
-                        chooseFolder()?.let { if (it.endsWith(".txt")) add(it) else messages += "" to ("Not added: a shared list needs a folder of the file system" to true) }
+                        chooseFolder()?.let { if (it.endsWith(".txt")) add(it) else messages += FOLDER to ("Not added: a shared list needs a folder of the file system" to true) }
                     } catch (e: Exception) {
-                        messages += "" to ("Not chosen: ${e.message ?: e}" to true)
+                        messages += FOLDER to ("Not chosen: ${e.message ?: e}" to true)
                     }
                 }
             },
             modifier = Modifier.testTag("settings-shared-choose-folder"),
         ) { Text("Add folder") }
+        Message(messages[FOLDER], "settings-shared-folder-message")
     }
-    messages[""]?.let { (message, failure) ->
-        Text(
-            message,
-            style = MaterialTheme.typography.bodySmall,
-            color = if (failure) MaterialTheme.colorScheme.error else Color.Unspecified,
-            modifier = Modifier.testTag("settings-shared-message"),
-        )
-    }
+}
+
+/** No address and no entry of the shared lists: the key of the message about a folder. */
+private const val FOLDER = "\n"
+
+@Composable
+private fun Message(message: Pair<String, Boolean>?, tag: String) {
+    val (text, failure) = message ?: return
+    Text(text, style = MaterialTheme.typography.bodySmall, color = if (failure) MaterialTheme.colorScheme.error else Color.Unspecified, modifier = Modifier.testTag(tag))
+}
+
+/**
+ * Copies the key that the device has for the repository of a shared list alone and, for a repository of one of the [FORGES], opens the page that adds it.
+ * The key is created with the first click: an address that is still typed gets none.
+ */
+// [impl->dsn~key-per-repository~1]
+@Composable
+private fun RepositoryKeyButton(git: GitSetupActions, address: String, retry: String, tag: String, clipboard: Clipboard, uriHandler: UriHandler) {
+    val scope = rememberCoroutineScope()
+    val page = deployKeyPage(address)
+    /** What the last click led to, with whether it failed. */
+    var result by remember(address) { mutableStateOf<Pair<String, Boolean>?>(null) }
+    OutlinedButton(
+        onClick = {
+            scope.launch {
+                try {
+                    val key = git.publicKeyOf(address) ?: return@launch
+                    clipboard.setClipEntry(plainText(key))
+                    result = "The key is copied to the clipboard." to false
+                    page?.let { uriHandler.openUri(it.second) }
+                } catch (e: Exception) {
+                    result = "No key: ${e.message ?: e}" to true
+                }
+            }
+        },
+        modifier = Modifier.testTag(tag),
+    ) { Text(if (page != null) "Copy the key and open ${page.first.name} to add it" else "Copy the key of this repository") }
+    Message(result, "$tag-result")
+    Text(
+        "This device has a key for this repository alone: a server such as GitHub accepts a deploy key for one repository only. " +
+            (if (page != null) "On the page of ${page.first.name}, ${page.first.keySteps}." else "Register it with the git server as a deploy key with write access.") +
+            " Then choose $retry here.",
+        style = MaterialTheme.typography.bodySmall,
+    )
 }
 
 /** A field for a block of the configuration file: lines of the form `key = value`, with an example shown while it is empty. */

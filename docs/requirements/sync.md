@@ -67,6 +67,7 @@ Needs: dsn
 `req~ssh-key~1`
 
 On a device without an SSH configuration of its own, the application has its own SSH key pair and shows the public key, so that the user can register it with the git server.
+There, the repository of a shared list has a key pair of its own that the user can register instead, as a server may accept a key for one repository only.
 On the desktop, the application uses the SSH configuration of the user.
 
 Covers:
@@ -299,6 +300,32 @@ Covers:
 
 Needs: impl, utest
 
+### Key per repository of a shared list
+`dsn~key-per-repository~1`
+
+`GitSetup.publicKey` with an address keeps a key pair in the form of `dsn~ssh-key~1` for the repository at that address alone, in `ssh/repositories` of the directory of the application.
+The name of the key is made of the host and the path of the address, so that `git@host:path.git` and `ssh://git@host/path` have the same key; the pair is created when the public key is first asked for.
+The SSH session factory of `GitSetup` chooses the keys by the address of the connection: the key of the repository if there is one, then the key of the device.
+The order matters: a server that knows the key of the device as the deploy key of another repository lets the device in with it and then reports that it does not find the repository.
+The key of the device after it keeps a device working whose one key is registered for all its repositories.
+A key that is created while the application runs is used by the next connection.
+
+In the settings dialog, where the actions have a key (`GitSetupActions.publicKeyOf`), a button below the field for the address of a shared repository shows while the field holds an address.
+It copies the key of that repository and, for a repository of GitHub, GitLab or Codeberg, opens the page that adds a deploy key (`deployKeyPage`); the text below it says why the repository has a key of its own and names the steps, the last of which is *Clone*.
+The key is created with the click and off the main thread, not while the address is typed; directly below the button, the dialog then says that the key is copied or, in the color for errors, why there is none.
+The message of *Clone* stands directly below the field and above the button of the key, so that the failure is followed by what helps against it; the message of *Add folder* stands below that button.
+The button takes effect at once and writes no setting: *Cancel* leaves the key, which opens nothing until it is registered, and the key is there after a restart.
+The key is not shown as text: the button copies it, and it is as long as the key of the device.
+A clone or a check of a shared list that fails asks whether the key for this repository is registered, and the row of a list whose check failed shows the button below the reason, with *Check* as the last step.
+
+Covers:
+
+* `req~ssh-key~1`
+* `req~shared-lists~1`
+* `adr~key-per-repository~1`
+
+Needs: impl, utest
+
 ### Host keys
 `dsn~host-keys~1`
 
@@ -461,7 +488,7 @@ Needs: impl, utest
 
 Below the shared lists, where the platform passes `GitSetupActions`, the settings dialog has a field for the address of a shared repository and the button *Clone*, enabled while the field holds an address (`isGitAddress`).
 *Clone* clones the repository with `GitSetup.cloneShared` and adds its address as a row; *Save* then opens it, and the dialog says with which context its tasks show.
-If the clone fails, the dialog shows the reason in the color for errors, and the failure goes to the log.
+If the clone fails, the dialog shows the reason in the color for errors, and the failure goes to the log; `dsn~key-per-repository~1` says what it asks where the application has a key of its own.
 The settings keep the address, as for the main repository (`dsn~clone-by-address~1`): `GitSetup.storageForSharedAddress` clones the repository again in the background when the clone is gone, and settings that name the clone of a shared list get its address (`GitSetup.withAddresses`).
 `GitSetup.cloneShared` clones into a directory of `shared` next to the main clone that is named after the repository.
 A clone of the same repository is kept; a directory that holds anything else, such as the clone of another repository of the same name, is not replaced, and the name of the directory takes a number, as in `household-2`.

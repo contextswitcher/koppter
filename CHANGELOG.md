@@ -9,6 +9,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ### Added
 
+- On Android, the repository of a shared list has an SSH key of its own, which a button below its address in the settings copies; for a repository of GitHub, GitLab or Codeberg, the button opens the page that adds it as a deploy key. GitHub accepts a deploy key for one repository only, so the key of the device, registered for the repository of the tasks, did not open a second one: the clone failed with *Repository not found*. A clone or a check of a shared list that fails now asks whether that key is registered.
 - The dialog of a task marks the offered projects that belong to a context of the task in the color of a context, and the contexts of its projects that it lacks in the color of a project, as *Contexts of projects* in the settings states them. A list that would hide a marked name behind *More…* starts open.
 
 ### Changed

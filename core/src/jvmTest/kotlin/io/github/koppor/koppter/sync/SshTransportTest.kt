@@ -3,6 +3,7 @@ package io.github.koppor.koppter.sync
 import org.apache.sshd.common.config.keys.KeyUtils
 import org.apache.sshd.common.config.keys.PublicKeyEntry
 import org.apache.sshd.common.keyprovider.KeyPairProvider
+import org.apache.sshd.server.auth.pubkey.PublickeyAuthenticator
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.junit.ssh.SshTestGitServer
 import java.nio.file.Files
@@ -25,12 +26,20 @@ class SshTransportTest {
         // The server updates the checked-out branch on a push.
         git.repository.config.apply { setString("receive", null, "denyCurrentBranch", "ignore"); save() }
     }
-    private val server = SshTestGitServer(
-        "git",
-        PublicKeyEntry.parsePublicKeyEntry(setup.publicKey()).resolvePublicKey(null, null, null),
-        served.repository,
-        KeyUtils.generateKeyPair(KeyPairProvider.ECDSA_SHA2_NISTP256, 256),
-    )
+    /** The keys that the server lets in, and those that were offered to it, in their order. */
+    private val known = mutableListOf(setup.publicKey())
+    private val offered = mutableListOf<String>()
+    private val server = object : SshTestGitServer("git", key(setup.publicKey()), served.repository, KeyUtils.generateKeyPair(KeyPairProvider.ECDSA_SHA2_NISTP256, 256)) {
+        init {
+            server.publickeyAuthenticator = PublickeyAuthenticator { _, offer, _ ->
+                val text = known.plus(offered).firstOrNull { KeyUtils.compareKeys(key(it), offer) } ?: "unknown"
+                offered += text
+                text in known
+            }
+        }
+    }
+
+    private fun key(text: String) = PublicKeyEntry.parsePublicKeyEntry(text).resolvePublicKey(null, null, null)
 
     @AfterTest
     fun stop() {
@@ -57,5 +66,34 @@ class SshTransportTest {
         storage.write("x Call Mom\n", "Complete task: Call Mom")
         storage.synchronizeNow()
         assertEquals("Complete task: Call Mom", served.log().call().first().shortMessage)
+    }
+
+    // [utest->dsn~key-per-repository~1]
+    @Test
+    fun aRepositoryWithAKeyOfItsOwnIsAskedWithThatKeyFirstAndWithTheKeyOfTheDeviceAfterIt() {
+        val port = server.start()
+        val url = "ssh://git@localhost:$port/served"
+        setup.check(url)
+
+        // The key is created after the first connection and used from then on; the address in its other form has the same key.
+        val own = setup.publicKey(url)
+        assertEquals(own, setup.publicKey("git@localhost:served.git"))
+        assertTrue(own != setup.publicKey() && own != setup.publicKey("ssh://git@localhost:$port/other"))
+        assertTrue(own.startsWith("ecdsa-sha2-nistp256 AAAA"), own)
+
+        // A server that knows both keys, as one that has the key of the device for another repository, gets the key of the repository.
+        known += own
+        offered.clear()
+        setup.check(url)
+        assertEquals(own, offered.first())
+
+        // The key of the device still opens a repository whose own key is not registered, and a repository without a key of its own.
+        known -= own
+        setup.check(url)
+        known.clear()
+        assertFailsWith<Exception> { setup.check(url) }
+        known += own
+        setup.check(url)
+        assertFailsWith<Exception> { setup.check("ssh://git@localhost:$port/other") }
     }
 }

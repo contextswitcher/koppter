@@ -3283,6 +3283,60 @@ class AppTest {
         assertEquals("git@example.org:household.git", controller.settings.sharedLists)
     }
 
+    // [utest->dsn~key-per-repository~1]
+    @Test
+    fun aSharedRepositoryHasAKeyOfItsOwnThatAButtonCopiesAndAFailureAsksFor() = runComposeUiTest {
+        var copied: String? = null
+        val clipboard = clipboard { copied = it }
+        val asked = mutableListOf<String>()
+        val git = object : GitSetupActions {
+            override fun publicKey() = "ecdsa-sha2-nistp256 AAAA koppter"
+            override suspend fun publicKeyOf(url: String) = "ecdsa-sha2-nistp256 BBBB koppter".also { asked += url }
+            override suspend fun clone(url: String) = error("not cloned in this test")
+            override suspend fun cloneShared(url: String) = error("ERROR: Repository not found.")
+            override suspend fun check(url: String) = error("ERROR: Repository not found.")
+        }
+        val controller = TodoController(Settings(sharedLists = "git@example.org:us/flat.git"), { storage }, today = { LocalDate(2026, 11, 12) })
+        val opened = mutableListOf<String>()
+        val links = object : UriHandler {
+            override fun openUri(uri: String) {
+                opened += uri
+            }
+        }
+        setContent {
+            CompositionLocalProvider(LocalClipboard provides clipboard, LocalUriHandler provides links) { App(controller, "todo.txt", git = git) }
+        }
+
+        onNodeWithTag("open-settings").performClick()
+        // Without an address to clone and without a failure, no repository needs a key.
+        onNodeWithTag("settings-shared-key").assertDoesNotExist()
+        onNodeWithTag("settings-shared-key-0").assertDoesNotExist()
+
+        // An address alone creates no key: it may still be typed.
+        onNodeWithTag("settings-shared-address").performScrollTo().performTextInput("https://github.com/demo-user/household")
+        onNodeWithTag("settings-shared-key").performScrollTo().assertTextEquals("Copy the key and open GitHub to add it")
+        assertEquals(emptyList(), asked)
+        onNodeWithTag("settings-shared-key").performClick()
+        waitUntil { copied == "ecdsa-sha2-nistp256 BBBB koppter" }
+        assertEquals(listOf("git@github.com:demo-user/household.git"), asked)
+        assertEquals(listOf("https://github.com/demo-user/household/settings/keys/new"), opened)
+        onNodeWithTag("settings-shared-key-result").assertTextEquals("The key is copied to the clipboard.")
+        onNodeWithText("Then choose Clone here.", substring = true).assertExists()
+
+        onNodeWithTag("settings-clone-shared").performScrollTo().performClick()
+        waitUntil {
+            onAllNodesWithText("Not cloned: ERROR: Repository not found.\nIs the key that this device has for this repository registered with the server?").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        // A list of the settings whose connection fails offers its key; a server that is none of the known ones has no page to open.
+        onNodeWithTag("settings-shared-check-0").performScrollTo().performClick()
+        waitUntil { onAllNodesWithTag("settings-shared-key-0").fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithTag("settings-shared-key-0").performScrollTo().assertTextEquals("Copy the key of this repository").performClick()
+        waitUntil { asked.last() == "git@example.org:us/flat.git" }
+        onNodeWithText("Then choose Check here.", substring = true).assertExists()
+        assertEquals(1, opened.size)
+    }
+
     // [utest->dsn~git-setup-dialog~1]
     @Test
     fun theSettingsShowThePublicKeyAndCloneARepository() = runComposeUiTest {

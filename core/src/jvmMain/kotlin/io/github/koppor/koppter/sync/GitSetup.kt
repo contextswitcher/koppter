@@ -13,11 +13,17 @@ import org.apache.sshd.common.keyprovider.KeyPairProvider
 import org.apache.sshd.common.util.io.PathUtils
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.api.TransportConfigCallback
+import org.eclipse.jgit.transport.CredentialsProvider
+import org.eclipse.jgit.transport.RemoteSession
 import org.eclipse.jgit.transport.SshSessionFactory
 import org.eclipse.jgit.transport.SshTransport
+import org.eclipse.jgit.transport.URIish
 import org.eclipse.jgit.transport.sshd.SshdSessionFactoryBuilder
+import org.eclipse.jgit.util.FS
+import java.net.URLEncoder
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import kotlin.io.path.exists
 import kotlin.io.path.listDirectoryEntries
@@ -34,7 +40,6 @@ import kotlin.io.path.writeText
 class GitSetup(private val directory: Path, private val ownKey: Boolean = true) {
     private val sshDirectory = directory.resolve("ssh")
     private val privateKey = sshDirectory.resolve("id_ecdsa")
-    private val publicKeyFile = sshDirectory.resolve("id_ecdsa.pub")
     val repositoryDirectory: Path = directory.resolve("repository")
 
     init {
@@ -128,14 +133,31 @@ class GitSetup(private val directory: Path, private val ownKey: Boolean = true) 
         file.takeIf { it.isNotBlank() && Path.of(it).toAbsolutePath().normalize() == repositoryDirectory.resolve(TODO_FILE).toAbsolutePath().normalize() }
             ?.let { remoteOf(repositoryDirectory) }
 
-    /** SSH with the key and the known hosts of the application instead of those in `~/.ssh`. */
-    internal val ssh: SshSessionFactory by lazy {
-        prepare()
-        SshdSessionFactoryBuilder()
-            .setPreferredAuthentications("publickey")
-            .setHomeDirectory(directory.toFile())
-            .setSshDirectory(sshDirectory.toFile())
-            .build(null)
+    /**
+     * SSH with the keys and the known hosts of the application instead of those in `~/.ssh`.
+     * A repository that has a key of its own is asked with that key first:
+     * a server that knows the key of the device from another repository lets the device in with it and then does not find this repository.
+     */
+    // [impl->dsn~key-per-repository~1]
+    internal val ssh: SshSessionFactory = object : SshSessionFactory() {
+        private val factories = ConcurrentHashMap<List<Path>, SshSessionFactory>()
+
+        override fun getSession(uri: URIish, credentialsProvider: CredentialsProvider?, fs: FS?, tms: Int): RemoteSession {
+            prepare()
+            // A factory reads its keys once; one for each set of keys uses a key from the moment it is created.
+            val keys = listOf(keyOf(uri), privateKey).filter { it.exists() }
+            return factories.computeIfAbsent(keys) {
+                SshdSessionFactoryBuilder()
+                    .setPreferredAuthentications("publickey")
+                    .setHomeDirectory(directory.toFile())
+                    .setSshDirectory(sshDirectory.toFile())
+                    .setDefaultIdentities { keys }
+                    .build(null)
+            }.getSession(uri, credentialsProvider, fs, tms)
+        }
+
+        // The name that the factories of the library give themselves.
+        override fun getType() = "mina-sshd"
     }
 
     /**
@@ -145,8 +167,27 @@ class GitSetup(private val directory: Path, private val ownKey: Boolean = true) 
     // [impl->dsn~ssh-key~1]
     fun publicKey(): String {
         prepare()
-        return publicKeyFile.readText().trim()
+        return publicKeyOf(privateKey).readText().trim()
     }
+
+    /**
+     * The public key that the device has for the repository at the address alone, in the form of [publicKey].
+     * The key pair is created on first use.
+     */
+    // [impl->dsn~key-per-repository~1]
+    fun publicKey(url: String): String {
+        prepare()
+        val key = keyOf(URIish(url))
+        createKey(key)
+        return publicKeyOf(key).readText().trim()
+    }
+
+    /** The private key of the repository; the forms of its address, as `git@host:path.git` and `ssh://git@host/path`, have the same. */
+    private fun keyOf(uri: URIish): Path =
+        // The overload with a character set is missing on Android before 13.
+        sshDirectory.resolve("repositories").resolve(URLEncoder.encode("${uri.host}/${uri.path.trim('/').removeSuffix(".git")}", "UTF-8"))
+
+    private fun publicKeyOf(key: Path): Path = key.resolveSibling("${key.fileName}.pub")
 
     /** SSH of the application where it has a key of its own, and the SSH configuration of the user otherwise. */
     private val transport = TransportConfigCallback { if (ownKey && it is SshTransport) it.sshSessionFactory = ssh }
@@ -163,15 +204,21 @@ class GitSetup(private val directory: Path, private val ownKey: Boolean = true) 
 
     private fun prepare() {
         if (privateKey.exists()) return
-        Files.createDirectories(sshDirectory)
-        // ECDSA rather than Ed25519: every supported Android version can create it without an additional library.
-        val pair = KeyUtils.generateKeyPair(KeyPairProvider.ECDSA_SHA2_NISTP256, 256)
-        privateKey.outputStream().use { OpenSSHKeyPairResourceWriter.INSTANCE.writePrivateKey(pair, COMMENT, null, it) }
-        publicKeyFile.outputStream().use { OpenSSHKeyPairResourceWriter.INSTANCE.writePublicKey(pair, COMMENT, it) }
+        createKey(privateKey)
         // [impl->dsn~host-keys~1]
         sshDirectory.resolve("config").writeText("Host *\n    StrictHostKeyChecking accept-new\n")
         // JGit records a new host key only in an existing file; it would ask before creating one.
         sshDirectory.resolve("known_hosts").writeText("")
+    }
+
+    private fun createKey(key: Path) {
+        if (key.exists()) return
+        Files.createDirectories(key.parent)
+        // ECDSA rather than Ed25519: every supported Android version can create it without an additional library.
+        val pair = KeyUtils.generateKeyPair(KeyPairProvider.ECDSA_SHA2_NISTP256, 256)
+        // The public key first: the private one tells that both are there.
+        publicKeyOf(key).outputStream().use { OpenSSHKeyPairResourceWriter.INSTANCE.writePublicKey(pair, COMMENT, it) }
+        key.outputStream().use { OpenSSHKeyPairResourceWriter.INSTANCE.writePrivateKey(pair, COMMENT, null, it) }
     }
 
     /**

@@ -147,7 +147,8 @@ class ScreenshotTest {
     private val git = object : GitSetupActions {
         override fun publicKey() = "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBExampleKeyOfTheDemo= koppter"
         override suspend fun clone(url: String) = "todo.txt"
-        override suspend fun cloneShared(url: String) = error("not cloned in this test")
+        override suspend fun publicKeyOf(url: String) = publicKey()
+        override suspend fun cloneShared(url: String) = error("$url: ERROR: Repository not found.")
         override suspend fun check(url: String) = Unit
     }
 
@@ -588,6 +589,15 @@ class ScreenshotTest {
             onNodeWithTag("time-map-block").assertExists()
         }
         screen("settings") { onNodeWithTag("open-settings").performClick() }
+        // [utest->dsn~key-per-repository~1]
+        screen("settings-shared-key") {
+            onNodeWithTag("open-settings").performClick()
+            onNodeWithTag("settings-shared-address").performScrollTo().performTextInput("https://github.com/demo-user/household")
+            onNodeWithTag("settings-shared-key").performScrollTo().performClick()
+            onNodeWithTag("settings-clone-shared").performClick()
+            waitUntil { onAllNodesWithText("Not cloned", substring = true).fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithText("Then choose Clone here.", substring = true).performScrollTo()
+        }
         screen("list-matrix", settings = Settings(theme = ColorTheme.MATRIX)) {}
         screen("settings-colors", settings = Settings(theme = ColorTheme.DAWN)) {
             onNodeWithTag("open-settings").performClick()

@@ -70,6 +70,8 @@ class MainActivity : ComponentActivity() {
     private val gitActions = object : GitSetupActions {
         override fun publicKey(): String = gitSetup.publicKey()
 
+        override suspend fun publicKeyOf(url: String): String = withContext(Dispatchers.IO) { gitSetup.publicKey(url) }
+
         override suspend fun clone(url: String): String = withContext(Dispatchers.IO) { gitSetup.clone(url).toString() }
 
         override suspend fun cloneShared(url: String): String = withContext(Dispatchers.IO) { gitSetup.cloneShared(url).toString() }
