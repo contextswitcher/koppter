@@ -1093,7 +1093,7 @@ In a narrower window, the buttons for a new task and for the search float above 
 Errors of the storage are shown in a snackbar.
 The texts use two sizes of the type scale of Material (`compactTypography`): the medium body size for texts, fields, buttons and titles, and the small body size for labels and remarks; a title differs from a text by its weight.
 That suits a window on a desktop and keeps a field of one line at the same height whether it is empty or filled.
-The search fields (`SearchField`) have less space above and below their line than a text field of Material, which is at least 56 dp high.
+The search fields (`SearchField`) are 32 dp high, as the field that adds a project in the edit dialog, instead of the at least 56 dp of a text field of Material.
 
 Covers:
 

@@ -3,6 +3,7 @@ package io.github.koppor.koppter.ui
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
@@ -203,6 +204,7 @@ fun FilterPanel(
 @Composable
 internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, tag: String, modifier: Modifier = Modifier) {
     // Built from its parts, as `OutlinedTextField` has a height of at least 56 dp, much space around one line of text.
+    // 32 dp, as the field that adds a project in the edit dialog, so that it is as high as the chips next to it.
     val interaction = remember { MutableInteractionSource() }
     val colors = OutlinedTextFieldDefaults.colors()
     BasicTextField(
@@ -212,7 +214,7 @@ internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder:
         textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         interactionSource = interaction,
-        modifier = modifier.fillMaxWidth().testTag(tag),
+        modifier = modifier.fillMaxWidth().height(32.dp).testTag(tag),
     ) { field ->
         OutlinedTextFieldDefaults.DecorationBox(
             value = value,
@@ -232,7 +234,7 @@ internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder:
                 }
             },
             colors = colors,
-            contentPadding = OutlinedTextFieldDefaults.contentPadding(top = 8.dp, bottom = 8.dp),
+            contentPadding = OutlinedTextFieldDefaults.contentPadding(top = 0.dp, bottom = 0.dp),
             container = { OutlinedTextFieldDefaults.Container(enabled = true, isError = false, interactionSource = interaction, colors = colors) },
         )
     }

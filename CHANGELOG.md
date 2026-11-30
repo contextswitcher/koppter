@@ -17,6 +17,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ### Changed
 
+- The search fields are as high as the field that adds a project in the dialog of a task.
 - On a phone, the search button has the accent color while a filter narrows the list.
 - A task with a note has the label *Note* instead of the name of the file of the note. A tap or a click on it, or on the progress of the checklist, shows the note with links that can be followed and a checklist that can be ticked off, which a phone could not reach before.
 - A long press on a task opens its menu in the list and on the board as well, once the finger is lifted; a finger that moves instead drags the task.
