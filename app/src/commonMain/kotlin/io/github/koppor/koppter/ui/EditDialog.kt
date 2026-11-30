@@ -671,6 +671,7 @@ internal fun TimeField(label: String, example: String, value: String, onChange: 
         val minutes = Task.parseTime(value.trim()) ?: (12 * 60)
         val state = rememberTimePickerState(initialHour = minutes / 60, initialMinute = minutes % 60, is24Hour = true)
         TimePickerDialog(
+            properties = dialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = { picking = false },
             confirmButton = {
                 TextButton(onClick = {
@@ -707,6 +708,7 @@ private fun DurationField(label: String, example: String, value: String, onChang
         // The wheels take whole minutes only, and the nearest of their values for any other duration.
         val state = rememberDurationPickerState(items, Task.parseDuration(value.trim())?.inWholeMinutes?.minutes ?: 30.minutes)
         AlertDialog(
+            properties = dialogProperties(),
             onDismissRequest = { picking = false },
             confirmButton = {
                 TextButton(onClick = { onChange(Task.durationText(state.selectedDuration)); picking = false }) { Text("OK") }
@@ -756,6 +758,7 @@ private fun RecurrenceField(value: String, onChange: (String) -> Unit, valid: Bo
         var unit by remember { mutableStateOf(start.unit) }
         var strict by remember { mutableStateOf(start.strict) }
         AlertDialog(
+            properties = dialogProperties(),
             onDismissRequest = { picking = false },
             confirmButton = {
                 TextButton(onClick = { onChange(Recurrence(amount, unit, strict).toString()); picking = false }) { Text("OK") }
@@ -868,6 +871,7 @@ internal fun DateField(
             )
         }
         DatePickerDialog(
+            properties = dialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = { picking = false },
             confirmButton = {
                 TextButton(onClick = {

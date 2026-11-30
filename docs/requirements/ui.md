@@ -754,6 +754,19 @@ Covers:
 
 Needs: impl, utest
 
+### Dialogs without an animation
+`dsn~dialog-without-animation~1`
+
+Every dialog, including the questions and the pickers of a date or a time, appears and closes without fading.
+On the desktop, Compose Multiplatform 1.12 removes the layer of a dialog only at the end of its fade-out; a dialog whose fade-out did not end stayed as an invisible layer over the window, which took every click, key and movement of the mouse.
+
+Covers:
+
+* `req~edit-dialog~1`
+* `req~unsaved-changes~1`
+
+Needs: impl, utest
+
 ### Calendar of a date that depends on the due date
 `dsn~date-picker-context~1`
 

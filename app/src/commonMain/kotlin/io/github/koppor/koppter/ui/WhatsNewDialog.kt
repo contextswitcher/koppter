@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun WhatsNewDialog(news: List<Pair<String, String>>, onRestart: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
+        properties = dialogProperties(),
         onDismissRequest = onDismiss,
         // The count tells whether the list holds more than is in view.
         title = { Text("What's new: ${news.size} " + if (news.size == 1) "change" else "changes", fontWeight = FontWeight.Bold, modifier = Modifier.testTag("whats-new-title")) },

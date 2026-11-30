@@ -969,6 +969,7 @@ private fun OutlookClearButton(actions: OutlookBlockActions, calendar: String) {
     if (message.isNotEmpty()) Text(message, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("settings-outlook-message"))
     confirm?.let { count ->
         AlertDialog(
+            properties = dialogProperties(),
             onDismissRequest = { confirm = null },
             title = { Text("Remove $count blocks?") },
             text = { Text("The calendar of $name has $count appointments that koppter wrote. They go to the deleted items of Outlook; other appointments are not touched.") },

@@ -44,7 +44,7 @@ fun GuardedDialog(changed: Boolean, onDismiss: () -> Unit, width: Dp = DIALOG_WI
     // [impl->dsn~dialog-frame~1]
     // The dialogs share a width and stand at the top of the window, so that their buttons are at the same place in each.
     // The layer covers the whole window then, so it takes the click beside the dialog itself; the dialog takes the clicks on it that nothing else takes.
-    Dialog(onDismissRequest = dismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = dismiss, properties = dialogProperties(usePlatformDefaultWidth = false)) {
         Box(
             Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { dismiss() } }.padding(16.dp).onPreviewKeyEvent {
                 // On the release: the question that the key opens would get the release of the key otherwise and close again.
@@ -58,6 +58,7 @@ fun GuardedDialog(changed: Boolean, onDismiss: () -> Unit, width: Dp = DIALOG_WI
     }
     if (asking) {
         AlertDialog(
+            properties = dialogProperties(),
             onDismissRequest = { asking = false },
             title = { Text("Discard the changes?") },
             text = { Text("The changes in this dialog are not saved.") },
@@ -67,6 +68,13 @@ fun GuardedDialog(changed: Boolean, onDismiss: () -> Unit, width: Dp = DIALOG_WI
         )
     }
 }
+
+/**
+ * The properties of every dialog: it appears and closes without an animation.
+ * On the desktop, a dialog that faded out could stay as an invisible layer over the window and take every click and key.
+ */
+// [impl->dsn~dialog-without-animation~1]
+internal expect fun dialogProperties(usePlatformDefaultWidth: Boolean = true): DialogProperties
 
 /** The width of a dialog where the window allows it: enough for the priorities and the days of a due date in one row each. */
 val DIALOG_WIDTH = 760.dp

@@ -165,6 +165,7 @@ fun TimeMapEditor(
                         // [impl->adr~week-starts-on-monday~1]
                         val state = remember { DatePickerState(locale = mondayFirstLocale()) }
                         DatePickerDialog(
+                            properties = dialogProperties(usePlatformDefaultWidth = false),
                             onDismissRequest = { picking = false },
                             confirmButton = {
                                 TextButton(onClick = {

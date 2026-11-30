@@ -557,6 +557,7 @@ fun WithLinkMenu(
         editing?.let { before ->
             var properties by remember { mutableStateOf(before) }
             AlertDialog(
+                properties = dialogProperties(),
                 onDismissRequest = { editing = null },
                 confirmButton = {
                     TextButton(onClick = { projectEditor?.save(name, properties); editing = null }, modifier = Modifier.testTag("project-ok")) { Text("Save") }
@@ -584,6 +585,7 @@ fun WithLinkMenu(
             // A label is one word, and a hashtag does not start with a digit.
             val valid = to.isNotEmpty() && to != name && to.none { it.isWhitespace() } && (key != LINK_HASHTAG || Task.isHashtagName(to))
             AlertDialog(
+                properties = dialogProperties(),
                 onDismissRequest = { renaming = false },
                 confirmButton = {
                     TextButton(onClick = { onRename(to); renaming = false }, enabled = valid, modifier = Modifier.testTag("rename-ok")) { Text("Rename") }

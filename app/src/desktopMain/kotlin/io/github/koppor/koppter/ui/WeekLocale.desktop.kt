@@ -6,6 +6,7 @@ import androidx.compose.material3.CalendarLocale
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.window.DialogProperties
 import java.awt.datatransfer.StringSelection
 import java.util.Locale
 
@@ -17,3 +18,7 @@ internal actual fun TextMenu(items: List<Pair<String, () -> Unit>>, content: @Co
 
 @OptIn(ExperimentalComposeUiApi::class)
 internal actual fun plainText(text: String) = ClipEntry(StringSelection(text))
+
+// [impl->dsn~dialog-without-animation~1]
+@OptIn(ExperimentalComposeUiApi::class)
+internal actual fun dialogProperties(usePlatformDefaultWidth: Boolean) = DialogProperties(usePlatformDefaultWidth = usePlatformDefaultWidth, animateTransition = false)
