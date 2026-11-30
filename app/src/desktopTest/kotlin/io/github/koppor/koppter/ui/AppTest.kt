@@ -286,6 +286,20 @@ class AppTest {
         onNodeWithTag("due-none").assertDoesNotExist()
         // A task without an item of Outlook is not offered to show one.
         onNodeWithTag("menu-outlook").assertDoesNotExist()
+        // *Edit…* opens the calendar of the edit dialog on the due date; OK without a change leaves the task as it is, *No date* removes the date.
+        onNodeWithTag("due-edit").performClick()
+        onNodeWithTag("due-menu").assertDoesNotExist()
+        onNodeWithTag("date-picker-title").assertTextEquals("Due date: Thank Mom")
+        onNodeWithText("OK").performClick()
+        assertEquals("(A) Thank Mom @phone", storage.text.lines()[2])
+        onNodeWithText("Post signs").performMouseInput { rightClick() }
+        onNodeWithTag("due-edit").performClick()
+        onNodeWithText("OK").performClick()
+        assertEquals("Post signs +GarageSale due:2026-11-13", storage.text.lines()[1])
+        onNodeWithText("Post signs").performMouseInput { rightClick() }
+        onNodeWithTag("due-edit").performClick()
+        onNodeWithText("No date").performClick()
+        assertEquals("Post signs +GarageSale", storage.text.lines()[1])
     }
 
     // [utest->dsn~skip-occurrence~1]

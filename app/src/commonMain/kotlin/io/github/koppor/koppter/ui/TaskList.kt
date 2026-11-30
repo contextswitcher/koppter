@@ -468,6 +468,10 @@ private fun DueMenu(expanded: Boolean, entry: Entry, today: LocalDate, onDismiss
     val archive = LocalArchive.current
     // Read outside the menu: its popup gets the handler of the platform, not the one of the application.
     val uriHandler = LocalUriHandler.current
+    // Outside the menu, which is gone once the calendar opens.
+    var picking by remember { mutableStateOf(false) }
+    // The calendar covers the card, so its title names the task.
+    if (picking) DateChooser("Due date: ${entry.task.description}", entry.task.due, onChange = { setDue(entry, Task.parseDate(it)) }) { picking = false }
     DropdownMenu(expanded, onDismissRequest = onDismiss, modifier = Modifier.testTag("due-menu")) {
         for ((title, date) in dueChoices(today)) {
             DropdownMenuItem(
@@ -480,6 +484,14 @@ private fun DueMenu(expanded: Boolean, entry: Entry, today: LocalDate, onDismiss
                 modifier = Modifier.testTag("due-$date"),
             )
         }
+        DropdownMenuItem(
+            text = { Text("Edit…") },
+            onClick = {
+                onDismiss()
+                picking = true
+            },
+            modifier = Modifier.testTag("due-edit"),
+        )
         // [impl->dsn~outlook-tag~1]
         entry.task.tag(Task.OUTLOOK)?.let(Outlook::entryId)?.takeIf { LocalOpensOutlook.current }?.let { entryId ->
             DropdownMenuItem(

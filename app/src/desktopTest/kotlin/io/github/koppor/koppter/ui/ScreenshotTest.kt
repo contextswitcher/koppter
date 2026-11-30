@@ -449,6 +449,12 @@ class ScreenshotTest {
             onNodeWithTag("task-list").performScrollToNode(hasText("Water the plants", substring = true))
             onNodeWithText("Water the plants", substring = true, useUnmergedTree = true).performMouseInput { rightClick() }
         }
+        screen("due-edit") {
+            onNodeWithTag("list-switch").performClick()
+            onNodeWithTag("task-list").performScrollToNode(hasText("Water the plants", substring = true))
+            onNodeWithText("Water the plants", substring = true, useUnmergedTree = true).performMouseInput { rightClick() }
+            onNodeWithTag("due-edit").performClick()
+        }
         screen("overdue-tooltip") {
             onNodeWithTag("list-switch").performClick()
             onNodeWithTag("group-PRIORITY").performScrollTo().performClick()

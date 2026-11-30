@@ -909,45 +909,61 @@ internal fun DateField(
             modifier = modifier,
         )
     }
-    if (picking) {
-        // [impl->adr~week-starts-on-monday~1]
-        val state = remember {
-            DatePickerState(
-                locale = mondayFirstLocale(),
-                initialSelectedDateMillis = shown?.let { it.toEpochDays() * MILLIS_PER_DAY },
-                // [impl->dsn~date-picker-context~1]
-                // Without a date of its own, the field is set near the due date, not near today.
-                initialDisplayedMonthMillis = (shown ?: due)?.let { it.toEpochDays() * MILLIS_PER_DAY },
-            )
-        }
-        DatePickerDialog(
-            properties = dialogProperties(usePlatformDefaultWidth = false),
-            onDismissRequest = { picking = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    state.selectedDateMillis?.let { onChange(LocalDate.fromEpochDays((it / MILLIS_PER_DAY).toInt()).toString()) }
-                    picking = false
-                }) { Text("OK") }
-            },
-            dismissButton = { TextButton(onClick = { onChange(""); picking = false }) { Text("No date") } },
-        ) {
+    if (picking) DateChooser(label, shown, due, shortcuts, onChange) { picking = false }
+}
+
+/**
+ * The calendar of [DateField], also opened from the menu of the due date.
+ *
+ * @param onChange called with the chosen date, or with an empty text for *No date*
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+internal fun DateChooser(
+    label: String,
+    shown: LocalDate?,
+    due: LocalDate? = null,
+    shortcuts: List<Shortcut> = emptyList(),
+    onChange: (String) -> Unit,
+    onClose: () -> Unit,
+) {
+    // [impl->adr~week-starts-on-monday~1]
+    val state = remember {
+        DatePickerState(
+            locale = mondayFirstLocale(),
+            initialSelectedDateMillis = shown?.let { it.toEpochDays() * MILLIS_PER_DAY },
             // [impl->dsn~date-picker-context~1]
-            // The calendar marks only today and the chosen day: the due date that the field depends on stands in the title.
-            Column {
-                DatePicker(
-                    state,
-                    title = { Text(label + (due?.let { " \u00b7 due $it" } ?: ""), Modifier.padding(start = 24.dp, end = 12.dp, top = 16.dp).testTag("date-picker-title")) },
-                    // Measured after the shortcuts, which would otherwise find no room on a low screen.
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                // Above the buttons that close the calendar, as they close it as well.
-                FlowRow(Modifier.padding(horizontal = 12.dp)) {
-                    for (shortcut in shortcuts) {
-                        val button = @Composable {
-                            TextButton(onClick = { onChange(shortcut.value); picking = false }, modifier = Modifier.testTag("date-shortcut-${shortcut.value}")) { Text(shortcut.title) }
-                        }
-                        if (shortcut.help == null) button() else WithHelp(shortcut.help, button)
+            // Without a date of its own, the field is set near the due date, not near today.
+            initialDisplayedMonthMillis = (shown ?: due)?.let { it.toEpochDays() * MILLIS_PER_DAY },
+        )
+    }
+    DatePickerDialog(
+        properties = dialogProperties(usePlatformDefaultWidth = false),
+        onDismissRequest = onClose,
+        confirmButton = {
+            TextButton(onClick = {
+                state.selectedDateMillis?.let { onChange(LocalDate.fromEpochDays((it / MILLIS_PER_DAY).toInt()).toString()) }
+                onClose()
+            }) { Text("OK") }
+        },
+        dismissButton = { TextButton(onClick = { onChange(""); onClose() }) { Text("No date") } },
+    ) {
+        // [impl->dsn~date-picker-context~1]
+        // The calendar marks only today and the chosen day: the due date that the field depends on stands in the title.
+        Column {
+            DatePicker(
+                state,
+                title = { Text(label + (due?.let { " \u00b7 due $it" } ?: ""), Modifier.padding(start = 24.dp, end = 12.dp, top = 16.dp).testTag("date-picker-title")) },
+                // Measured after the shortcuts, which would otherwise find no room on a low screen.
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            // Above the buttons that close the calendar, as they close it as well.
+            FlowRow(Modifier.padding(horizontal = 12.dp)) {
+                for (shortcut in shortcuts) {
+                    val button = @Composable {
+                        TextButton(onClick = { onChange(shortcut.value); onClose() }, modifier = Modifier.testTag("date-shortcut-${shortcut.value}")) { Text(shortcut.title) }
                     }
+                    if (shortcut.help == null) button() else WithHelp(shortcut.help, button)
                 }
             }
         }
