@@ -27,6 +27,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 ### Fixed
 
 - On the desktop, koppter could stop reacting to every click and key after a dialog closed: the dialog stayed as an invisible layer over the window. Dialogs now appear and close without fading.
+- One notch of the mouse wheel moves a wheel of the dialogs for a duration and a recurrence by one value; before, it only moved the wheel a little and let it snap back.
 
 ## [2026-11-28] - 2026-11-28
 
