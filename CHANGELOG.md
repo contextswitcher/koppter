@@ -10,6 +10,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 ### Changed
 
 - The plan of a device that belongs to a member of a family, as chosen under *This device belongs to* in the settings, leaves out the tasks that are those of other members alone. That choice stands above the calendars of the members, with a shorter text.
+- In the dialog of a task, text typed into the field of projects, contexts or hashtags finds the known names of all three kinds, so that a name of the other kind is in view before a new one is created; the chip of a new name stays in the list that was typed into.
 
 ## [2026-11-29] - 2026-11-29
 

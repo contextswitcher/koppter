@@ -467,16 +467,19 @@ fun EditDialog(
                             knownProjects.filter { project -> contextsOf(project).any { it in held } }.toSet()
                         }
                         val projectContexts = remember(projects) { projects.flatMap(contextsOf).toSet() }
+                        // [impl->dsn~search-all-names~1]
+                        // One search for the three lists: projects, contexts and hashtags are easily mixed up, and a known name of another kind should be found before a new one is created.
+                        var nameSearch by remember { mutableStateOf("" to "") }
                         // [impl->dsn~project-contexts~1]
                         // Only when the project is added, so that a context that the user removes stays removed.
                         NameList("Project", "+", projects, knownProjects, { chosen ->
                             contexts = (contexts + (chosen - projects).flatMap(contextsOf)).distinct()
                             projects = chosen
-                        }, "edit-project", projectColors(), nameUses, highlighted = contextProjects, highlightColors = contextColors())
-                        NameList("Context", "@", contexts, knownContexts, { contexts = it }, "edit-context", contextColors(), nameUses, highlighted = projectContexts, highlightColors = projectColors())
+                        }, "edit-project", projectColors(), nameUses, nameSearch, { nameSearch = it }, highlighted = contextProjects, highlightColors = contextColors())
+                        NameList("Context", "@", contexts, knownContexts, { contexts = it }, "edit-context", contextColors(), nameUses, nameSearch, { nameSearch = it }, highlighted = projectContexts, highlightColors = projectColors())
                         // [impl->dsn~hashtags-in-ui~1]
                         // "#123" in a line is a word of the description, not a hashtag.
-                        NameList("Hashtag", "#", hashtags, knownHashtags, { hashtags = it }, "edit-hashtag", hashtagColors(), nameUses, outlined = true, valid = Task::isHashtagName)
+                        NameList("Hashtag", "#", hashtags, knownHashtags, { hashtags = it }, "edit-hashtag", hashtagColors(), nameUses, nameSearch, { nameSearch = it }, outlined = true, valid = Task::isHashtagName)
                         // [impl->dsn~edit-dependencies~1]
                         WithHelp("The tasks that are to be done before this one (id: here, p: there).") { TaskChoice("Waits for", waits, others, { waits = it }, "edit-waits") }
                         WithHelp("The tasks that are to be done after this one (p: here, id: there).") { TaskChoice("Before", before, others, { before = it }, "edit-before") }
@@ -1006,6 +1009,9 @@ private fun NameList(
     chipColors: Pair<Color, Color>,
     /** How many open tasks carry a name, keyed with its sign. */
     uses: Map<String, Int>,
+    /** The kind whose field holds the typed text, and that text: shared by the three lists, which all show what it finds. */
+    search: Pair<String, String>,
+    onSearch: (Pair<String, String>) -> Unit,
     outlined: Boolean = false,
     /** Whether the name is one that the todo.txt line keeps as this kind of metadata. */
     valid: (String) -> Boolean = { true },
@@ -1014,7 +1020,7 @@ private fun NameList(
     /** Container and content color of a highlighted name: those of the other kind, which tell where the relation comes from. */
     highlightColors: Pair<Color, Color> = chipColors,
 ) {
-    var input by remember { mutableStateOf("") }
+    val input = if (search.first == kind) search.second else ""
     fun clean(name: String) = name.trim().removePrefix(sign).replace(Regex("\\s+"), "-")
     // [impl->dsn~new-name-chip~1]
     // A typed name that differs from a known one only in case is that one: two spellings of one project split its tasks.
@@ -1023,24 +1029,25 @@ private fun NameList(
     fun add(name: String) {
         val clean = clean(name).let { existing(it) ?: it }
         if (clean.isNotEmpty() && clean !in names && valid(clean)) onChange(names + clean)
-        input = ""
+        onSearch("" to "")
     }
     val typed = clean(input)
     val new = typed.takeIf { it.isNotEmpty() && existing(it) == null && valid(it) }
     // Null until *More…* or *Less* is pressed: until then the list is open exactly when it hides a highlighted name.
     var more by remember { mutableStateOf<Boolean?>(null) }
     // Any part of the name counts, so that a name below another one is found by its last level: `rea` finds `research>reading`.
-    val matching = known.filter { it !in names && it.contains(input.trim().removePrefix(sign), ignoreCase = true) }
+    val query = search.second.trim().trimStart('+', '@', '#')
+    val matching = known.filter { it !in names && it.contains(query, ignoreCase = true) }
     // A file has dozens of names; all of them as chips push the fields below out of view.
     // So without typed text only the most used ones are chips, and the others are behind *More…*.
-    val top = if (input.isBlank()) matching.sortedByDescending { uses["$sign$it"] ?: 0 }.take(TOP_NAMES) else matching
-    val rest = if (input.isBlank()) matching - top.toSet() else emptyList()
+    val top = if (query.isEmpty()) matching.sortedByDescending { uses["$sign$it"] ?: 0 }.take(TOP_NAMES) else matching
+    val rest = if (query.isEmpty()) matching - top.toSet() else emptyList()
     val expanded = more ?: rest.any { it in highlighted }
     val colors = MaterialTheme.colorScheme
     val field: @Composable (Modifier) -> Unit = { modifier ->
         BasicTextField(
             value = input,
-            onValueChange = { if (it.endsWith(' ')) add(it) else input = it },
+            onValueChange = { if (it.endsWith(' ')) add(it) else onSearch(kind to it) },
             singleLine = true,
             textStyle = MaterialTheme.typography.labelLarge.copy(color = colors.onSurface),
             cursorBrush = SolidColor(colors.primary),

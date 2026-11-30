@@ -894,6 +894,20 @@ Covers:
 
 Needs: impl, utest
 
+### One search for projects, contexts and hashtags
+`dsn~search-all-names~1`
+
+Text typed into the field of projects, contexts or hashtags shows the known names that contain it in all three lists, not only in its own.
+Which kind a name is, is easily mixed up, and a known name of another kind is mostly what was meant: it is in view before a new name is created.
+The chip of a new name stands only in the list whose field holds the text.
+Adding a name, of whichever list, empties the field.
+
+Covers:
+
+* `req~edit-dialog~1`
+
+Needs: impl, utest
+
 ### Dependencies in the edit dialog
 `dsn~edit-dependencies~1`
 
