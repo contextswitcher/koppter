@@ -2047,6 +2047,24 @@ class AppTest {
         onNodeWithTag("edit-line").assertTextEquals("(A) Thank Mom @phone @rea @UHH due:2026-11-20")
     }
 
+    // [utest->dsn~search-all-names~1]
+    @Test
+    fun theTextOfOneFieldFindsNamesOfAllThreeKindsAndOffersANewOneOnlyInItsOwn() = runComposeUiTest {
+        storage.text += "Read the survey +research @reading #rest\n"
+        start()
+        openTask("Thank Mom")
+        onNodeWithTag("edit-hashtag-add").performScrollTo().performTextInput("re")
+        onNodeWithTag("edit-project-suggest-research").assertExists()
+        onNodeWithTag("edit-context-suggest-reading").assertExists()
+        onNodeWithTag("edit-hashtag-suggest-rest").assertExists()
+        onNodeWithTag("edit-hashtag-new").assertExists()
+        onNodeWithTag("edit-project-new").assertDoesNotExist()
+        onNodeWithTag("edit-context-new").assertDoesNotExist()
+        onNodeWithTag("edit-context-suggest-reading").performScrollTo().performClick()
+        onNodeWithTag("edit-line").assertTextEquals("(A) Thank Mom @phone @reading due:2026-11-20")
+        onNodeWithTag("edit-hashtag-new").assertDoesNotExist()
+    }
+
     // [utest->dsn~new-name-chip~1]
     @Test
     fun theChipOfOneOfTwoSpellingsAddsThatSpelling() = runComposeUiTest {

@@ -568,6 +568,7 @@ class ScreenshotTest {
             onNodeWithTag("edit-before-add").performScrollTo()
         }
         // [utest->dsn~new-name-chip~1]
+        // [utest->dsn~search-all-names~1]
         screen("edit-new-name") {
             onNodeWithTag("list-switch").performClick()
             onNodeWithText("Prepare the slides for the team meeting", useUnmergedTree = true).performClick()
