@@ -881,6 +881,12 @@ class AppTest {
         onNodeWithText("OK").performClick()
         // The wheels have steps of five minutes.
         onNodeWithTag("edit-travel").assertTextContains("1h15m")
+        // One notch of a mouse wheel moves a wheel by one item.
+        onNodeWithContentDescription("Choose Travel time").performClick()
+        onNodeWithTag("duration-hours").performMouseInput { moveTo(center); scroll(1f) }
+        onNodeWithTag("duration-minutes").performMouseInput { moveTo(center); scroll(-1f) }
+        onNodeWithText("OK").performClick()
+        onNodeWithTag("edit-travel").assertTextContains("2h10m")
         onNodeWithContentDescription("Choose Travel time").performClick()
         onNodeWithText("No duration").performClick()
         onNodeWithTag("edit-travel").assertTextEquals("Travel time", "")
@@ -899,6 +905,10 @@ class AppTest {
         onNodeWithTag("edit-recurrence").assertTextContains("+2m")
         onNodeWithContentDescription("Choose Recurrence").performClick()
         onNodeWithTag("recurrence-from-the due date").assertIsSelected()
+        onNodeWithTag("recurrence-amount").performMouseInput { moveTo(center); scroll(1f) }
+        onNodeWithText("OK").performClick()
+        onNodeWithTag("edit-recurrence").assertTextContains("+3m")
+        onNodeWithContentDescription("Choose Recurrence").performClick()
         onNodeWithText("No recurrence").performClick()
         onNodeWithTag("edit-recurrence").assertTextEquals("Recurrence", "")
 

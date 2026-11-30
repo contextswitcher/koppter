@@ -842,6 +842,7 @@ Needs: impl, utest
 The fields of `EditDialog` for the due time and the fixed time have a button that opens the clock face of Material with 24 hours (`TimeField`); without a time, it starts at noon.
 The fields for the duration, the travel time and the time spent have a button that opens two wheels for hours and minutes, the minutes in steps of five (`DurationField`, [decision 0037](../decisions/0037-wheels-for-durations-from-compose-pickers.md)); without a duration, they start at half an hour.
 The field for the recurrence has a button that opens a wheel for the amount, from 1 to 30, a wheel for the unit, and the choice whether the interval counts from the completion or from the due date (`RecurrenceField`); without a recurrence, they start at one week from the completion.
+One notch of a mouse wheel moves a wheel by one value (`NotchPicker`).
 *OK* writes what was chosen into the field as text, and the other button of each dialog empties the field.
 The fields still take typed text.
 
@@ -1121,7 +1122,7 @@ In a narrower window, the buttons for a new task and for the search float above 
 Errors of the storage are shown in a snackbar.
 The texts use two sizes of the type scale of Material (`compactTypography`): the medium body size for texts, fields, buttons and titles, and the small body size for labels and remarks; a title differs from a text by its weight.
 That suits a window on a desktop and keeps a field of one line at the same height whether it is empty or filled.
-The search fields (`SearchField`) have less space above and below their line than a text field of Material, which is at least 56 dp high.
+The search fields (`SearchField`) are 32 dp high, as the field that adds a project in the edit dialog, instead of the at least 56 dp of a text field of Material.
 
 Covers:
 
