@@ -78,6 +78,17 @@ Covers:
 
 Needs: dsn
 
+### Plan of the device of a member
+`req~plan-of-a-member~1`
+
+A member who plans on a device of their own gets the tasks of their list planned with the tasks of their own file, and not the tasks that are those of other members alone.
+
+Covers:
+
+* `feat~family~1`
+
+Needs: dsn
+
 ### Tasks of several members
 `req~tasks-of-several-members~1`
 
@@ -173,7 +184,7 @@ Needs: impl, utest
 `dsn~busy-plan~1`
 
 The setting `planMember` of the device holds the member whose plan the device keeps, and is blank on a shared device.
-The tab *File* of the settings dialog chooses it below the calendars of the members, while the tasks have members: under *Busy times from the plan*, a text that says what the family sees and when it is written, and behind *This device belongs to* the choice of *Nobody* or one of the members, of which one is always selected.
+The tab *File* of the settings dialog chooses it above the calendars of the members, while the tasks have members: under *This device belongs to*, the choice of *Nobody* or one of the members, of which one is always selected, and below it a text that says what is planned and what the family sees.
 `Family.busy` turns the blocks of the plan, those of the `calendar.txt` next to the main file, into what the family learns.
 A block of a task of the list of the member becomes `Busy:` with the description of the task, as that list is in the repository of the family anyway; this is how the content of a task is shared, and a task of a child, which is in the list of the child, is therefore always named.
 A block of a task of another member is left out.
@@ -245,5 +256,20 @@ Covers:
 
 * `req~tasks-of-several-members~1`
 * `adr~task-of-several-members~1`
+
+Needs: impl, utest
+
+### Tasks in the plan of the device of a member
+`dsn~plan-of-a-member~1`
+
+The member of the setting `planMember` (`dsn~busy-plan~1`) is also the one whose tasks the device plans.
+`TodoController.plan` gives the planner the tasks without a member, which are those of the main file, and the tasks that `Family.membersOf` gives that member, a task of several members among them; a task of other members alone is left out.
+A device of nobody plans all tasks.
+The text under *This device belongs to* in the settings says so, before what it says of the busy times.
+The answers to the flow: the choice is made once per device, and it decides what the settings of the family below it mean, so it stands first among them with its text below it; Save keeps it and Cancel leaves it; the plan changes with the next planning; a failure to write shows as any other; the choice is the setting `planMember`; on a phone, the chips are touched.
+
+Covers:
+
+* `req~plan-of-a-member~1`
 
 Needs: impl, utest

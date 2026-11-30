@@ -1304,7 +1304,13 @@ class TodoController(
             // A block does not start at an odd minute.
             // ponytail: a year ahead, as far as the widest named barrier; longer when a barrier with a date lies behind.
             val upcoming = iceRecurOccurrences(files.readCompanion(ICE_RECUR_FILE).orEmpty(), today().plus(DatePeriod(days = 1))..today().plus(DatePeriod(days = 366)))
-            val plan = plan(file.entries, planConfig, busy, today(), (minuteOfDay() + 14) / 15 * 15, upcoming)
+            // [impl->dsn~plan-of-a-member~1]
+            // The device of a member plans the time of that member: a task of the others alone is theirs to do.
+            val own = planMember.orEmpty().trim()
+            val entries = if (own.isEmpty()) file.entries else file.entries.filter { entry ->
+                Family.membersOf(entry.task, members).let { of -> of.isEmpty() || of.any { it.equals(own, ignoreCase = true) } }
+            }
+            val plan = plan(entries, planConfig, busy, today(), (minuteOfDay() + 14) / 15 * 15, upcoming)
             files.writeCompanion(CalendarTxt.NAME, CalendarTxt.write(files.readCompanion(CalendarTxt.NAME).orEmpty(), plan.blocks, today()))
             // [impl->dsn~ics-export~1]
             files.writeCompanion(Ics.NAME, Ics.write(plan.blocks, today()))

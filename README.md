@@ -769,11 +769,12 @@ A family uses koppter together, such as on a tablet in the hallway: the view *Fa
   That device writes the times of the events, for four weeks ahead, as blocks named `Absent` into the `calendar.txt` of the member, every half an hour while it runs; the other devices show them and learn neither the address nor what the events are ([decision 0053](docs/decisions/0053-absences-of-a-member-as-blocks-in-the-calendar-txt-of-the-list.md)).
   Events of whole days are left out.
   With *Show the family what the events of this calendar are, instead of Absent* below an address, such as that of the calendar of a club, the events are written with their titles, as in `16:00-17:30 Absent: Training`, and the family view shows the titles.
-* A member who plans tasks on a device of their own chooses themselves under *Busy times from the plan* in the same tab.
+* A member who plans tasks on a device of their own chooses themselves under *This device belongs to* in the same tab.
   That device writes the times of its [plan](#planning), for four weeks ahead, into the `calendar.txt` of the member as blocks named `Busy`.
   A task of the list of the member is named, as in `Busy: Repair the fence`; what the tasks of the own file are stays on that device.
   So a task whose content the family may see is given the context of the member, which moves it into that list.
   Choosing *Nobody* takes the blocks back.
+  The plan of that device holds the tasks of the list of the member next to those of the own file, and leaves out the tasks that are those of other members alone.
 * *Times* beside a name sets the times of the week at which that member does their tasks, such as the afternoons of a child, painted as a [time map](#planning).
   The open tasks of the member, those without a due date included, are then planned into these times around the other blocks of the calendar and stand in the column of the member; every device of the family does so, and the times are kept in the `koppter.yml` in the directory of the member.
 * The button *+* beside a name adds a task of that member, and the arrows show the days before and after.

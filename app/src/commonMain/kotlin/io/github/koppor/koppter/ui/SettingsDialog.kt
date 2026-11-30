@@ -425,6 +425,30 @@ fun SettingsDialog(
                             }
                             // [impl->dsn~shared-lists-setting~1]
                             SharedListsSection(sharedLists, { sharedLists = it }, git, chooseFolder, onGitFailed, clipboard, uriHandler)
+                            // [impl->dsn~busy-plan~1]
+                            if (planMember != null) {
+                                // [impl->dsn~plan-of-a-member~1]
+                                // First among the settings of the family and with the choice above its text: who the device belongs to decides what the rest means.
+                                Text("This device belongs to", style = MaterialTheme.typography.titleMedium)
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    for (member in listOf("") + members) {
+                                        FilterChip(
+                                            colors = selectedChipColors(),
+                                            selected = planOf == member,
+                                            onClick = { planOf = member },
+                                            label = { Text(member.ifEmpty { "Nobody" }) },
+                                            modifier = Modifier.testTag("settings-plan-member-${member.ifEmpty { "nobody" }}"),
+                                        )
+                                    }
+                                }
+                                Text(
+                                    "The tasks of the list of that member are planned on this device with those of its own file, and the tasks of the other members are not. " +
+                                        "The family view of every device shows the times of this plan as Busy in the column of the member: " +
+                                        "a task of the list of the member with its text, any other as a time only. " +
+                                        "On a shared device, choose Nobody, which also takes these times back.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
                             // [impl->dsn~absences~1]
                             if (memberCalendars != null) {
                                 Text("Calendars of the members", style = MaterialTheme.typography.titleMedium)
@@ -462,28 +486,6 @@ fun SettingsDialog(
                                                 Text("Show the family what the events of this calendar are, instead of Absent", modifier = Modifier.padding(bottom = 12.dp))
                                             }
                                         }
-                                    }
-                                }
-                            }
-                            // [impl->dsn~busy-plan~1]
-                            if (planMember != null) {
-                                Text("Busy times from the plan", style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    "The family view of every device shows the times that the plan of this device takes as Busy, in the column of the member whose device this is. " +
-                                        "A task of the list of that member, which the family has anyway, stands there with its text; what the other tasks are stays on this device. " +
-                                        "The times are written after planning and every half an hour. On a shared device, choose Nobody, which also takes the times back.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                                Text("This device belongs to")
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    for (member in listOf("") + members) {
-                                        FilterChip(
-                                            colors = selectedChipColors(),
-                                            selected = planOf == member,
-                                            onClick = { planOf = member },
-                                            label = { Text(member.ifEmpty { "Nobody" }) },
-                                            modifier = Modifier.testTag("settings-plan-member-${member.ifEmpty { "nobody" }}"),
-                                        )
                                     }
                                 }
                             }

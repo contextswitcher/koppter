@@ -4632,6 +4632,23 @@ class AppTest {
         onNodeWithText("09:00-10:00 Busy").assertDoesNotExist()
     }
 
+    // [utest->dsn~plan-of-a-member~1]
+    @Test
+    fun theDeviceOfAMemberPlansTheirTasksAndThoseOfTheMainFileButNotThoseOfTheOthers() {
+        fun planned(planMember: String): String {
+            val main = MemoryStorage("File the tax return\nTidy the hallway @anna @ben\n")
+            val lists = SharedLists(main, listOf("anna" to MemoryStorage("Feed the cat\n"), "ben" to MemoryStorage("Mow the lawn\n")))
+            val controller = TodoController(Settings(planMember = planMember), { lists }, today = { LocalDate(2026, 11, 12) })
+            controller.plan(PlanSettings("Always = Mon-Sun 08:00-20:00", "", ""))
+            return main.companions.getValue("calendar.txt")
+        }
+        val own = planned("Anna")
+        listOf("File the tax return", "Feed the cat", "Tidy the hallway").forEach { assertTrue(it in own, it) }
+        assertFalse("Mow the lawn" in own)
+        // A device of nobody, such as the tablet in the hallway, plans all tasks, as before.
+        assertTrue("Mow the lawn" in planned(""))
+    }
+
     // [utest->dsn~absence-titles~1]
     @Test
     fun aCalendarOfAMemberThatIsMarkedSoTellsWhatItsEventsAre() = runComposeUiTest {
