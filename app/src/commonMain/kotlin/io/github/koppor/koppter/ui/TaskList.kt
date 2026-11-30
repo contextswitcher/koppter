@@ -439,6 +439,7 @@ private fun GroupHeading(group: Group, priorities: Boolean, modifier: Modifier) 
 @Composable
 private fun DueMenu(expanded: Boolean, entry: Entry, today: LocalDate, onDismiss: () -> Unit) {
     val setDue = LocalSetDue.current
+    val skip = LocalSkip.current(entry)
     // Read outside the menu: its popup gets the handler of the platform, not the one of the application.
     val uriHandler = LocalUriHandler.current
     DropdownMenu(expanded, onDismissRequest = onDismiss, modifier = Modifier.testTag("due-menu")) {
@@ -473,6 +474,25 @@ private fun DueMenu(expanded: Boolean, entry: Entry, today: LocalDate, onDismiss
                     setDue(entry, null)
                 },
                 modifier = Modifier.testTag("due-none"),
+            )
+        }
+        // [impl->dsn~skip-occurrence~1]
+        if (skip != null) {
+            // Apart from the days, so that a slip from *No due date* does not skip the task.
+            HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text("Skip this time") },
+                // The day on which a task with `rec:` comes back; one of the schedule comes back on its next day of the schedule.
+                trailingIcon = {
+                    entry.task.nextOccurrence(today)?.let { it.due ?: it.threshold }?.let { date ->
+                        Text("next $date", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                },
+                onClick = {
+                    onDismiss()
+                    skip()
+                },
+                modifier = Modifier.testTag("menu-skip"),
             )
         }
     }

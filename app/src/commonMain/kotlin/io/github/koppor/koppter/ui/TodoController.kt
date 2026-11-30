@@ -76,6 +76,7 @@ import io.github.koppor.koppter.todotxt.ShareAction
 import io.github.koppor.koppter.todotxt.groupByColumns
 import io.github.koppor.koppter.todotxt.parseBoardColumns
 import io.github.koppor.koppter.todotxt.groupEntries
+import io.github.koppor.koppter.todotxt.iceRecurAdds
 import io.github.koppor.koppter.todotxt.iceRecurOccurrences
 import io.github.koppor.koppter.todotxt.iceRecurTasks
 import io.github.koppor.koppter.todotxt.imageName
@@ -189,6 +190,9 @@ class TodoController(
     var settings by mutableStateOf(settings)
         private set
     var file by mutableStateOf(TodoFile())
+
+    /** The text of `ice_recur.txt`, read with the configuration. */
+    private var scheduleText by mutableStateOf("")
         private set
     private var shownFilter by mutableStateOf(filterOfLink(settings.filter) ?: Filter())
 
@@ -932,6 +936,12 @@ class TodoController(
         } catch (_: Exception) {
             config
         }
+        // Read with the file, so that drawing the menu of a card reads no file.
+        scheduleText = try {
+            (storage as? CompanionFiles)?.readCompanion(ICE_RECUR_FILE).orEmpty()
+        } catch (_: Exception) {
+            scheduleText
+        }
         if (boardColumns.isEmpty() && groupKey == null) groupKey = GroupKey.PRIORITY
         awaySince = try {
             (storage as? CompanionFiles)?.readCompanion(TimeLog.NAME)?.let(TimeLog::awaySince)
@@ -1473,6 +1483,7 @@ class TodoController(
             // The storage records the files next to the todo.txt file with a change of that file.
             storage.write(added.serialize(), "Edit scheduled tasks")
             file = added
+            scheduleText = new
             loadedVersion = storage.version()
         }
     }
@@ -1721,6 +1732,22 @@ class TodoController(
         val index = locate(entry) ?: return
         val other = locate(neighbor) ?: return
         write(file.step(index, other, up, today()) ?: return, "Move task ${if (up) "up" else "down"}: ${entry.task.description}")
+    }
+
+    /** Whether the open task comes back after it is skipped: by its tag `rec:` or by an entry of `ice_recur.txt`. */
+    // [impl->dsn~skip-occurrence~1]
+    fun skippable(entry: Entry): Boolean =
+        !entry.task.completed && entry.task.completable && !Outlook.isItem(entry) && (entry.task.recurrence != null || iceRecurAdds(scheduleText, entry.task))
+
+    /**
+     * Leaves out this occurrence of a recurring task without completing it, so that it earns no stars and counts as not done:
+     * a task with `rec:` is replaced by its next occurrence, one of `ice_recur.txt` is removed, as the schedule adds the next.
+     */
+    // [impl->dsn~skip-occurrence~1]
+    fun skip(entry: Entry) {
+        val index = locate(entry) ?: return
+        val next = entry.task.nextOccurrence(today())
+        write(if (next == null) file.remove(index) else file.replace(index, next), "Skip task: ${entry.task.description}")
     }
 
     fun delete(entry: Entry) {

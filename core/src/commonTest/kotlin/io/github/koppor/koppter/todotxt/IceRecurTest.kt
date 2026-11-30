@@ -3,7 +3,9 @@ package io.github.koppor.koppter.todotxt
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class IceRecurTest {
     private fun days(line: String, year: Int, month: Int): List<Int> {
@@ -113,5 +115,13 @@ class IceRecurTest {
         assertEquals(LocalDate(2026, 11, 16), lines[0].entry?.next(thursday))
         assertEquals(null, lines[1].entry)
         assertEquals(null, lines[2].entry!!.next(thursday))
+    }
+
+    // [utest->dsn~skip-occurrence~1]
+    @Test
+    fun aTaskWithTheTextOfAnEntryComesBackAfterItIsRemoved() {
+        val schedule = "# The cat\ndaily - Feed the cat @home\nnot understood\n"
+        assertTrue(iceRecurAdds(schedule, Task.parse("(A) 2026-11-12 Feed the cat @home due:2026-11-12")))
+        assertFalse(iceRecurAdds(schedule, Task.parse("Feed the dog @home")))
     }
 }

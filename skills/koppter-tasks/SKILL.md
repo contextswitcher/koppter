@@ -100,6 +100,8 @@ Read [references/recurrence.md](references/recurrence.md) before writing either;
   koppter writes back unchanged lines byte for byte, other devices merge the file line by line, and the history shows one change per task.
 * To change a task, edit its line only.
 * Completing a task is best left to koppter, which also adds the next occurrence of a recurring task.
+* To skip one occurrence of a recurring task without doing it: for a task with `rec:`, replace its dates in its line by those of the next occurrence; for a task that `ice_recur.txt` adds, delete its line.
+  Do not mark it with `x `: that counts it as done.
   If the user asks for it anyway: put `x ` in front, and move a priority to the tag `pri:A` at the end, as the format has no priority for completed tasks.
 * In a git repository, do not commit unless the user asks: koppter commits changes made by other programs at its next synchronization.
 

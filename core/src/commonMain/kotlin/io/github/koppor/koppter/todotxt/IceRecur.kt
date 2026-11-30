@@ -164,6 +164,11 @@ fun iceRecurLines(schedule: String): List<IceRecurLine> = schedule.lines().mapIn
     if (line.isBlank() || line.trimStart().startsWith("#")) null else IceRecurLine(index + 1, line, IceRecurEntry.parse(line))
 }
 
+/** Whether an entry of the schedule adds a task with the same text as the task, so that it comes back after it is removed. */
+// [impl->dsn~skip-occurrence~1]
+fun iceRecurAdds(schedule: String, task: Task): Boolean =
+    schedule.lines().mapNotNull(IceRecurEntry::parse).any { comparableText(Task.parse(it.task)) == comparableText(task) }
+
 /** The tasks that the schedule adds on the days, whether or not such a task is open already. */
 // [impl->dsn~fixed-time~1]
 fun iceRecurOccurrences(schedule: String, days: ClosedRange<LocalDate>): List<Pair<LocalDate, Task>> {

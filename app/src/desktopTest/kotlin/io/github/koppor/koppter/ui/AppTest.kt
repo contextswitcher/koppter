@@ -288,6 +288,29 @@ class AppTest {
         onNodeWithTag("menu-outlook").assertDoesNotExist()
     }
 
+    // [utest->dsn~skip-occurrence~1]
+    @Test
+    fun skippingARecurringTaskLeavesItsNextOccurrenceWithoutCompletingIt() = runComposeUiTest {
+        storage.text += "Water the plants rec:1w due:2026-11-12\nFeed the cat @home\n"
+        storage.companions["ice_recur.txt"] = "daily - Feed the cat @home\n"
+        start()
+        // A task with rec: is replaced in its place by the next occurrence, not completed.
+        onNodeWithText("Water the plants").performMouseInput { rightClick() }
+        onNodeWithText("next 2026-11-19").assertExists()
+        onNodeWithTag("menu-skip").performClick()
+        assertEquals("Water the plants rec:1w due:2026-11-19", storage.text.lines()[4])
+        assertTrue(storage.text.lines().none { it.startsWith("x Water") })
+        // A task of the schedule is removed: the schedule adds it again on its next day.
+        onNodeWithText("Feed the cat").performMouseInput { rightClick() }
+        onNodeWithTag("menu-skip").performClick()
+        assertTrue(storage.text.lines().none { "Feed the cat" in it })
+        assertEquals("Skip task: Feed the cat", storage.changes.last())
+        // A task that does not come back is not offered to be skipped.
+        onNodeWithText("Post signs").performMouseInput { rightClick() }
+        onNodeWithTag("due-menu").assertExists()
+        onNodeWithTag("menu-skip").assertDoesNotExist()
+    }
+
     // [utest->dsn~deadline-menu~1]
     @Test
     fun theContextMenuOfTheDeadlineSetsAQuarter() = runComposeUiTest {

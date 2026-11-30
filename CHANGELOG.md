@@ -9,6 +9,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ### Added
 
+- *Skip this time* in the menu of a recurring task leaves out this occurrence without completing it, so that it earns no stars: a task with `rec:` is replaced by its next occurrence, a task of `ice_recur.txt` is removed until the schedule adds it again.
 - The tag `tt:` takes the way there and the way back each, such as `tt:1h30m/0` for the first of two tasks at one place and `tt:0/1h30m` for the last.
 - A task with `at:end`, such as `Prepare the next day at:end dur:15m`, takes the end of the green times of its time map on its day, before a meeting that takes the end of the day; the other tasks are planned around it, so that a full day moves them into the yellow times and not that task. If the green times leave no room for it, it takes the end of the yellow times, and then of the red ones.
 - On Android, the repository of a shared list has an SSH key of its own, which a button below its address in the settings copies; for a repository of GitHub, GitLab or Codeberg, the button opens the page that adds it as a deploy key. GitHub accepts a deploy key for one repository only, so the key of the device, registered for the repository of the tasks, did not open a second one: the clone failed with *Repository not found*. A clone or a check of a shared list that fails now asks whether that key is registered.

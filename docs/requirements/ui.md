@@ -116,6 +116,18 @@ Covers:
 
 Needs: dsn
 
+### Skipping an occurrence
+`req~skip-occurrence~1`
+
+The user leaves out one occurrence of a recurring task without completing it, so that it counts as not done and its time is free for other tasks, and the task comes back on its next day.
+In the list, this needs no opening of the task.
+
+Covers:
+
+* `feat~task-list~1`
+
+Needs: dsn
+
 ### Failures in the log
 `req~failure-log~1`
 
@@ -665,6 +677,22 @@ A long press with the finger vibrates, and lifting the finger then opens the men
 Covers:
 
 * `req~move-due-date~1`
+
+Needs: impl, utest
+
+### Skipping an occurrence
+`dsn~skip-occurrence~1`
+
+The menu of a task card ends with *Skip this time* for an open task that comes back: one with the tag `rec:`, and one whose text an entry of `ice_recur.txt` has, as `iceRecurAdds` compares them like the run of the schedule.
+For a task with `rec:`, the item shows the day of the next occurrence; a line separates it from the days.
+`TodoController.skip` replaces a task with `rec:` in its line by `Task.nextOccurrence`, and removes a task of the schedule; nothing is completed, so no stars are given and no next occurrence is added a second time.
+The controller reads `ice_recur.txt` together with the configuration and after an edit of the schedule, so that drawing a menu reads no file.
+A task of Outlook and a TODO of LaTeX are not offered, as they cannot be completed in the list either.
+
+Covers:
+
+* `req~skip-occurrence~1`
+* `adr~skipped-occurrence~1`
 
 Needs: impl, utest
 

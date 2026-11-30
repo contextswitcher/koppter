@@ -443,6 +443,12 @@ class ScreenshotTest {
             onNodeWithTag("settings-tab-integrations").performClick()
             onNodeWithTag("settings-outlook-mirror").performScrollTo()
         }
+        // [utest->dsn~skip-occurrence~1]
+        screen("skip-menu") {
+            onNodeWithTag("list-switch").performClick()
+            onNodeWithTag("task-list").performScrollToNode(hasText("Water the plants", substring = true))
+            onNodeWithText("Water the plants", substring = true, useUnmergedTree = true).performMouseInput { rightClick() }
+        }
         screen("overdue-tooltip") {
             onNodeWithTag("list-switch").performClick()
             onNodeWithTag("group-PRIORITY").performScrollTo().performClick()

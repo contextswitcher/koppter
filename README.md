@@ -366,6 +366,12 @@ The application differs from the add-on in these points:
   In a git repository, a task that any device added since then counts as existing, also when it is completed already.
   Without git, a second device may add a task again that was added and completed on the first.
 
+#### Skipping an occurrence
+
+*Skip this time* in the menu of a recurring task leaves out this occurrence without completing it: it counts as not done, and a task of a family earns no stars.
+A task with `rec:` is replaced in its place by its next occurrence, whose day the menu shows; a task of `ice_recur.txt` is removed, and the schedule adds it again on its next day.
+The `todo.txt` file has no mark for a skipped task ([decision 0063](docs/decisions/0063-a-skipped-occurrence-leaves-no-line.md)); in a git repository, the commit *Skip task* records it.
+
 ### Deadline next to the due date
 
 `due:` is the day to have a task done by, and the day that the menu of a task moves.
@@ -456,6 +462,7 @@ A line shows where a dragged task would be put.
 * No task crosses the line below the overdue tasks: the due date decides on which side a task stands.
 
 A click with the right mouse button on a task, or a click on the label of its due date, opens a menu that moves the due date to today, tomorrow, this weekend, in three days, next weekend, in two weeks or in a month, or removes it; a weekend stands for its Sunday.
+For a recurring task, the menu ends with [*Skip this time*](#skipping-an-occurrence).
 The edit dialog offers the same days as chips above the due date, which is the way to them on a phone for a task without a due date.
 A weekend and a week end on their Sunday.
 An overdue task that is moved this way leaves the upper part of the list.

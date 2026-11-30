@@ -269,6 +269,7 @@ fun App(
             LocalLabelLinks provides controller.labelLinks,
             LocalProjectEditor provides projectEditor,
             LocalSetDue provides controller::setDue,
+            LocalSkip provides { entry -> if (controller.skippable(entry)) ({ controller.skip(entry) }) else null },
             LocalOpensOutlook provides controller.readsOutlook,
         ) {
             MainScreen(controller, defaultTodoFile, chooseFile, chooseFolder, chooseFileNote, git, shareLog, version, pickImage, takePhoto, update, updateLabel, updateNews, backHandler, leave, homeScreen, onHomeScreen, apps)

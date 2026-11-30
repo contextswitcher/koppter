@@ -114,6 +114,9 @@ val LocalOpensOutlook = staticCompositionLocalOf { false }
 
 val LocalSetDue = staticCompositionLocalOf<(Entry, LocalDate?) -> Unit> { { _, _ -> } }
 
+/** The action that skips this occurrence of a recurring task, as the menu of a task card offers it; `null` for a task that does not come back. */
+val LocalSkip = staticCompositionLocalOf<(Entry) -> (() -> Unit)?> { { null } }
+
 /** The number of characters of an address that a task shows. */
 private const val ADDRESS_LENGTH = 50
 
