@@ -38,6 +38,11 @@ import kotlin.math.roundToInt
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.runtime.rememberUpdatedState
+import kotlin.math.sign
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -131,7 +136,7 @@ import io.github.koppor.koppter.todotxt.deadlineChoices
 import io.github.koppor.koppter.todotxt.dueChoices
 import com.kez.picker.Picker
 import com.kez.picker.PickerDefaults
-import com.kez.picker.duration.DurationPicker
+import com.kez.picker.PickerItemFormat
 import com.kez.picker.duration.rememberDurationPickerState
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
@@ -716,15 +721,57 @@ private fun DurationField(label: String, example: String, value: String, onChang
             dismissButton = { TextButton(onClick = { onChange(""); picking = false }) { Text("No duration") } },
             title = { Text(label) },
             text = {
-                DurationPicker(
-                    state = state,
-                    items = items,
-                    format = PickerDefaults.durationPickerFormat(hourItemText = { "$it h" }, minuteItemText = { "$it min" }),
-                    modifier = Modifier.testTag("duration-picker"),
-                )
+                Row(Modifier.fillMaxWidth().testTag("duration-picker"), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    NotchPicker(
+                        items.hourItems,
+                        state.selectedHours,
+                        { state.selectDuration(it, state.selectedMinutes, items) },
+                        Modifier.weight(1f).testTag("duration-hours"),
+                        PickerDefaults.itemFormat(itemText = { "$it h" }),
+                        isInfinity = false,
+                    )
+                    NotchPicker(
+                        items.minuteItems,
+                        state.selectedMinutes,
+                        { state.selectDuration(state.selectedHours, it, items) },
+                        Modifier.weight(1f).testTag("duration-minutes"),
+                        PickerDefaults.itemFormat(itemText = { "$it min" }),
+                        isInfinity = false,
+                    )
+                }
             },
         )
     }
+}
+
+/**
+ * A wheel that moves by one item per notch of a mouse wheel.
+ * The wheel of the library scrolls by pixels, so one notch moved it less than an item and it snapped back.
+ */
+@Composable
+private fun <T : Any> NotchPicker(
+    items: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    modifier: Modifier,
+    format: PickerItemFormat<T> = PickerDefaults.itemFormat(),
+    isInfinity: Boolean = true,
+) {
+    val current by rememberUpdatedState(selected)
+    val select by rememberUpdatedState(onSelect)
+    val notches = Modifier.pointerInput(items, isInfinity) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val delta = event.changes.sumOf { it.scrollDelta.y.toDouble() }
+                if (event.type != PointerEventType.Scroll || delta == 0.0) continue
+                event.changes.forEach { it.consume() }
+                val index = items.indexOf(current) + sign(delta).toInt()
+                select(if (isInfinity) items[index.mod(items.size)] else items[index.coerceIn(items.indices)])
+            }
+        }
+    }
+    Picker(items, selected, onSelect, modifier.then(notches), format = format, isInfinity = isInfinity)
 }
 
 private val UNIT_NAMES = mapOf(
@@ -773,9 +820,9 @@ private fun RecurrenceField(value: String, onChange: (String) -> Unit, valid: Bo
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text("Every")
-                        Picker(amounts, amount, { amount = it }, Modifier.weight(1f))
+                        NotchPicker(amounts, amount, { amount = it }, Modifier.weight(1f).testTag("recurrence-amount"))
                         val plural = if (amount == 1) "" else "s"
-                        Picker(
+                        NotchPicker(
                             Recurrence.Unit.entries,
                             unit,
                             { unit = it },

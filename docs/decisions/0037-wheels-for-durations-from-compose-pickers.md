@@ -37,6 +37,7 @@ The fields still take typed text, which is the way to any other duration.
 * Bad, because the application depends on a library that has not reached version 1.0, announces a changed interface for its next version and has few users.
 * Bad, because the library is built for an earlier version of Compose Multiplatform than the application uses and brings the resources component of Compose along.
 * Bad, because a wheel is slower with a mouse than a typed text.
+* Bad, because the wheels of the library scroll by pixels, so the application steps them by one value per notch of a mouse wheel itself.
 
 ## Pros and Cons of the Options
 
