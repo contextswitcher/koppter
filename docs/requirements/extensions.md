@@ -268,6 +268,7 @@ Needs: dsn
 At the start of a month, the application moves the tasks that were completed before the month before it from the todo.txt file to the file `done.txt` next to it, as the todo.txt command line names its archive.
 The todo.txt file so keeps the tasks completed in the last month, which a comparison of two versions of the file shows, and does not grow with every completed task.
 A moved task carries the day on which it was completed.
+The menu of a completed task, and the one of a heading whose tasks are all completed, such as *Done*, move them at once.
 
 Covers:
 
@@ -1085,6 +1086,20 @@ The day of completion is the completion date of the line, or else the one that t
 A completed task stays if its day of completion is not known, if it has the tag `ol:` or `tex:`, as its line hides the item of Outlook or the TODO of LaTeX, if an open task names its `id:` with `p:`, or if it belongs to a shared list, whose file and ranking it stays in.
 `TodoController` looks for such tasks once per day for a storage with files next to the todo.txt file, not while a synchronization runs; it appends the lines that `done.txt` does not have yet, and writes that file before the todo.txt file, with the change *Archive completed tasks*.
 `GitStorage` merges `done.txt` with `mergeLines`.
+
+Covers:
+
+* `req~archive~1`
+
+Needs: impl, utest
+
+### Archive from a menu
+`dsn~archive-menu~1`
+
+The menu of a task card, opened by a secondary click or a long press, has the item *Archive to done.txt* for a completed task.
+The heading of a group whose tasks are all completed opens a menu the same way, with the item that archives the tasks of the group.
+Both call `archive` with the chosen lines instead of the dates, so that the exceptions of the monthly archive hold; a task that stays is named in the message.
+They are missing for a storage without files next to the todo.txt file.
 
 Covers:
 

@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -148,7 +149,7 @@ fun TaskList(
                 // The heading stays at the top while the tasks of its group pass, so that a long group still tells what it is.
                 stickyHeader(key = "group/${group.title}") {
                     GroupHeading(
-                        group, priorities,
+                        group, priorities, LocalArchive.current?.takeIf { entries.all { it.task.completed } },
                         // The tasks pass behind the heading: the space above it and its round corners cover them as well.
                         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(top = 10.dp)
                             .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.small)
@@ -313,6 +314,42 @@ private fun DragMarks(state: CardDrag<*>, description: String?, line: Pair<Rect,
 }
 
 /**
+ * Calls [open] with the position of a secondary click, or of a long press on a touch screen, which has no secondary button.
+ * A click that an element inside took for its own menu does not count.
+ */
+private fun Modifier.opensMenu(haptics: HapticFeedback, open: (IntOffset) -> Unit): Modifier = pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent()
+            if (event.type == PointerEventType.Press && event.buttons.isSecondaryPressed && event.changes.none { it.isConsumed }) {
+                open(event.changes.first().position.round())
+            }
+        }
+    }
+}.pointerInput(Unit) {
+    // The menu opens when the finger is lifted, as an open menu would take the rest of the touch, and a finger that moves instead drags the card.
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        if (down.type == PointerType.Mouse) return@awaitEachGesture
+        try {
+            withTimeout(viewConfiguration.longPressTimeoutMillis) { waitForUpOrCancellation(PointerEventPass.Initial) }
+        } catch (_: PointerEventTimeoutCancellationException) {
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            while (true) {
+                val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                if (!change.pressed) {
+                    // Taken, so that lifting the finger does not open the task.
+                    change.consume()
+                    open(down.position.round())
+                    break
+                }
+                if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) break
+            }
+        }
+    }
+}
+
+/**
  * One task: the labels in a row at the top right, the description below them,
  * so that the description always starts at the same position.
  */
@@ -326,40 +363,9 @@ fun TaskCard(entry: Entry, today: LocalDate, onToggle: () -> Unit, onOpen: () ->
     // Where the secondary click was, in the coordinates of the card; `null` while the menu belongs to the label of the due date.
     var menuAt by remember { mutableStateOf<IntOffset?>(null) }
     // [impl->dsn~due-menu~1]
-    val secondaryClick = Modifier.pointerInput(Unit) {
-        awaitPointerEventScope {
-            while (true) {
-                val event = awaitPointerEvent()
-                // Not a click that a label took for its own menu.
-                if (event.type == PointerEventType.Press && event.buttons.isSecondaryPressed && event.changes.none { it.isConsumed }) {
-                    menuAt = event.changes.first().position.round()
-                    dueMenu = true
-                }
-            }
-        }
-    }.pointerInput(Unit) {
-        // A touch screen has no secondary button: a long press stands for it. The menu opens when the finger is lifted,
-        // as an open menu would take the rest of the touch, and a finger that moves instead drags the card.
-        awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            if (down.type == PointerType.Mouse) return@awaitEachGesture
-            try {
-                withTimeout(viewConfiguration.longPressTimeoutMillis) { waitForUpOrCancellation(PointerEventPass.Initial) }
-            } catch (_: PointerEventTimeoutCancellationException) {
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                while (true) {
-                    val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
-                    if (!change.pressed) {
-                        // Taken, so that lifting the finger does not open the task.
-                        change.consume()
-                        menuAt = down.position.round()
-                        dueMenu = true
-                        break
-                    }
-                    if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) break
-                }
-            }
-        }
+    val secondaryClick = Modifier.opensMenu(haptics) {
+        menuAt = it
+        dueMenu = true
     }
     NotePreviewBox(entry) {
         menuAt?.let { at -> Box(Modifier.offset { at }) { DueMenu(dueMenu, entry, today) { dueMenu = false } } }
@@ -422,14 +428,33 @@ fun TaskCard(entry: Entry, today: LocalDate, onToggle: () -> Unit, onOpen: () ->
  */
 // [impl->dsn~list-groups~1]
 @Composable
-private fun GroupHeading(group: Group, priorities: Boolean, modifier: Modifier) {
+private fun GroupHeading(group: Group, priorities: Boolean, archive: ((List<Entry>) -> Unit)?, modifier: Modifier) {
     val priority = group.value?.singleOrNull()?.takeIf { priorities }
-    if (priority == null) {
-        Text("${group.title} (${group.entries.size})", style = MaterialTheme.typography.titleSmall, modifier = modifier)
-    } else {
-        Row(modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            PriorityLabel(priority)
-            Text("(${group.entries.size})", style = MaterialTheme.typography.titleSmall)
+    // [impl->dsn~archive-menu~1]
+    var menuAt by remember { mutableStateOf<IntOffset?>(null) }
+    val haptics = LocalHapticFeedback.current
+    Box(if (archive == null) Modifier else Modifier.opensMenu(haptics) { menuAt = it }) {
+        if (priority == null) {
+            Text("${group.title} (${group.entries.size})", style = MaterialTheme.typography.titleSmall, modifier = modifier)
+        } else {
+            Row(modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                PriorityLabel(priority)
+                Text("(${group.entries.size})", style = MaterialTheme.typography.titleSmall)
+            }
+        }
+        if (archive != null) menuAt?.let { at ->
+            Box(Modifier.offset { at }) {
+                DropdownMenu(true, onDismissRequest = { menuAt = null }, modifier = Modifier.testTag("group-menu")) {
+                    DropdownMenuItem(
+                        text = { Text(if (group.entries.size == 1) "Archive the task to done.txt" else "Archive ${group.entries.size} tasks to done.txt") },
+                        onClick = {
+                            menuAt = null
+                            archive(group.entries)
+                        },
+                        modifier = Modifier.testTag("menu-archive-group"),
+                    )
+                }
+            }
         }
     }
 }
@@ -440,6 +465,7 @@ private fun GroupHeading(group: Group, priorities: Boolean, modifier: Modifier) 
 private fun DueMenu(expanded: Boolean, entry: Entry, today: LocalDate, onDismiss: () -> Unit) {
     val setDue = LocalSetDue.current
     val skip = LocalSkip.current(entry)
+    val archive = LocalArchive.current
     // Read outside the menu: its popup gets the handler of the platform, not the one of the application.
     val uriHandler = LocalUriHandler.current
     DropdownMenu(expanded, onDismissRequest = onDismiss, modifier = Modifier.testTag("due-menu")) {
@@ -474,6 +500,18 @@ private fun DueMenu(expanded: Boolean, entry: Entry, today: LocalDate, onDismiss
                     setDue(entry, null)
                 },
                 modifier = Modifier.testTag("due-none"),
+            )
+        }
+        // [impl->dsn~archive-menu~1]
+        if (entry.task.completed && archive != null) {
+            HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text("Archive to done.txt") },
+                onClick = {
+                    onDismiss()
+                    archive(listOf(entry))
+                },
+                modifier = Modifier.testTag("menu-archive"),
             )
         }
         // [impl->dsn~skip-occurrence~1]
@@ -587,7 +625,7 @@ fun Board(
                             )
                             .testTag("board-column"),
                     ) {
-                        GroupHeading(group, priorities, Modifier.padding(horizontal = 4.dp, vertical = 6.dp).testTag("board-column-title"))
+                        GroupHeading(group, priorities, LocalArchive.current?.takeIf { group.entries.all { it.task.completed } }, Modifier.padding(horizontal = 4.dp, vertical = 6.dp).testTag("board-column-title"))
                         val list = rememberLazyListState()
                         DragScroll(drag, list) { columnBounds[index] }
                         LazyColumn(

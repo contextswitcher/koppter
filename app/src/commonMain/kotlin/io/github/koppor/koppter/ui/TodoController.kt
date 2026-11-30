@@ -68,6 +68,7 @@ import io.github.koppor.koppter.todotxt.TEMPLATES_FILE
 import io.github.koppor.koppter.todotxt.Template
 import io.github.koppor.koppter.todotxt.parseTemplates
 import io.github.koppor.koppter.todotxt.checklist
+import io.github.koppor.koppter.todotxt.Archived
 import io.github.koppor.koppter.todotxt.archive
 import io.github.koppor.koppter.todotxt.expire
 import io.github.koppor.koppter.todotxt.SUGGESTED_ICE_RECUR
@@ -1417,18 +1418,43 @@ class TodoController(
         guarded {
             val dates = if (file.entries.any { it.task.completed && it.task.completionDate == null }) (storage as? SyncingStorage)?.dates().orEmpty() else emptyMap()
             // The task of a list stays in its file: the ranking of its member counts it, and `done.txt` is that of the main file.
-            val archived = archive(file, dates, today) { Family.membersOf(it, members).isNotEmpty() }
-            if (archived != null) {
-                val done = files.readCompanion(DONE_FILE).orEmpty().lines().filter { it.isNotBlank() }
-                // Before the todo.txt file, so that a failure in between leaves a task in both files instead of in none;
-                // the lines that are there already are those of such a failure.
-                files.writeCompanion(DONE_FILE, (done + archived.done.filterNot { it in done }).joinToString("\n", postfix = "\n"))
-                storage.write(archived.file.serialize(), "Archive completed tasks")
-                file = archived.file
-                loadedVersion = storage.version()
-            }
+            archive(file, dates, today) { Family.membersOf(it, members).isNotEmpty() }?.let { moveToDone(files, it, "Archive completed tasks") }
             archiveChecked = today
         }
+    }
+
+    /** Whether [archiveTasks] can move tasks: only a storage with files next to the todo.txt file has a `done.txt`. */
+    val archives: Boolean
+        get() = storage is CompanionFiles
+
+    /**
+     * Moves the given completed tasks to `done.txt` at once, as the menu of a task and of the group *Done* offer it.
+     * A task that the monthly archive keeps stays here as well, and the message says so.
+     */
+    // [impl->dsn~archive-menu~1]
+    fun archiveTasks(entries: List<Entry>) {
+        val files = storage as? CompanionFiles ?: return
+        guarded {
+            val indices = entries.filter { it.task.completed }.map { it.index }.toSet()
+            val dates = (storage as? SyncingStorage)?.takeIf { entries.any { it.task.completionDate == null } }?.dates().orEmpty()
+            val archived = archive(file, dates, { Family.membersOf(it, members).isNotEmpty() }) { index, _ -> index in indices }
+            if (archived == null) {
+                error = "The task stays: an open task waits for it, or it belongs to Outlook, LaTeX or a shared list."
+                return@guarded
+            }
+            moveToDone(files, archived, if (archived.done.size == 1) "Archive task: ${Task.parse(archived.done.single()).description}" else "Archive ${archived.done.size} completed tasks")
+            if (archived.done.size < indices.size) error = "${indices.size - archived.done.size} of the tasks stay: an open task waits for them, or they belong to Outlook, LaTeX or a shared list."
+        }
+    }
+
+    private fun moveToDone(files: CompanionFiles, archived: Archived, change: String) {
+        val done = files.readCompanion(DONE_FILE).orEmpty().lines().filter { it.isNotBlank() }
+        // Before the todo.txt file, so that a failure in between leaves a task in both files instead of in none;
+        // the lines that are there already are those of such a failure.
+        files.writeCompanion(DONE_FILE, (done + archived.done.filterNot { it in done }).joinToString("\n", postfix = "\n"))
+        storage.write(archived.file.serialize(), change)
+        file = archived.file
+        loadedVersion = storage.version()
     }
 
     /**

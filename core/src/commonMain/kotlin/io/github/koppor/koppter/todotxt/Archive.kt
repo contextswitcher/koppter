@@ -25,12 +25,21 @@ data class Archived(val file: TodoFile, val done: List<String>)
 // [impl->dsn~archive~1]
 fun archive(file: TodoFile, dates: Map<String, TaskDates>, today: LocalDate, keep: (Task) -> Boolean = { false }): Archived? {
     val before = LocalDate(today.year, today.month, 1).minus(DatePeriod(months = 1))
+    return archive(file, dates, keep) { _, completed -> completed != null && completed < before }
+}
+
+/**
+ * Takes the completed tasks out of the file that [chosen] picks by their line and day of completion, with the exceptions of the
+ * archive above: a task that would show up again or that an open task waits for stays.
+ */
+// [impl->dsn~archive-menu~1]
+fun archive(file: TodoFile, dates: Map<String, TaskDates>, keep: (Task) -> Boolean = { false }, chosen: (Int, LocalDate?) -> Boolean): Archived? {
     val awaited = file.entries.filterNot { it.task.completed }.flatMap { open -> open.task.tags.filter { it.first == Task.PARENT }.map { it.second } }.toSet()
     val done = mutableListOf<String>()
-    val lines = file.lines.filter { line ->
-        val task = line.takeIf { it.isNotBlank() }?.let(Task::parse)?.takeIf { it.completed } ?: return@filter true
+    val lines = file.lines.filterIndexed { index, line ->
+        val task = line.takeIf { it.isNotBlank() }?.let(Task::parse)?.takeIf { it.completed } ?: return@filterIndexed true
         val completed = task.completionDate ?: dates[line]?.completed
-        val stays = completed == null || completed >= before || keep(task) ||
+        val stays = !chosen(index, completed) || keep(task) ||
             task.tag(Task.OUTLOOK) != null || task.tag(Task.LATEX) != null ||
             task.tags.any { it.first == Task.ID && it.second in awaited }
         // Outside the todo.txt file, the history no longer tells the dates of the task, so the line carries them.

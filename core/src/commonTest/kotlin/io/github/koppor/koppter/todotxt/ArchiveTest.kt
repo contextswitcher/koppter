@@ -46,4 +46,12 @@ class ArchiveTest {
         )
         assertNull(archive(file, emptyMap(), today) { "anna" in it.contexts })
     }
+
+    // [utest->dsn~archive-menu~1]
+    @Test
+    fun chosenTasksAreArchivedWhateverTheirDate() {
+        val archived = archive(file("x 2026-11-30 Buy milk", "x Call Mom", "x 2026-11-30 Reply ol:AAAA", "Water the plants"), emptyMap()) { index, _ -> index != 3 }!!
+        assertEquals(listOf("x 2026-11-30 Reply ol:AAAA", "Water the plants"), archived.file.lines)
+        assertEquals(listOf("x 2026-11-30 Buy milk", "x Call Mom"), archived.done)
+    }
 }

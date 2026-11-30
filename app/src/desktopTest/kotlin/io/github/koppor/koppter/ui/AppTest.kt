@@ -4243,6 +4243,28 @@ class AppTest {
         assertEquals("Archive completed tasks", storage.changes.last())
     }
 
+    // [utest->dsn~archive-menu~1]
+    @Test
+    fun theMenusOfATaskAndOfTheGroupDoneArchiveCompletedTasks() = runComposeUiTest {
+        storage.text = "Water the plants\nx 2026-11-10 Call Mom\nx 2026-11-11 Buy milk\nx 2026-11-11 Pay the rent\n"
+        start()
+        onNodeWithTag("filter-done").performClick()
+        onNodeWithText("Call Mom").performMouseInput { rightClick() }
+        onNodeWithTag("menu-archive").performClick()
+        assertEquals("Water the plants\nx 2026-11-11 Buy milk\nx 2026-11-11 Pay the rent\n", storage.text)
+        assertEquals("x 2026-11-10 Call Mom\n", storage.companions["done.txt"])
+        assertEquals("Archive task: Call Mom", storage.changes.last())
+
+        onNodeWithText("Done (2)").performMouseInput { rightClick() }
+        onNodeWithTag("menu-archive-group").performClick()
+        assertEquals("Water the plants\n", storage.text)
+        assertEquals("x 2026-11-10 Call Mom\nx 2026-11-11 Buy milk\nx 2026-11-11 Pay the rent\n", storage.companions["done.txt"])
+        onNodeWithText("Buy milk").assertDoesNotExist()
+        // An open task is not offered that.
+        onNodeWithText("Water the plants").performMouseInput { rightClick() }
+        onNodeWithTag("menu-archive").assertDoesNotExist()
+    }
+
     // [utest->dsn~ice-recur-suggestion~1]
     @Test
     fun withoutAScheduleFileTheEditorSuggestsTheWeeklyReview() = runComposeUiTest {

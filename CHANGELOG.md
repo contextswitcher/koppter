@@ -7,6 +7,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ## [Unreleased]
 
+### Added
+
+- The menu of a completed task, opened by a right click or a long press, has *Archive to done.txt*, which moves the task to `done.txt` at once instead of at the start of the month after next. The heading of a group whose tasks are all completed, such as *Done*, opens a menu that archives all of them.
+
 ### Changed
 
 - The plan of a device that belongs to a member of a family, as chosen under *This device belongs to* in the settings, leaves out the tasks that are those of other members alone. That choice stands above the calendars of the members, with a shorter text.
