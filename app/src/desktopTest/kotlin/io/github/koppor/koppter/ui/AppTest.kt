@@ -2574,6 +2574,32 @@ class AppTest {
         onNodeWithTag("agenda-due").assertDoesNotExist()
     }
 
+    // [utest->dsn~stale-blocks~1]
+    @Test
+    fun aBlockWhoseTaskChangedSincePlanningIsMarkedAndPlanAgainGivesItItsTask() = runComposeUiTest {
+        storage.text = "(A) Thank Mom dur:1h\n"
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) }, minuteOfDay = { 9 * 60 })
+        controller.load()
+        controller.plan(PlanSettings("General = Mon-Fri 09:00-10:00", "", ""))
+        // Edited elsewhere after planning: the plan still names the old text.
+        storage.text = "(A) Thank Mom @phone dur:1h\n"
+        controller.load()
+        setContent { App(controller, "todo.txt") }
+        onNodeWithTag("today-switch").performClick()
+        onNodeWithTag("agenda-stale").assertExists()
+        onNodeWithText("1 block changed since planning").assertExists()
+        onNodeWithTag("agenda-stale-block").assertTextEquals("Thank Mom · changed since planning")
+        onNodeWithTag("agenda-worked").assertDoesNotExist()
+
+        onNodeWithTag("agenda-plan-again").performClick()
+        waitUntil { storage.companions.getValue("calendar.txt").contains("Thank Mom @phone") }
+        onNodeWithTag("agenda-stale").assertDoesNotExist()
+        onNodeWithTag("agenda-stale-block").assertDoesNotExist()
+        onNodeWithTag("agenda-plan-problem").assertDoesNotExist()
+        onNodeWithTag("agenda-worked").assertExists()
+        assertEquals("(A) Thank Mom @phone dur:1h\n", storage.text)
+    }
+
     // [utest->dsn~android-block-notification~3]
     @Test
     fun postponingKeepsTheTaskBehindItsBlockInTheNextPlansAndNotTodayLeavesItForTomorrow() {
@@ -2617,7 +2643,7 @@ class AppTest {
         onNodeWithTag("agenda-day-2026-11-15").assertDoesNotExist()
         onAllNodesWithTag("agenda-block").assertCountEquals(3)
         // A block whose task is gone still tells what was planned.
-        onNodeWithText("A task that is gone").assertExists()
+        onNodeWithText("A task that is gone · changed since planning").assertExists()
         // Due today, but planned for no time of today.
         onNodeWithTag("agenda-due").assertExists()
         onNodeWithText("Sweep the floor").assertExists()

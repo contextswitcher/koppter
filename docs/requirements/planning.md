@@ -855,6 +855,22 @@ Covers:
 
 Needs: impl, utest
 
+### Blocks changed since planning
+`dsn~stale-blocks~1`
+
+A block whose task was completed, edited or deleted after planning has no open task under its text: `Agenda`, and with it `Today`, shows its text followed by *changed since planning*, in the gray of a hint and in an outline instead of the card of a task, as it has nothing to tick off.
+Above the first day, a line in the color of a container counts these blocks among the days shown, short enough for one line on a phone (*2 blocks changed since planning*), and offers *Plan again*, which plans with the saved configuration and calendars, as *Save and plan* does, and takes effect at once.
+Afterwards the blocks show their tasks and the line is gone; what planning did not understand or could not read stands in the color of an error in its place, until the view is left; a failure of the storage shows as any other.
+The focus stays where it was, and nothing is kept in the settings.
+Planning is not started by the view itself, as it may move every block from now on (`dsn~replan-on-completion~1`).
+
+Covers:
+
+* `req~agenda~1`
+* `req~plan~1`
+
+Needs: impl, utest
+
 ### Agenda and week
 `dsn~agenda~1`
 

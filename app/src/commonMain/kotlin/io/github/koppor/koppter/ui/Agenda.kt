@@ -135,6 +135,10 @@ fun Agenda(
     groupsOf: (List<Entry>) -> List<Group>? = { null },
     /** Whether a block names its times; `Today` leaves them to its calendar and keeps only their order. */
     times: Boolean = true,
+    /** Plans again with the saved configuration; `null` if the storage keeps no configuration. */
+    onPlanAgain: (() -> Unit)? = null,
+    /** What the last [onPlanAgain] did not understand or could not read. */
+    planProblems: List<String> = emptyList(),
 ) {
     // A block is counted once, also when the button is hit twice.
     val counted = remember { mutableStateListOf<TextBlock>() }
@@ -151,6 +155,21 @@ fun Agenda(
         // The space below lets the last task scroll clear of the floating buttons.
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 8.dp, top = 8.dp, end = 8.dp, bottom = LocalFloatingButtonsRoom.current).testTag("agenda"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (blocks == null) Text(NO_PLAN, Modifier.padding(8.dp))
+            // [impl->dsn~stale-blocks~1]
+            val lastDay = today.plus(DatePeriod(days = days - 1))
+            val stale = blocks.orEmpty().count { it.date >= today && it.date <= lastDay && entryOf(it) == null }
+            if (stale > 0) {
+                Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth().testTag("agenda-stale")) {
+                    Row(Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            if (stale == 1) "1 block changed since planning" else "$stale blocks changed since planning",
+                            modifier = Modifier.weight(1f).padding(vertical = 8.dp),
+                        )
+                        onPlanAgain?.let { TextButton(onClick = it, modifier = Modifier.testTag("agenda-plan-again")) { Text("Plan again", softWrap = false) } }
+                    }
+                }
+            }
+            planProblems.forEach { Text(it, Modifier.padding(horizontal = 4.dp).testTag("agenda-plan-problem"), color = MaterialTheme.colorScheme.error) }
             for (offset in 0 until days) {
                 val day = today.plus(DatePeriod(days = offset))
                 val ofDay = blocks.orEmpty().filter { it.date == day }
@@ -170,8 +189,17 @@ fun Agenda(
                         if (entry != null) {
                             TaskCard(entry, today, onToggle = { onToggle(entry) }, onOpen = { onOpen(entry) })
                         } else {
+                            // [impl->dsn~stale-blocks~1]
                             // The task was completed, deleted or edited after it was planned.
-                            Text(block.text, Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            // An outline, not the filled card of a task: it holds a time of the plan, yet has nothing to tick off.
+                            Surface(
+                                shape = MaterialTheme.shapes.medium,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                color = Color.Transparent,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text("${block.text} · changed since planning", Modifier.padding(12.dp).testTag("agenda-stale-block"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     }
                     val actions = @Composable {
@@ -758,6 +786,8 @@ fun Today(
     appointments: CalendarAppointments? = null,
     groupsOf: (List<Entry>) -> List<Group>? = { null },
     matches: (TextBlock) -> Boolean = { true },
+    onPlanAgain: (() -> Unit)? = null,
+    planProblems: List<String> = emptyList(),
 ) {
     // [impl->dsn~outlook-appointments~1]
     LaunchedEffect(today, appointments != null) { appointments?.onShow(today, today.plus(DatePeriod(days = 1))) }
@@ -819,7 +849,7 @@ fun Today(
                         }
                     }
                     // [impl->dsn~today-without-times~1]
-                    val agenda = @Composable { Agenda(blocks?.filter(matches), dueUnplanned, entryOf, today, onToggle, onOpen, onWorked, days = 1, running = running, onClock = onClock, groupsOf = groupsOf, times = false) }
+                    val agenda = @Composable { Agenda(blocks?.filter(matches), dueUnplanned, entryOf, today, onToggle, onOpen, onWorked, days = 1, running = running, onClock = onClock, groupsOf = groupsOf, times = false, onPlanAgain = onPlanAgain, planProblems = planProblems) }
                     if (!wide) {
                         if (showsDay) {
                             Column {

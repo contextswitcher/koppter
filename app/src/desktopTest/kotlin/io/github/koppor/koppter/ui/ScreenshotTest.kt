@@ -1,6 +1,9 @@
 package io.github.koppor.koppter.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -232,7 +235,15 @@ class ScreenshotTest {
                 val icon = ImageBitmap(64, 64).also { Canvas(it).drawCircle(Offset(32f, 32f), 30f, Paint().apply { color = Color.hsv((name.hashCode() and 0xffff) % 360f, 0.5f, 0.8f) }) }
                 DeviceApp(name, name, icon) {}
             }
-        setContent { App(controller, "todo.txt", git = git, homeScreen = homeScreen, apps = { apps }, update = update, updateLabel = updateLabel, updateNews = updateNews) }
+        // A link that a screen follows, such as the page for a deploy key, would open in the browser of the machine that renders.
+        val links = object : UriHandler {
+            override fun openUri(uri: String) = Unit
+        }
+        setContent {
+            CompositionLocalProvider(LocalUriHandler provides links) {
+                App(controller, "todo.txt", git = git, homeScreen = homeScreen, apps = { apps }, update = update, updateLabel = updateLabel, updateNews = updateNews)
+            }
+        }
         link?.let { runOnUiThread { controller.openLink(it) } }
     }
 
@@ -380,11 +391,14 @@ class ScreenshotTest {
 
     private fun reviewScreens(size: String, width: Int, height: Int) {
         // Each dialog in an application of its own: a dialog taller than the window is not closed reliably by a click in a test.
-        fun screen(name: String, homeScreen: Boolean? = null, members: Boolean = false, settings: Settings = Settings(), updateLabel: String? = null, updateNews: List<Pair<String, String>> = emptyList(), extra: String = "", withOutlook: Boolean = false, link: String? = null, open: DesktopComposeUiTest.() -> Unit) = runDesktopComposeUiTest(width = width, height = height) {
+        fun screen(name: String, homeScreen: Boolean? = null, members: Boolean = false, settings: Settings = Settings(), updateLabel: String? = null, updateNews: List<Pair<String, String>> = emptyList(), extra: String = "", withOutlook: Boolean = false, link: String? = null, plan: String? = null, open: DesktopComposeUiTest.() -> Unit) = runDesktopComposeUiTest(width = width, height = height) {
             storage.extra = extra
+            val shared = storage.companions.getValue("calendar.txt")
+            plan?.let { storage.companions["calendar.txt"] = it }
             start(settings, homeScreen = homeScreen, members = members, update = updateLabel?.let { {} }, updateLabel = updateLabel.orEmpty(), updateNews = updateNews, withOutlook = withOutlook, link = link)
             open()
             save("review/$size-$name.png")
+            storage.companions["calendar.txt"] = shared
         }
         screen("list") {}
         // [utest->dsn~templates~1]
@@ -482,6 +496,13 @@ class ScreenshotTest {
             onNodeWithText("13:00 Lab", substring = true).performClick()
         }
         screen("today") { onNodeWithTag("today-switch").performClick() }
+        // A plan from before the drill was returned and the landlord's call got a project.
+        screen(
+            "today-stale",
+            plan = storage.companions.getValue("calendar.txt")
+                .replace("13:00-13:30 Call the landlord about the heating @phone", "13:00-13:30 Call the landlord @phone")
+                .replace("19:00-19:30 Water the plants @home", "19:00-19:30 Return the drill to the neighbor @home. 19:30-20:00 Water the plants @home"),
+        ) { onNodeWithTag("today-switch").performClick() }
         // A phone without Outlook, with the appointments that the desktop copied; only these screens have them.
         val mirror = "2026-11-12 w46 Thu  09:00-10:30 Faculty board. 13:00-14:00 Interview with a candidate\n2026-11-13 w46 Fri  10:00-11:00 Review of the project\n"
         screen("week-mirror") {

@@ -13,6 +13,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - A task whose due date is at most three days away, or has passed, has a red border, the stronger the nearer the date is, so that a task of a low priority is not overlooked.
 - The menu of a completed task, opened by a right click or a long press, has *Archive to done.txt*, which moves the task to `done.txt` at once instead of at the start of the month after next. The heading of a group whose tasks are all completed, such as *Done*, opens a menu that archives all of them.
 - The menu of the due date, opened by a click on its label, has *Edit…*, which opens the calendar of the dialog of a task to set any other day.
+- *Today* and *Agenda* mark a block of the plan whose task was completed, edited or deleted after planning with *changed since planning*, and a line above the days counts these blocks and offers *Plan again*.
 
 ### Changed
 

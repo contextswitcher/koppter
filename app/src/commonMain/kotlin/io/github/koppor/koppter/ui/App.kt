@@ -651,6 +651,11 @@ controller::search,
                                 if (replan && settings != null) scope.launch { controller.planWithCalendars(settings, controller.calendars) }
                             }
                             val toggle: (Entry) -> Unit = { toggleBy(it, null) }
+                            // [impl->dsn~stale-blocks~1]
+                            var planProblems by remember(controller.view) { mutableStateOf(emptyList<String>()) }
+                            val planAgain = controller.planSettings?.let { settings ->
+                                { scope.launch { planProblems = controller.planWithCalendars(settings, controller.calendars)?.problems.orEmpty() }; Unit }
+                            }
                             // [impl->dsn~outlook-appointments~1]
                             val appointmentScope = rememberCoroutineScope()
                             val sidelineWords = controller.sidelineWords
@@ -691,7 +696,7 @@ controller::search,
                                     Overview(overviewStates(controller.visible, controller.today(), controller.overviewKey, controller.file.entries), controller.today(), toggle, open, emptyText)
                                 }
                             } else if (controller.view == View.AGENDA) {
-                                Agenda(controller.shownBlocks, controller.dueUnplanned, controller::entryOf, controller.today(), toggle, open, controller::worked, running = running, onClock = clock)
+                                Agenda(controller.shownBlocks, controller.dueUnplanned, controller::entryOf, controller.today(), toggle, open, controller::worked, running = running, onClock = clock, onPlanAgain = planAgain, planProblems = planProblems)
                             } else if (controller.view == View.TODAY) {
                                 Today(controller.planBlocks, controller.dueUnplanned, controller::entryOf, controller::planSuffix, controller.today(), minute, toggle, open, controller::worked, running, clock,
                                     onAway = away,
@@ -700,6 +705,8 @@ controller::search,
                                     appointments = appointments,
                                     groupsOf = controller::listGroupsOf,
                                     matches = controller::blockMatches,
+                                    onPlanAgain = planAgain,
+                                    planProblems = planProblems,
                                 )
                             } else if (controller.view == View.WEEK) {
                                 Week(controller.planBlocks, controller::entryOf, controller::planSuffix, controller.today(), open, appointments, controller::blockMatches)
