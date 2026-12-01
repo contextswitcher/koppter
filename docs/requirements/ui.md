@@ -20,6 +20,7 @@ Needs: dsn
 `req~near-due-accent~1`
 
 A task whose due date is at most three days away, or has passed, stands out in the list, the board and the agenda, the more so the nearer the date is, so that a task of a low priority is not overlooked.
+Without groups, the list shows these tasks in a group of their own above the other open tasks.
 A task with a due date further away, or without one, does not stand out: the order of the list tells about it.
 
 Covers:
@@ -476,11 +477,23 @@ Covers:
 
 Needs: impl, utest
 
+### Group of the tasks due within three days
+`dsn~near-due-group~1`
+
+`listParts` puts the open tasks that are not overdue and for which `Task.nearDue` gives a number into the part *Due within 3 days*, between *Overdue* and *Next*, so that a task of a low priority that is due within three days stands above the tasks of a higher priority that are not.
+Within the part, the tasks keep the order of the list: by priority, then by due date.
+
+Covers:
+
+* `req~near-due-accent~1`
+
+Needs: impl, utest
+
 ### Groups of the list
 `dsn~list-groups~1`
 
 `TodoController.listGroups` divides the visible tasks by the attribute `listGroupKey` with `groupEntries`, as the board does for its columns.
-Without an attribute, `listParts` divides them into the overdue tasks, the other open tasks and the completed ones, with the titles *Overdue*, *Next* and *Done*; a part without tasks is left out.
+Without an attribute, `listParts` divides them into the overdue tasks, the tasks due within three days, the other open tasks and the completed ones, with the titles *Overdue*, *Due within 3 days*, *Next* and *Done*; a part without tasks is left out.
 `TaskList` shows the groups one after the other, each below a heading with its title and the number of its tasks.
 The heading stays at the top of the list while the tasks of its group are scrolled, until the heading of the next group takes its place.
 The heading of a priority, there and above a column of the board, shows the label of the priority as the tasks have it: a priority may be named by a number, which next to the number of the tasks reads as a second count.

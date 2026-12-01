@@ -20,12 +20,13 @@ class GroupingTest {
         groupEntries(entries, key, today).associate { group -> group.title to group.entries.map { it.task.description } }
 
     // [utest->dsn~list-groups~1]
+    // [utest->dsn~near-due-group~1]
     @Test
     fun aListWithoutGroupsHasThePartsThatHaveTasks() {
         fun parts(text: String) = listParts(TodoFile.parse(text).entries, today).associate { part -> part.title to part.entries.map { it.task.description } }
         assertEquals(
-            mapOf("Overdue" to listOf("Return book"), "Next" to listOf("Pay bill", "Post signs"), "Done" to listOf("Call Mom")),
-            parts("Pay bill due:2026-11-12\nReturn book due:2026-11-01\nx Call Mom due:2026-11-01\nPost signs"),
+            mapOf("Overdue" to listOf("Return book"), "Due within 3 days" to listOf("Pay bill"), "Next" to listOf("Post signs", "Apply"), "Done" to listOf("Call Mom")),
+            parts("Pay bill due:2026-11-12\nReturn book due:2026-11-01\nx Call Mom due:2026-11-01\nPost signs\n(A) Apply due:2026-11-16"),
         )
         assertEquals(mapOf("Next" to listOf("Post signs")), parts("Post signs"))
         assertEquals(emptyMap(), parts(""))

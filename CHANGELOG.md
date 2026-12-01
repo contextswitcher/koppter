@@ -9,6 +9,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ### Added
 
+- A list without groups shows the open tasks due within three days in a group *Due within 3 days* between *Overdue* and *Next*, whatever their priority.
 - A task whose due date is at most three days away, or has passed, has a red border, the stronger the nearer the date is, so that a task of a low priority is not overlooked.
 - The menu of a completed task, opened by a right click or a long press, has *Archive to done.txt*, which moves the task to `done.txt` at once instead of at the start of the month after next. The heading of a group whose tasks are all completed, such as *Done*, opens a menu that archives all of them.
 - The menu of the due date, opened by a click on its label, has *Edit…*, which opens the calendar of the dialog of a task to set any other day.

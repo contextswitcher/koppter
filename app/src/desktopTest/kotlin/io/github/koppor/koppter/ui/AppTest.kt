@@ -282,8 +282,8 @@ class AppTest {
         onNodeWithTag("due-2026-11-13").performClick()
         assertEquals("Post signs +GarageSale due:2026-11-13", storage.text.lines()[1])
         onNodeWithTag("due-menu").assertDoesNotExist()
-        // The label of the due date opens the menu as well: the first task of the list is the one that is due on 2026-11-20.
-        onAllNodesWithTag("label-due", useUnmergedTree = true)[0].performClick()
+        // The label of the due date opens the menu as well: the task due on 2026-11-13 is due soon, so the second label is the one of 2026-11-20.
+        onAllNodesWithTag("label-due", useUnmergedTree = true)[1].performClick()
         // This weekend ends on Sunday.
         onNodeWithTag("due-2026-11-15").performClick()
         assertEquals("(A) Thank Mom @phone due:2026-11-15", storage.text.lines()[2])

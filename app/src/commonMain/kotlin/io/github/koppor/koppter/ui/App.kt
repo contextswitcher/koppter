@@ -293,7 +293,7 @@ private val CALENDAR_REFRESH = 30.minutes
 private val LATEX_REFRESH = 1.minutes
 
 /** What the list is without groups. */
-internal const val NO_GROUPS = "no groups: by priority, then due date"
+internal const val NO_GROUPS = "no groups: overdue and next 3 days first"
 internal const val NO_GROUPS_TODAY = "no groups: by time"
 
 /** The task whose edit dialog is open; `entry` is null for a task that is not in the file yet. */
