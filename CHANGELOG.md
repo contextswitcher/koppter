@@ -20,6 +20,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - The plan of a device that belongs to a member of a family, as chosen under *This device belongs to* in the settings, leaves out the tasks that are those of other members alone. That choice stands above the calendars of the members, with a shorter text.
 - In the dialog of a task, text typed into the field of projects, contexts or hashtags finds the known names of all three kinds, so that a name of the other kind is in view before a new one is created; the chip of a new name stays in the list that was typed into.
 
+### Fixed
+
+- In the calendar of *Today*, the line of the current minute ran over the text of a block, which looked struck through. It now runs behind the blocks, with a dot at its start in front of them.
+
 ## [2026-11-29] - 2026-11-29
 
 ### Added

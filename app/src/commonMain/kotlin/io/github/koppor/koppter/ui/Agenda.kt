@@ -542,6 +542,10 @@ internal fun DayColumn(
                 .width(width / lane.count).height(hourHeight * span.length / 60)
         }
         for (hour in 0 until lastHour - firstHour) HorizontalDivider(Modifier.offset(y = hourHeight * hour))
+        val now = nowMinute?.takeIf { it in firstHour * 60 until lastHour * 60 }?.let { hourHeight * (it - firstHour * 60) / 60 }
+        // [impl->dsn~today~1]
+        // Behind the blocks: over them, the line looked like a stroke through the text of a block.
+        now?.let { HorizontalDivider(Modifier.offset(y = it).testTag("today-now"), thickness = 2.dp, color = MaterialTheme.colorScheme.primary) }
         // [impl->dsn~outlook-appointments~1]
         if (appointments != null) {
             ofDay.forEachIndexed { index, (appointment, span) ->
@@ -585,13 +589,8 @@ internal fun DayColumn(
                 )
             }
         }
-        if (nowMinute != null && nowMinute in firstHour * 60 until lastHour * 60) {
-            HorizontalDivider(
-                Modifier.offset(y = hourHeight * (nowMinute - firstHour * 60) / 60).testTag("today-now"),
-                thickness = 2.dp,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
+        // In front of the blocks and half beyond their left edge, clear of the text, so that the minute is seen also within a block.
+        now?.let { Box(Modifier.offset(x = (-5).dp, y = it - 3.dp).size(8.dp).background(MaterialTheme.colorScheme.primary, CircleShape).testTag("today-now-dot")) }
     }
 }
 

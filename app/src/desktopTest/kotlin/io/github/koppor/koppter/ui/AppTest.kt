@@ -2734,6 +2734,7 @@ class AppTest {
         onAllNodesWithTag("week-block").assertCountEquals(2)
         onNodeWithTag("today-planned").assertTextEquals("1h30m planned")
         onNodeWithTag("today-now").assertExists()
+        onNodeWithTag("today-now-dot").assertExists()
         onNodeWithText("10:00 Thank Mom").performClick()
         onNodeWithTag("edit-dialog").assertExists()
     }

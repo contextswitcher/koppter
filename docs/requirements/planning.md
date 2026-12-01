@@ -921,6 +921,7 @@ Needs: impl, utest
 `dsn~today~1`
 
 `Today` shows the agenda of today on the left and the blocks of today as a calendar on the right, as a column of `Week`, with a line at the current minute, which moves on once a minute.
+The line runs behind the blocks, so that it does not strike through the text of a block, and a dot at its start stays in front of them, so that the minute is seen also within a block.
 Above them, it shows the sum of the planned time of the blocks of today whose task is open.
 The calendar is 400 dp wide by default; below a width of 760 dp, a switch *Tasks* | *Calendar* above them shows one of the two.
 
