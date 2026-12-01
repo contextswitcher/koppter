@@ -65,6 +65,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -89,6 +90,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import io.github.koppor.koppter.outlook.Outlook
@@ -96,6 +98,8 @@ import io.github.koppor.koppter.todotxt.Entry
 import io.github.koppor.koppter.todotxt.dueChoices
 import io.github.koppor.koppter.todotxt.Group
 import io.github.koppor.koppter.todotxt.Task
+import io.github.koppor.koppter.todotxt.nearDue
+import io.github.koppor.koppter.todotxt.urgency
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 
@@ -369,7 +373,12 @@ fun TaskCard(entry: Entry, today: LocalDate, onToggle: () -> Unit, onOpen: () ->
     }
     NotePreviewBox(entry) {
         menuAt?.let { at -> Box(Modifier.offset { at }) { DueMenu(dueMenu, entry, today) { dueMenu = false } } }
-        Card(onClick = onOpen, modifier = Modifier.fillMaxWidth().then(secondaryClick).testTag("task")) {
+        // [impl->dsn~near-due-accent~1]
+        // The border grows stronger as the due date comes nearer, so that a task of a low priority is not overlooked.
+        val nearDue = task.nearDue(today)
+        val accent = nearDue?.let { BorderStroke(2.dp, MaterialTheme.colorScheme.error.copy(alpha = 1f - it * 0.2f)) }
+        val accentState = if (nearDue == null) Modifier else Modifier.semantics { stateDescription = task.urgency(today)!!.text }
+        Card(onClick = onOpen, modifier = Modifier.fillMaxWidth().then(secondaryClick).then(accentState).testTag("task"), border = accent) {
             Row(Modifier.padding(end = 10.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 DoneBox(task, onToggle)
                 // [impl->dsn~task-card~1]

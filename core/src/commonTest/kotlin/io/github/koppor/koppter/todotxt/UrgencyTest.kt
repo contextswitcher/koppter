@@ -105,4 +105,15 @@ class UrgencyTest {
         // The filter does not hide what a project has: with the draft filtered out, the project of the papers is not stuck.
         assertEquals(listOf("papers>survey"), overviewStates(entries.filter { "someday" in it.task.hashtags }, today, GroupKey.PROJECT, entries).single().stuck)
     }
+
+    // [utest->dsn~near-due-accent~1]
+    @Test
+    fun theNearnessCountsTheLastThreeDaysBeforeTheDueDate() {
+        assertEquals(0, Task.parse("Apply due:2026-11-07").nearDue(today))
+        assertEquals(0, Task.parse("Apply due:2026-11-12").nearDue(today))
+        assertEquals(3, Task.parse("(C) Apply deadline:2026-11-15").nearDue(today))
+        assertEquals(null, Task.parse("Apply due:2026-11-16").nearDue(today))
+        assertEquals(null, Task.parse("Apply").nearDue(today))
+        assertEquals(null, Task.parse("x Apply due:2026-11-12").nearDue(today))
+    }
 }

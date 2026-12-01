@@ -263,6 +263,16 @@ class AppTest {
         onAllNodesWithTag("task-up")[1].assertIsNotEnabled()
     }
 
+    // [utest->dsn~near-due-accent~1]
+    @Test
+    fun aTaskWhoseDueDateIsNearIsMarkedWhateverItsPriority() = runComposeUiTest {
+        storage.text += "(C) Apply for the position due:2026-11-14\n"
+        start()
+        fun card(description: String) = onNode(hasTestTag("task") and hasText(description, substring = true))
+        card("Apply for the position").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Due in 2 days"))
+        card("Thank Mom").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+    }
+
     // [utest->dsn~due-menu~1]
     @Test
     fun theMenuOfATaskMovesItsDueDate() = runComposeUiTest {

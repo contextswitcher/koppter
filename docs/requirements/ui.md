@@ -16,6 +16,18 @@ Covers:
 
 Needs: dsn
 
+### Near due date
+`req~near-due-accent~1`
+
+A task whose due date is at most three days away, or has passed, stands out in the list, the board and the agenda, the more so the nearer the date is, so that a task of a low priority is not overlooked.
+A task with a due date further away, or without one, does not stand out: the order of the list tells about it.
+
+Covers:
+
+* `feat~task-list~1`
+
+Needs: dsn
+
 ### Dates in words
 `req~dates-in-words~1`
 
@@ -449,6 +461,18 @@ Covers:
 
 * `req~labels-top-right~1`
 * `req~complete-and-delete~1`
+
+Needs: impl, utest
+
+### Accent of a near due date
+`dsn~near-due-accent~1`
+
+`Task.nearDue` gives the days until the due date of an open task, 0 from its day on, for at most `NEAR_DUE_DAYS` days ahead, and `null` otherwise.
+`TaskCard` draws a border in the color of errors, opaque on the day and fainter by a fifth for each day before it, and states the urgency, such as *Due in 2 days*, to a screen reader.
+
+Covers:
+
+* `req~near-due-accent~1`
 
 Needs: impl, utest
 

@@ -100,3 +100,12 @@ fun overviewStates(entries: List<Entry>, today: LocalDate, key: GroupKey = Group
         OverviewState(name, title, own, states.count { it == UrgencyState.DUE }, states.count { it == UrgencyState.OVERDUE }, stuck.filter { name != null && it.isWithin(name) })
     }
 }
+
+/**
+ * How near the due date of the open task is: 0 from its day on, up to [NEAR_DUE_DAYS] before it; `null` for a task further away or without due date.
+ * The priority orders the list, so a task of a low priority with a due date close at hand needs a mark of its own.
+ */
+// [impl->dsn~near-due-accent~1]
+fun Task.nearDue(today: LocalDate): Int? = urgency(today)?.daysLeft?.coerceAtLeast(0)?.takeIf { it <= NEAR_DUE_DAYS }
+
+const val NEAR_DUE_DAYS = 3
