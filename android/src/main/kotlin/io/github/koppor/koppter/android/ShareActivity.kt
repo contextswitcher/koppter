@@ -1,6 +1,11 @@
 package io.github.koppor.koppter.android
 
 import android.app.Activity
+import io.github.koppor.koppter.todotxt.bareAddresses
+import io.github.koppor.koppter.todotxt.pageTitle
+import io.github.koppor.koppter.todotxt.withLinkTitle
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.concurrent.thread
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ShortcutInfo
@@ -38,7 +43,15 @@ import org.tinylog.Logger
 class ShareActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val text = listOfNotNull(intent.getStringExtra(Intent.EXTRA_SUBJECT), intent.getStringExtra(Intent.EXTRA_TEXT))
+        // Which extras an application sends differs; their names tell where a title could come from, and the values may be private.
+        Logger.info("Shared with extras ${intent.extras?.keySet()?.sorted()}" as Any)
+        // The share sheet shows EXTRA_TITLE or the label of the clip as the title of the preview; EXTRA_SUBJECT is older.
+        val subject = listOf(
+            intent.getStringExtra(Intent.EXTRA_SUBJECT),
+            intent.getStringExtra(Intent.EXTRA_TITLE),
+            intent.clipData?.description?.label?.toString(),
+        ).firstOrNull { !it.isNullOrBlank() }
+        val text = listOfNotNull(subject, intent.getStringExtra(Intent.EXTRA_TEXT))
             // Some applications repeat the subject in the text.
             .let { (it.dropLast(1).filterNot { subject -> subject in it.last() } + it.takeLast(1)).joinToString(" ") }
         val action = intent.getStringExtra(Intent.EXTRA_SHORTCUT_ID)
@@ -52,7 +65,18 @@ class ShareActivity : Activity() {
         } else {
             listOfNotNull(intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))
         }
-        val message = if (text.isBlank() && shared.isEmpty()) {
+        // Reading the page of a link must not run on the main thread.
+        thread {
+            val message = share(text, action, shared)
+            runOnUiThread {
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                finish()
+            }
+        }
+    }
+
+    private fun share(text: String, action: String?, shared: List<Uri>): String =
+        if (text.isBlank() && shared.isEmpty()) {
             "Nothing to add"
         } else {
             try {
@@ -62,14 +86,30 @@ class ShareActivity : Activity() {
                 }
                 // ponytail: the push runs on a background thread of a process that the system may stop after this activity;
                 // the commit is made before, and the next start of the application pushes it. A foreground service if that shows.
-                todoController(GitSetup(filesDir.toPath().resolve("git"))).share(text, action, images)
+                todoController(GitSetup(filesDir.toPath().resolve("git"))).share(titled(text), action, images)
             } catch (e: Exception) {
                 "Not added: ${e.message ?: e}"
             }
         }
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
-        finish()
-    }
+}
+
+/**
+ * A shared text that is a link alone becomes the Markdown link with the title of its page.
+ * The page is waited for a few seconds at most, since nothing shows meanwhile; without a title, the text stays.
+ */
+// [impl->dsn~link-titles~1]
+private fun titled(text: String): String {
+    val address = text.trim()
+    if (bareAddresses(address).singleOrNull() != address.indices) return text
+    val title = AtomicReference<String?>()
+    thread(isDaemon = true) {
+        try {
+            title.set(pageTitle(fetchCalendar(address)))
+        } catch (e: Exception) {
+            Logger.info("No title for a shared link: ${e::class.simpleName}" as Any)
+        }
+    }.join(5_000)
+    return title.get()?.let { withLinkTitle(address, address, it) } ?: text
 }
 
 /** The image as a note keeps it: scaled down, upright and as JPEG. */

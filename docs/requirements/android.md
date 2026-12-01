@@ -287,6 +287,9 @@ Needs: impl, utest
 `dsn~android-share-target~1`
 
 `ShareActivity` receives text, or an image as `dsn~note-images~1` says, that is shared to the application, adds the task through a controller of its own, tells the result in a toast and finishes without showing a screen.
+Its subject is the first of `EXTRA_SUBJECT`, `EXTRA_TITLE` and the label of the clip, which the share sheet shows as the title of its preview.
+A shared text that is a link alone, without a subject, becomes the Markdown link with the title of its page (`dsn~link-titles~1`); the page is waited for five seconds at most, on a thread other than the main thread.
+The log names the extras that the sharing application sent, without their values.
 `MainActivity` publishes one shortcut per share action; from Android 10 on, the share sheet offers these shortcuts as targets, and the id of the chosen shortcut names the action.
 The entry of the application itself in the share sheet applies the first action.
 
