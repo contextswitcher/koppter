@@ -96,7 +96,7 @@ Needs: dsn
 
 The user gives priorities names, such as the numbers 1, 2, 3, 5 and 8 for A to E.
 The application shows the names where it shows a priority, offers the named priorities for a task, and accepts a name where a filter is typed.
-The settings offer scales to choose with one click: numbers and steps of the Fibonacci sequence.
+The settings offer scales to choose with one click: numbers and steps of the Fibonacci sequence, also preceded by -2, -1 and 0.
 The file keeps the letters of the todo.txt format.
 
 Covers:

@@ -150,12 +150,13 @@ internal fun deployKeyPage(address: String): Pair<Forge, String>? {
     }
 }
 
-/** Scales offered for the names of the priorities: the letters of the format, numbers, and steps of the Fibonacci sequence. */
+/** Scales offered for the names of the priorities: the letters of the format, numbers, and steps of the Fibonacci sequence, also preceded by -2, -1 and 0. */
 private val PRIORITY_PRESETS = listOf(
     emptyList(),
     listOf("1", "2", "3", "4", "5"),
     listOf("1", "2", "3", "5", "8"),
     listOf("1", "2", "3", "5", "8", "13", "21", "34"),
+    listOf("-2", "-1", "0", "1", "2", "3", "5", "8", "13", "21", "34"),
 )
 
 // [impl->dsn~settings-dialog~1]
