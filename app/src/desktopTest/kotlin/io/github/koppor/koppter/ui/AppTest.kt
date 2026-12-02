@@ -4226,6 +4226,19 @@ class AppTest {
     }
 
     // [utest->dsn~list-groups~1]
+    @Test
+    fun aChangeOfTheFilterScrollsTheListToItsTop() = runComposeUiTest {
+        storage.text = (1..40).joinToString("") { "Sort box $it\n" }
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
+        setContent { App(controller, "todo.txt") }
+        onNodeWithTag("task-list").performScrollToIndex(30)
+        controller.filter = controller.filter.copy(text = "box 3")
+        onNodeWithText("Sort box 1").assertDoesNotExist()
+        controller.filter = controller.filter.copy(text = "")
+        onNodeWithText("Sort box 1").assertIsDisplayed()
+    }
+
+    // [utest->dsn~list-groups~1]
     // [utest->dsn~view-options~1]
     @Test
     fun theListIsDividedIntoGroupsWithHeadings() = runComposeUiTest {

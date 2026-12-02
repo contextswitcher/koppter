@@ -119,6 +119,7 @@ fun TaskList(
     emptyText: String,
     modifier: Modifier = Modifier,
     priorities: Boolean = false,
+    filter: Any? = null,
 ) {
     if (groups.all { it.entries.isEmpty() }) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -133,6 +134,8 @@ fun TaskList(
         drag.target { it.first == group }?.takeIf { (target) -> entry.task.canStepOver(target.second.task, today) }
     }
     val list = rememberLazyListState()
+    // The list keeps the task it shows first, which after the filter is cleared stands somewhere in the middle of the whole list.
+    LaunchedEffect(filter) { list.scrollToItem(0) }
     var area by remember { mutableStateOf<Rect?>(null) }
     DragScroll(drag, list) { area }
     Box(

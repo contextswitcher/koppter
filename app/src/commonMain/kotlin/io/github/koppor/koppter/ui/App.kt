@@ -733,6 +733,7 @@ controller::search,
                                     controller.listGroups, controller.today(),
                                     toggle, { editing = Editing(it) }, controller::step, controller::drop, emptyText,
                                     priorities = controller.listGroupKey == GroupKey.PRIORITY,
+                                    filter = controller.filter,
                                 )
                             }
                         }

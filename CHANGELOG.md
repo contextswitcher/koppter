@@ -20,6 +20,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 - Completed tasks are moved to `done.txt` after a week instead of after the month that follows their own; `archive: days:` in `koppter.yml` sets another number of days.
 
+### Fixed
+
+- A change of the filter, such as clearing it, shows the list from its top instead of somewhere in its middle.
+
 ## [2026-11-30] - 2026-11-30
 
 ### Added

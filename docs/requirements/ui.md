@@ -496,6 +496,7 @@ Needs: impl, utest
 Without an attribute, `listParts` divides them into the overdue tasks, the tasks due within three days, the other open tasks and the completed ones, with the titles *Overdue*, *Due within 3 days*, *Next* and *Done*; a part without tasks is left out.
 `TaskList` shows the groups one after the other, each below a heading with its title and the number of its tasks.
 The heading stays at the top of the list while the tasks of its group are scrolled, until the heading of the next group takes its place.
+A change of the filter scrolls the list to its top.
 The heading of a priority, there and above a column of the board, shows the label of the priority as the tasks have it: a priority may be named by a number, which next to the number of the tasks reads as a second count.
 A task with several values of the attribute stands in each of their groups.
 A step and a drag stay within a group; a task is given another value on the board or in the edit dialog.
