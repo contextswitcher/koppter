@@ -284,6 +284,18 @@ Covers:
 
 Needs: dsn
 
+### Accounts of Outlook per computer
+`req~outlook-accounts-per-host~1`
+
+The accounts of Outlook of `req~outlook-calendar~1` are kept with the todo.txt file, for each computer by its name, so that a computer at the office and one at home each plan with their own Outlook.
+The plan dialog says whether the appointments of Outlook count as busy on the device; on a device without Outlook whose appointments are not copied, it names the computers that read Outlook and how to copy them.
+
+Covers:
+
+* `feat~outlook~1`
+
+Needs: dsn
+
 ### Appointments of Outlook in the calendar
 `req~outlook-appointments~1`
 
@@ -810,6 +822,32 @@ The settings dialog has the field *Further accounts with busy times* below the f
 Covers:
 
 * `req~outlook-calendar~1`
+
+Needs: impl, utest
+
+### Accounts of Outlook in the configuration
+`dsn~outlook-accounts-per-host~1`
+
+`koppter.yml` maps the name of a computer, the variable `COMPUTERNAME` of Windows, to the account of the plan under the key `outlook-calendar` and to the further accounts under `outlook-busy-calendars` (`ConfigFile.outlookAccounts`), compared regardless of case.
+`TodoController.settingsWithOutlook` takes these instead of the settings `outlookCalendar` and `outlookBusyCalendars` if the file names the computer under either key; the settings dialog shows them, and its Save writes both entries for the computer (`TodoController.updateOutlookAccounts`), an empty one included.
+Until then, the settings of the device count; the weeks of the plan and the copy for other devices stay settings of the device.
+
+Covers:
+
+* `req~outlook-accounts-per-host~1`
+* `adr~outlook-accounts-per-host~1`
+
+Needs: impl, utest
+
+### Outlook in the plan dialog
+`dsn~plan-outlook-note~1`
+
+At the top of its body, below the sentence on what planning does, `PlanDialog` shows *Appointments of Outlook:* in bold and `TodoController.planOutlookNote`: that the appointments of Outlook count as busy where Outlook is read; that they count as a computer with Outlook copied them where `calendar-outlook.txt` exists; otherwise, if `koppter.yml` names computers for Outlook, that their appointments do not count here and which setting on those computers copies them.
+Without any of these, the dialog says nothing about Outlook.
+
+Covers:
+
+* `req~outlook-accounts-per-host~1`
 
 Needs: impl, utest
 

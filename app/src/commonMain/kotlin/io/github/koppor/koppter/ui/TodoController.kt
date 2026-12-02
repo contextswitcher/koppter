@@ -187,6 +187,8 @@ class TodoController(
      * needs not be sent again while it stays the same; `null` where the platform has no program for it.
      */
     private val oneNoteBacklinks: ((List<Backlink>) -> Boolean)? = null,
+    /** The name of this computer, under which koppter.yml keeps its accounts of Outlook; `null` where the platform has no Outlook. */
+    private val host: String? = null,
 ) {
     var settings by mutableStateOf(settings)
         private set
@@ -749,7 +751,7 @@ class TodoController(
         try {
             val read = withContext(Dispatchers.Default) {
                 // [impl->dsn~outlook-busy~1]
-                if (source != null) settings.outlookBusyAccounts.flatMap { source.busy(it, from, to) }
+                if (source != null) settingsWithOutlook.outlookBusyAccounts.flatMap { source.busy(it, from, to) }
                 // [impl->dsn~outlook-mirror~1]
                 else mirroredAppointments().filter { it.end.date >= from && it.start.date < to }
             }
@@ -1226,7 +1228,7 @@ class TodoController(
         if (bridge != null) {
             val until = today().plus(DatePeriod(years = 1))
             val read = mutableListOf<OutlookBusy>()
-            for (account in this.settings.outlookBusyAccounts) {
+            for (account in settingsWithOutlook.outlookBusyAccounts) {
                 // An account that is not read leaves the others: the plan is made with what is known, and the problem tells which one is missing.
                 val name = account ?: "the default account"
                 try {
@@ -1269,7 +1271,36 @@ class TodoController(
     private var plannedBlocks: List<Block> = emptyList()
 
     /** The account whose calendar of Outlook is meant; `null` for the default account. */
-    private val outlookCalendar: String? get() = settings.outlookCalendar.trim().ifEmpty { null }
+    private val outlookCalendar: String? get() = settingsWithOutlook.outlookCalendar.trim().ifEmpty { null }
+
+    /** The settings with the accounts of Outlook that koppter.yml keeps for this computer, if it names it; the settings dialog shows these. */
+    // [impl->dsn~outlook-accounts-per-host~1]
+    val settingsWithOutlook: Settings
+        get() = host?.let { config?.let { text -> ConfigFile.outlookAccounts(text, host) } }
+            ?.let { (calendar, busy) -> settings.copy(outlookCalendar = calendar, outlookBusyCalendars = busy) } ?: settings
+
+    /** Keeps the accounts of Outlook in koppter.yml under the name of this computer, so that the other computers of the user keep theirs. */
+    // [impl->dsn~outlook-accounts-per-host~1]
+    fun updateOutlookAccounts(calendar: String, busy: String) {
+        val name = host ?: return
+        val text = config ?: return
+        if (outlook == null || ConfigFile.outlookAccounts(text, name) == calendar.trim() to busy.trim()) return
+        writeConfig(ConfigFile.withOutlookAccounts(text, name, calendar, busy), "Edit accounts of Outlook of $name")
+    }
+
+    /** What the plan dialog says about the appointments of Outlook; `null` where Outlook plays no part. */
+    // [impl->dsn~plan-outlook-note~1]
+    val planOutlookNote: String?
+        get() {
+            val hosts = config?.let(ConfigFile::outlookHosts).orEmpty()
+            return when {
+                readsOutlook -> "busy, as read from Outlook."
+                hasMirror -> "busy, as a computer with Outlook copied them when it planned last."
+                hosts.isNotEmpty() -> "not counted here. They count once ${hosts.joinToString(" or ")} has " +
+                    "Settings › Integrations › “Copy the appointments for the devices without Outlook” turned on and plans there once more."
+                else -> null
+            }
+        }
 
     /** The number of the blocks of koppter in the main calendar of the account, by its name in Outlook; blank for the default account. */
     // [impl->dsn~outlook-clear~1]

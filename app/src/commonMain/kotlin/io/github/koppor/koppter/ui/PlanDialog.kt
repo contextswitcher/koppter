@@ -37,6 +37,10 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import io.github.koppor.koppter.plan.CalendarTxt
 import io.github.koppor.koppter.plan.Holidays
 import io.github.koppor.koppter.storage.ConfigFile
@@ -64,6 +68,8 @@ fun PlanDialog(
     onSaveTimeMaps: (String) -> Unit,
     onDismiss: () -> Unit,
     today: LocalDate,
+    /** Whether the appointments of Outlook count as busy, and how they would; `null` where Outlook plays no part. */
+    outlookNote: String? = null,
 ) {
     var timeMaps by remember { mutableStateOf(settings.timeMaps) }
     var contextMaps by remember { mutableStateOf(settings.contextMaps) }
@@ -129,6 +135,18 @@ fun PlanDialog(
                             "${CalendarTxt.NAME} next to the todo.txt file. The settings are kept in ${ConfigFile.NAME}.",
                         style = MaterialTheme.typography.bodySmall,
                     )
+                    // [impl->dsn~plan-outlook-note~1]
+                    // At the top, as whether the appointments count is what a look into the dialog on a phone asks.
+                    outlookNote?.let {
+                        Text(
+                            buildAnnotatedString {
+                                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("Appointments of Outlook: ") }
+                                append(it)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag("plan-outlook-note"),
+                        )
+                    }
                     // [impl->dsn~time-map-editor~1]
                     val maps = ConfigFile.parseLines(timeMaps)
                     OutlinedCard(Modifier.fillMaxWidth().testTag("plan-time-maps")) {

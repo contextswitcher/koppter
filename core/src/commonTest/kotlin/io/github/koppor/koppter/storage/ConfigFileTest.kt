@@ -181,4 +181,16 @@ class ConfigFileTest {
         assertEquals("+Market", ConfigFile.entries(ConfigFile.renamed(changed, '+', "Fair", "Market"), ConfigFile.LATEX).single().first)
         assertEquals(config, ConfigFile.withProjectProperties(config, "Fair", ConfigFile.projectProperties(config, "Fair")))
     }
+
+    // [utest->dsn~outlook-accounts-per-host~1]
+    @Test
+    fun eachComputerHasItsOwnAccountsOfOutlookAndAnUnnamedOneNone() {
+        val config = ConfigFile.withOutlookAccounts(ConfigFile.withOutlookAccounts("", "OFFICE", "me@company.example", "boss@company.example"), "HOME", "", "")
+
+        assertEquals("me@company.example" to "boss@company.example", ConfigFile.outlookAccounts(config, "office"))
+        assertEquals("" to "", ConfigFile.outlookAccounts(config, "HOME"))
+        assertEquals(null, ConfigFile.outlookAccounts(config, "LAPTOP"))
+        assertEquals(listOf("OFFICE", "HOME"), ConfigFile.outlookHosts(config))
+        assertEquals("other@company.example" to "", ConfigFile.outlookAccounts(ConfigFile.withOutlookAccounts(config, "office", "other@company.example", ""), "OFFICE"))
+    }
 }

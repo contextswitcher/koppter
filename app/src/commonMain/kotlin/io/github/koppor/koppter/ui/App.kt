@@ -792,7 +792,7 @@ controller::search,
         )
     }
     planning?.let {
-        PlanDialog(settings = it, calendars = controller.calendars, onPlan = controller::planWithCalendars, onSaveTimeMaps = controller::saveTimeMaps, onDismiss = { planning = null }, today = controller.today())
+        PlanDialog(settings = it, calendars = controller.calendars, onPlan = controller::planWithCalendars, onSaveTimeMaps = controller::saveTimeMaps, onDismiss = { planning = null }, today = controller.today(), outlookNote = controller.planOutlookNote)
     }
     // [impl->dsn~member-plan~1]
     timesOf?.let { member ->
@@ -839,7 +839,7 @@ controller::search,
     }
     if (showSettings) {
         SettingsDialog(
-            settings = controller.settings,
+            settings = controller.settingsWithOutlook,
             defaultTodoFile = defaultTodoFile,
             chooseFile = chooseFile,
             chooseFolder = chooseFolder,
@@ -878,6 +878,7 @@ controller::search,
                 labelLinks?.let(controller::updateLabelLinks)
                 projectContexts?.let(controller::updateProjectContexts)
                 newTask?.let(controller::updateNewTask)
+                controller.updateOutlookAccounts(settings.outlookCalendar, settings.outlookBusyCalendars)
                 controller.updateSettings(settings)
                 showSettings = false
             },

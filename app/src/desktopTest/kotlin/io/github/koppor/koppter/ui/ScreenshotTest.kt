@@ -617,6 +617,14 @@ class ScreenshotTest {
             onNodeWithTag("settings-plan-member-nobody").performScrollTo()
         }
         screen("plan") { onNodeWithTag("open-plan").performClick() }
+        // [utest->dsn~plan-outlook-note~1]
+        storage.companions["koppter.yml"].let { config ->
+            storage.companions["koppter.yml"] = config.orEmpty() + "\noutlook-calendar:\n  \"OFFICE-PC\": \"me@company.example\"\n"
+            screen("plan-outlook-note") {
+                onNodeWithTag("open-plan").performClick()
+            }
+            if (config == null) storage.companions.remove("koppter.yml") else storage.companions["koppter.yml"] = config
+        }
         screen("time-map") {
             onNodeWithTag("open-plan").performClick()
             onNodeWithTag("plan-add-map").performScrollTo().performClick()

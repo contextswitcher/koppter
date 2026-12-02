@@ -1794,6 +1794,28 @@ class AppTest {
         assertTrue(blocks.all { it.start >= lecture.end }, blocks.toString())
     }
 
+    // [utest->dsn~outlook-accounts-per-host~1]
+    // [utest->dsn~plan-outlook-note~1]
+    @Test
+    fun eachComputerKeepsItsAccountsOfOutlookInTheConfigurationAndThePhoneTellsWhereTheyAreRead() {
+        val phone = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
+        assertNull(phone.planOutlookNote)
+
+        val outlook = FakeOutlook()
+        // The device setting counts until the configuration names the computer.
+        val office = TodoController(Settings(outlookWeeks = 0, outlookBusyCalendars = "old@company.example"), { storage }, today = { LocalDate(2026, 11, 12) }, outlook = outlook, host = "OFFICE")
+        office.updateOutlookAccounts("me@company.example", "boss@company.example")
+        val home = TodoController(Settings(outlookWeeks = 0, outlookBusyCalendars = "old@company.example"), { storage }, today = { LocalDate(2026, 11, 12) }, outlook = outlook, host = "HOME")
+        home.updateOutlookAccounts("", "")
+
+        assertEquals("me@company.example", office.settingsWithOutlook.outlookCalendar)
+        runBlocking { home.planWithCalendars(home.planSettings!!, null) }
+        assertEquals(listOf<String?>(null), outlook.read)
+        assertEquals("busy, as read from Outlook.", home.planOutlookNote)
+        val note = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) }).planOutlookNote!!
+        assertTrue(note.startsWith("not counted here. They count once OFFICE or HOME has"), note)
+    }
+
     // [utest->dsn~outlook-mirror~1]
     @Test
     fun theDesktopCopiesTheAppointmentsOfOutlookAndThePhonePlansAroundThem() {

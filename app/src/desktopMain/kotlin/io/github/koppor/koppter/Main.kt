@@ -234,6 +234,9 @@ fun main(args: Array<String>) {
                     .onFailure { Logger.warn(it, "ContextSwitcher did not take the filter") }
             }
         },
+        // [impl->dsn~outlook-accounts-per-host~1]
+        // Outlook runs on Windows, which always sets the variable; asking the network for the name could block the start.
+        host = System.getenv("COMPUTERNAME"),
     )
     val links = Channel<String>(Channel.UNLIMITED)
     link?.let(links::trySend)

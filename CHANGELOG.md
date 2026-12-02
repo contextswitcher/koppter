@@ -11,6 +11,8 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 - The settings offer the priority scale -2, -1, 0, 1, 2, 3, 5, 8, 13, 21, 34 next to the Fibonacci steps.
 - A task shared to koppter on Android has the priority D; a share action that starts with a priority, such as `(B) {}`, gives that one.
+- The accounts of Outlook are kept in `koppter.yml` for each computer by its name, so that the computers at the office and at home each plan with their own Outlook; the settings of a computer count until they are saved there once more.
+- The plan dialog says whether the appointments of Outlook count as busy, and on a phone without the copied appointments, which computers read Outlook and which setting copies them.
 
 ## [2026-11-30] - 2026-11-30
 
