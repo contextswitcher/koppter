@@ -101,6 +101,7 @@ import kotlin.test.Test
 import androidx.compose.ui.unit.dp
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -1814,6 +1815,39 @@ class AppTest {
         assertEquals("busy, as read from Outlook.", home.planOutlookNote)
         val note = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) }).planOutlookNote!!
         assertTrue(note.startsWith("not counted here. They count once OFFICE or HOME has"), note)
+    }
+
+    // [utest->dsn~outlook-mirror-per-host~1]
+    // [utest->dsn~outlook-plan-contexts~1]
+    // [utest->dsn~outlook-context~1]
+    @Test
+    fun eachComputerCopiesItsAppointmentsForTheOtherAndWritesTheBlocksOfItsContexts() {
+        storage.companions[ConfigFile.NAME] = """
+            outlook-plan-contexts:
+              "HOME": "@home"
+            outlook-context:
+              "OFFICE": "@office"
+        """.trimIndent() + "\n"
+        storage.text += "Feed the cat @home\nCall the landlord @phone\n"
+        val conference = OutlookBusy(LocalDateTime(2026, 11, 12, 0, 0), LocalDateTime(2026, 11, 26, 0, 0), false, BusyStatus.BUSY, "Conference")
+        val office = TodoController(
+            Settings(outlookWeeks = 0, outlookMirror = true), { storage }, today = { LocalDate(2026, 11, 12) }, minuteOfDay = { 8 * 60 },
+            outlook = FakeOutlook(items = listOf(OutlookItem("00AB", "Answer the mail", null)), appointments = listOf(conference)), host = "OFFICE",
+        )
+        runBlocking { office.planWithCalendars(office.planSettings!!, null) }
+        assertNotNull(storage.companions["calendar-outlook-OFFICE.txt"])
+        assertNull(storage.companions[OutlookCalendar.MIRROR])
+        runBlocking { office.refreshOutlook() }
+        assertEquals(listOf("office"), office.visible.single { Outlook.isItem(it) }.task.contexts)
+
+        val outlook = FakeOutlook()
+        val home = TodoController(Settings(outlookWeeks = 4), { storage }, today = { LocalDate(2026, 11, 12) }, minuteOfDay = { 8 * 60 }, outlook = outlook, host = "HOME")
+        runBlocking { home.planWithCalendars(home.planSettings!!, null) }
+        val (_, blocks) = outlook.synced!!
+        // The conference of the office is busy at home as well, and only the blocks of @home go to the Outlook at home.
+        assertTrue(blocks.isNotEmpty())
+        assertTrue(blocks.all { it.start >= conference.end }, blocks.toString())
+        assertTrue(blocks.all { "@home" in it.subject }, blocks.toString())
     }
 
     // [utest->dsn~outlook-mirror~1]

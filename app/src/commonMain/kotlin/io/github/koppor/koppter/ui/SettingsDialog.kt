@@ -206,6 +206,8 @@ fun SettingsDialog(
     onDismiss: () -> Unit,
     /** Counts and deletes the blocks of koppter in the calendar of Outlook of an account; `null` where Outlook is not reached. */
     outlookBlocks: OutlookBlockActions? = null,
+    /** The name of this computer, which names its copy of the appointments of Outlook. */
+    host: String? = null,
     /** Whether the device opens the TODOs of LaTeX documents, with the program that the settings name. */
     opensLatex: Boolean = false,
     /** Whether the device can send the filter to ContextSwitcher. */
@@ -613,7 +615,8 @@ fun SettingsDialog(
                                     Column {
                                         Text("Copy the appointments for the devices without Outlook")
                                         Text(
-                                            "Each plan writes the times and subjects of the busy appointments of the next year into ${OutlookCalendar.MIRROR} next to todo.txt; a phone shows them and plans around them.",
+                                            "Each plan writes ${OutlookCalendar.mirrorName(host)} next to todo.txt, which the synchronization passes on to the other devices. " +
+                                                "It holds the times and subjects of the busy appointments of the next year; a phone and the other computers show them and plan around them.",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )

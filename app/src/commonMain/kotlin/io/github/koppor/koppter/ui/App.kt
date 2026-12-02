@@ -840,6 +840,7 @@ controller::search,
     if (showSettings) {
         SettingsDialog(
             settings = controller.settingsWithOutlook,
+            host = controller.host,
             defaultTodoFile = defaultTodoFile,
             chooseFile = chooseFile,
             chooseFolder = chooseFolder,

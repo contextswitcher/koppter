@@ -66,4 +66,12 @@ class OutlookTest {
         assertTrue(entries.all(Outlook::isItem))
         assertFalse(file.entries.any(Outlook::isItem))
     }
+
+    // [utest->dsn~outlook-context~1]
+    @Test
+    fun anItemTakesTheContextOfItsComputer() {
+        assertEquals(listOf("office"), Outlook.task(OutlookItem(entryId, "Mail", null), "@office").contexts)
+        assertEquals(listOf("office"), Outlook.task(OutlookItem(entryId, "Mail", null), "office").contexts)
+        assertEquals(emptyList(), Outlook.task(OutlookItem(entryId, "Mail", null), "").contexts)
+    }
 }

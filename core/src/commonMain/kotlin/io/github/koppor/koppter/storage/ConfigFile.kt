@@ -32,7 +32,8 @@ import kotlinx.datetime.LocalDate
  * The key `archive` holds under `days` how many days a completed task stays in the todo.txt file.
  * The key `project-contexts` maps a project, written with its sign, to the contexts that a task takes with it.
  * The key `latex` maps a project, written with its sign, to the main file of a LaTeX document, whose TODOs are shown as its tasks.
- * The keys `outlook-calendar` and `outlook-busy-calendars` map the name of a computer to the accounts of Outlook that it plans with, see [outlookAccounts].
+ * The keys `outlook-calendar` and `outlook-busy-calendars` map the name of a computer to the accounts of Outlook that it plans with, see [outlookAccounts];
+ * `outlook-context` to the context that the items of its To-Do list get, and `outlook-plan-contexts` to the contexts whose blocks it writes to Outlook.
  */
 // ponytail: reads the subset of YAML that it writes (one line per column, plain or quoted scalars, the escapes \" and \\);
 // a YAML library when the file gets nested content.
@@ -56,6 +57,8 @@ object ConfigFile {
     const val LATEX = "latex:"
     private const val OUTLOOK_CALENDAR = "outlook-calendar:"
     private const val OUTLOOK_BUSY_CALENDARS = "outlook-busy-calendars:"
+    const val OUTLOOK_CONTEXT = "outlook-context:"
+    const val OUTLOOK_PLAN_CONTEXTS = "outlook-plan-contexts:"
     private const val NEW_TASK = "new-task:"
     private const val ARCHIVE = "archive:"
     private const val HEADER = "# Configuration of koppter for the todo.txt file in this directory"
@@ -205,11 +208,13 @@ object ConfigFile {
      */
     // [impl->dsn~outlook-accounts-per-host~1]
     fun outlookAccounts(config: String, host: String): Pair<String, String>? {
-        fun of(key: String) = entries(config, key).firstOrNull { it.first.equals(host, ignoreCase = true) }?.second
-        val calendar = of(OUTLOOK_CALENDAR)
-        val busy = of(OUTLOOK_BUSY_CALENDARS)
+        val calendar = ofHost(config, OUTLOOK_CALENDAR, host)
+        val busy = ofHost(config, OUTLOOK_BUSY_CALENDARS, host)
         return if (calendar == null && busy == null) null else calendar.orEmpty() to busy.orEmpty()
     }
+
+    /** The value of the computer [host] under the key; `null` if the key does not name it. */
+    fun ofHost(config: String, key: String, host: String): String? = entries(config, key).firstOrNull { it.first.equals(host, ignoreCase = true) }?.second
 
     /** The configuration with the accounts of [host] under both keys, an empty value included, so that it names the computer. */
     fun withOutlookAccounts(config: String, host: String, calendar: String, busy: String): String =
@@ -219,7 +224,7 @@ object ConfigFile {
 
     /** The computers that the configuration names for Outlook, in the order of the file. */
     fun outlookHosts(config: String): List<String> =
-        (entries(config, OUTLOOK_CALENDAR) + entries(config, OUTLOOK_BUSY_CALENDARS)).map { it.first }.distinctBy { it.lowercase() }
+        listOf(OUTLOOK_CALENDAR, OUTLOOK_BUSY_CALENDARS, OUTLOOK_CONTEXT, OUTLOOK_PLAN_CONTEXTS).flatMap { entries(config, it) }.map { it.first }.distinctBy { it.lowercase() }
 
     /** Reads entries as the dialogs show them: one per line as `name = value`; lines without a name are skipped. */
     fun parseLines(text: String): List<Pair<String, String>> = text.lines().mapNotNull { line ->

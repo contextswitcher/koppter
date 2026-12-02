@@ -188,7 +188,7 @@ class TodoController(
      */
     private val oneNoteBacklinks: ((List<Backlink>) -> Boolean)? = null,
     /** The name of this computer, under which koppter.yml keeps its accounts of Outlook; `null` where the platform has no Outlook. */
-    private val host: String? = null,
+    val host: String? = null,
 ) {
     var settings by mutableStateOf(settings)
         private set
@@ -432,7 +432,7 @@ class TodoController(
         private set
 
     /** The blocks of `calendar.txt`; `null` without that file. */
-    /** Whether this device, without Outlook, has the appointments that a device with Outlook copied, see [OutlookCalendar.MIRROR]. */
+    /** Whether other computers with Outlook copied their appointments, see [mirrorNames]. */
     private var hasMirror by mutableStateOf(false)
 
     /** Since when the user is away, as `timelog.txt` says; `null` if they are not. */
@@ -751,9 +751,9 @@ class TodoController(
         try {
             val read = withContext(Dispatchers.Default) {
                 // [impl->dsn~outlook-busy~1]
-                if (source != null) settingsWithOutlook.outlookBusyAccounts.flatMap { source.busy(it, from, to) }
-                // [impl->dsn~outlook-mirror~1]
-                else mirroredAppointments().filter { it.end.date >= from && it.start.date < to }
+                source?.let { settingsWithOutlook.outlookBusyAccounts.flatMap { source.busy(it, from, to) } }.orEmpty() +
+                    // [impl->dsn~outlook-mirror~1]
+                    mirroredAppointments().filter { it.end.date >= from && it.start.date < to }
             }
             // Another view may have asked for other days meanwhile.
             if (shownDays == from to to) appointments = read
@@ -762,9 +762,18 @@ class TodoController(
         }
     }
 
-    /** The appointments that a device with Outlook copied into [OutlookCalendar.MIRROR]. */
+    /**
+     * The files into which the other computers with Outlook copied their appointments, see [OutlookCalendar.mirrorName].
+     * A computer with Outlook leaves out its own and the one without a name, which it may have written before it had a name.
+     */
+    // [impl->dsn~outlook-mirror-per-host~1]
+    private val mirrorNames: List<String>
+        get() = (listOf(OutlookCalendar.MIRROR) + config?.let(ConfigFile::outlookHosts).orEmpty().map(OutlookCalendar::mirrorName))
+            .filter { outlook == null || (it != OutlookCalendar.MIRROR && !it.equals(OutlookCalendar.mirrorName(host), ignoreCase = true)) }
+
+    /** The appointments that the other computers with Outlook copied. */
     private fun mirroredAppointments(): List<OutlookBusy> =
-        (storage as? CompanionFiles)?.readCompanion(OutlookCalendar.MIRROR)?.let(OutlookCalendar::mirrored).orEmpty()
+        mirrorNames.flatMap { name -> (storage as? CompanionFiles)?.readCompanion(name)?.let(OutlookCalendar::mirrored).orEmpty() }
 
     /**
      * Puts the appointment, for a recurring one its series, on the sideline in Outlook, or takes it off: its time then counts as free for the next plan, or as taken.
@@ -861,7 +870,7 @@ class TodoController(
     // [impl->dsn~outlook-items~1]
     // [impl->dsn~latex-todos~1]
     private val tasks: List<Entry>
-        get() = Outlook.entries(outlookItems, file.entries).let { items -> file.entries + items + Latex.entries(latexTodos, file.entries, -1 - items.size) }
+        get() = Outlook.entries(outlookItems, file.entries, ofHost(ConfigFile.OUTLOOK_CONTEXT)).let { items -> file.entries + items + Latex.entries(latexTodos, file.entries, -1 - items.size) }
 
     val visible: List<Entry>
         get() = tasks.filter { searched.matches(it.task, today()) }.sortedWith(listOrder(today()))
@@ -963,8 +972,8 @@ class TodoController(
             planBlocks
         }
         // [impl->dsn~outlook-mirror~1]
-        if (outlook == null) hasMirror = try {
-            (storage as? CompanionFiles)?.readCompanion(OutlookCalendar.MIRROR) != null
+        hasMirror = try {
+            mirrorNames.any { (storage as? CompanionFiles)?.readCompanion(it) != null }
         } catch (_: Exception) {
             hasMirror
         }
@@ -1244,12 +1253,13 @@ class TodoController(
             val files = storage as? CompanionFiles
             if (this.settings.outlookMirror && files != null) {
                 val mirror = OutlookCalendar.mirror(read, sideline, today(), until)
-                if (mirror != files.readCompanion(OutlookCalendar.MIRROR)) files.writeCompanion(OutlookCalendar.MIRROR, mirror)
+                // [impl->dsn~outlook-mirror-per-host~1]
+                val name = OutlookCalendar.mirrorName(host)
+                if (mirror != files.readCompanion(name)) files.writeCompanion(name, mirror)
             }
-        } else {
-            // [impl->dsn~outlook-mirror~1]
-            OutlookCalendar.busyTimes(mirroredAppointments().filter { it.start.date >= today() }, sideline).forEach { (date, spans) -> busy[date] = busy[date].orEmpty() + spans }
         }
+        // [impl->dsn~outlook-mirror~1]
+        OutlookCalendar.busyTimes(mirroredAppointments().filter { it.start.date >= today() }, sideline).forEach { (date, spans) -> busy[date] = busy[date].orEmpty() + spans }
         val result = plan(settings, busy, problems) ?: return null
         // [impl->dsn~busy-plan~1]
         if (!planMember.isNullOrBlank()) updateAbsences()
@@ -1259,7 +1269,7 @@ class TodoController(
         val minute = minuteOfDay()
         val window = OutlookCalendar.window(LocalDateTime(today(), LocalTime(minute / 60, minute % 60)), weeks)
         return try {
-            val change = withContext(Dispatchers.Default) { bridge.syncBlocks(outlookCalendar, window, OutlookCalendar.blocks(plannedBlocks, window)) }
+            val change = withContext(Dispatchers.Default) { bridge.syncBlocks(outlookCalendar, window, OutlookCalendar.blocks(plannedBlocks.filter { OutlookCalendar.takes(it.entry.task, ofHost(ConfigFile.OUTLOOK_PLAN_CONTEXTS)) }, window)) }
             result.copy(summary = "${result.summary} Outlook: $change.")
         } catch (e: Exception) {
             log("The plan was not written to Outlook", e)
@@ -1279,6 +1289,9 @@ class TodoController(
         get() = host?.let { config?.let { text -> ConfigFile.outlookAccounts(text, host) } }
             ?.let { (calendar, busy) -> settings.copy(outlookCalendar = calendar, outlookBusyCalendars = busy) } ?: settings
 
+    /** The value that koppter.yml keeps for this computer under the key; empty if it keeps none. */
+    private fun ofHost(key: String): String = host?.let { name -> config?.let { ConfigFile.ofHost(it, key, name) } }.orEmpty()
+
     /** Keeps the accounts of Outlook in koppter.yml under the name of this computer, so that the other computers of the user keep theirs. */
     // [impl->dsn~outlook-accounts-per-host~1]
     fun updateOutlookAccounts(calendar: String, busy: String) {
@@ -1294,6 +1307,7 @@ class TodoController(
         get() {
             val hosts = config?.let(ConfigFile::outlookHosts).orEmpty()
             return when {
+                readsOutlook && hasMirror -> "busy, as read from Outlook and as the other computers with Outlook copied them when they planned last."
                 readsOutlook -> "busy, as read from Outlook."
                 hasMirror -> "busy, as a computer with Outlook copied them when it planned last."
                 hosts.isNotEmpty() -> "not counted here. They count once ${hosts.joinToString(" or ")} has " +

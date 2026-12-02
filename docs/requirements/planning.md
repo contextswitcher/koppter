@@ -296,6 +296,18 @@ Covers:
 
 Needs: dsn
 
+### Contexts of the calendars of Outlook
+`req~outlook-contexts~1`
+
+Each computer with Outlook may give the items of its To-Do list a context, such as `@office`, and may write the blocks of the plan to its calendar only for tasks with one of a list of contexts, such as `@home`, including the contexts below them; without a list, it writes all blocks.
+Each computer copies its appointments into a file of its own, so that a phone and the other computers plan around the appointments of all of them.
+
+Covers:
+
+* `feat~outlook~1`
+
+Needs: dsn
+
 ### Appointments of Outlook in the calendar
 `req~outlook-appointments~1`
 
@@ -836,6 +848,45 @@ Covers:
 
 * `req~outlook-accounts-per-host~1`
 * `adr~outlook-accounts-per-host~1`
+
+Needs: impl, utest
+
+### A copy of Outlook per computer
+`dsn~outlook-mirror-per-host~1`
+
+A computer with a name writes the copy of `dsn~outlook-mirror~1` as `calendar-outlook-<name>.txt` (`OutlookCalendar.mirrorName`).
+`TodoController.mirroredAppointments` reads the copies of the computers that `koppter.yml` names for Outlook and `calendar-outlook.txt`; a computer with Outlook leaves out its own copy and `calendar-outlook.txt`, and counts the copies of the others as busy as well.
+`GitStorage` merges each copy as it merges `calendar-outlook.txt`.
+
+Covers:
+
+* `req~outlook-contexts~1`
+
+Needs: impl, utest
+
+### Context of the To-Do list of Outlook
+`dsn~outlook-context~1`
+
+The key `outlook-context` of `koppter.yml` maps the name of a computer to a context, with or without its sign; `Outlook.task` adds it to each item of the To-Do list read there.
+A value with a blank is no context and is left out.
+
+Covers:
+
+* `req~outlook-contexts~1`
+* `adr~outlook-plan-contexts~1`
+
+Needs: impl, utest
+
+### Contexts of the plan in Outlook
+`dsn~outlook-plan-contexts~1`
+
+The key `outlook-plan-contexts` of `koppter.yml` maps the name of a computer to contexts separated by blanks or commas, with or without their sign.
+`TodoController.planWithCalendars` writes to Outlook only the blocks whose task has one of them or a context below one of them (`OutlookCalendar.takes`); without contexts, all blocks.
+
+Covers:
+
+* `req~outlook-contexts~1`
+* `adr~outlook-plan-contexts~1`
 
 Needs: impl, utest
 

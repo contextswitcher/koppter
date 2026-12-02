@@ -5,6 +5,8 @@ import io.github.koppor.koppter.plan.CalendarTxt
 import io.github.koppor.koppter.plan.Ics
 import io.github.koppor.koppter.plan.Span
 import io.github.koppor.koppter.plan.sidelined
+import io.github.koppor.koppter.todotxt.Task
+import io.github.koppor.koppter.todotxt.isWithin
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -41,6 +43,23 @@ object OutlookCalendar {
 
     /** The file next to todo.txt into which a device with Outlook copies its appointments, so that a device without Outlook shows them and plans around them. */
     const val MIRROR = "calendar-outlook.txt"
+
+    /** The copy of the appointments of the computer [host], so that the copies of two computers do not replace each other; [MIRROR] without a name. */
+    // [impl->dsn~outlook-mirror-per-host~1]
+    fun mirrorName(host: String?): String = host?.let { "calendar-outlook-$it.txt" } ?: MIRROR
+
+    /** Whether the file name is that of a copy of [mirrorName]. */
+    fun isMirror(name: String): Boolean = name == MIRROR || (name.startsWith("calendar-outlook-") && name.endsWith(".txt") && '/' !in name)
+
+    /**
+     * Whether the block of a task goes to the calendar of Outlook whose plan takes the [contexts], separated by blanks or commas:
+     * each block for none, else that of a task with one of them or with a context below one of them.
+     */
+    // [impl->dsn~outlook-plan-contexts~1]
+    fun takes(task: Task, contexts: String): Boolean {
+        val wanted = contexts.split(' ', ',').map { it.removePrefix("@") }.filter { it.isNotEmpty() }
+        return wanted.isEmpty() || task.contexts.any { context -> wanted.any { context.isWithin(it) } }
+    }
 
     /** The window into which the blocks are written: from [now] to the end of the day before today plus [weeks] weeks. */
     fun window(now: LocalDateTime, weeks: Int): ClosedRange<LocalDateTime> =

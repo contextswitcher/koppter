@@ -205,7 +205,10 @@ class GitStorage(
         // [impl->dsn~outlook-mirror~1]
         for (plan in (listOf(sibling(CalendarTxt.NAME)) + named(CalendarTxt.NAME)).distinct()) {
             val newerPlan = if (lastChange(theirs, plan) > lastChange(ours, plan)) theirs else ours
-            for (file in listOf(plan, plan.removeSuffix(CalendarTxt.NAME) + Ics.NAME, plan.removeSuffix(CalendarTxt.NAME) + OutlookCalendar.MIRROR)) {
+            val directory = plan.removeSuffix(CalendarTxt.NAME)
+            // [impl->dsn~outlook-mirror-per-host~1]
+            val mirrors = inDirectories.filter { it.startsWith(directory) && OutlookCalendar.isMirror(it.removePrefix(directory)) }
+            for (file in (listOf(plan, directory + Ics.NAME, directory + OutlookCalendar.MIRROR) + mirrors).distinct()) {
                 if (bothChanged(file) != null) textAt(newerPlan, file)?.let { merged[file] = it }
             }
         }

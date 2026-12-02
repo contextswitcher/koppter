@@ -9,6 +9,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class OutlookCalendarTest {
@@ -87,5 +88,25 @@ class OutlookCalendarTest {
             ),
         )
         assertEquals(mapOf(today to listOf(Span(540, 630), Span(1320, 1440)), LocalDate(2026, 11, 19) to listOf(Span(0, 60))), busy)
+    }
+
+    // [utest->dsn~outlook-plan-contexts~1]
+    @Test
+    fun aCalendarTakesTheBlocksOfItsContextsAndThoseBelowOrAllWithoutAny() {
+        val meeting = Task(body = "Prepare the meeting @office>meetings")
+        val garden = Task(body = "Mow the lawn @home")
+        assertTrue(OutlookCalendar.takes(meeting, "@office, @phone"))
+        assertFalse(OutlookCalendar.takes(garden, "@office @phone"))
+        assertFalse(OutlookCalendar.takes(Task(body = "No context"), "office"))
+        assertTrue(OutlookCalendar.takes(garden, " "))
+    }
+
+    // [utest->dsn~outlook-mirror-per-host~1]
+    @Test
+    fun eachComputerHasACopyOfItsOwn() {
+        assertEquals("calendar-outlook-OFFICE.txt", OutlookCalendar.mirrorName("OFFICE"))
+        assertEquals(OutlookCalendar.MIRROR, OutlookCalendar.mirrorName(null))
+        assertTrue(OutlookCalendar.isMirror("calendar-outlook-HOME.txt"))
+        assertFalse(OutlookCalendar.isMirror("calendar.txt"))
     }
 }

@@ -66,15 +66,17 @@ object Outlook {
         link.takeIf { it.startsWith(ANCHOR_PREFIX) }?.removePrefix(ANCHOR_PREFIX)?.substringBefore('?')?.takeIf(HEX::matches)
 
     /**
-     * The item as a task: its subject, the hashtag [HASHTAG], its due date and the tag `ol:`.
+     * The item as a task: its subject, the hashtag [HASHTAG], the [context] if there is one, its due date and the tag `ol:`.
      * Line breaks and runs of blanks in the subject become single blanks, and a subject that would read as a completed task or a priority keeps that as text.
      */
     // [impl->dsn~outlook-items~1]
-    fun task(item: OutlookItem): Task {
+    fun task(item: OutlookItem, context: String = ""): Task {
         var subject = item.subject.trim().replace(WHITESPACE, " ").ifEmpty { "(no subject)" }
         if (subject.startsWith("x ") || PRIORITY.containsMatchIn(subject) || DATE.containsMatchIn(subject)) subject = "- $subject"
         val due = item.due?.let { " ${Task.DUE}:$it" }.orEmpty()
-        return Task(body = "$subject #$HASHTAG$due ${Task.OUTLOOK}:${tag(item.entryId)}")
+        // [impl->dsn~outlook-context~1]
+        val label = context.trim().removePrefix("@").takeIf { it.isNotEmpty() && ' ' !in it }?.let { " @$it" }.orEmpty()
+        return Task(body = "$subject #$HASHTAG$label$due ${Task.OUTLOOK}:${tag(item.entryId)}")
     }
 
     /**
@@ -82,9 +84,9 @@ object Outlook {
      * An item that a line of the file names in its tag `ol:`, open or completed, is left out: that line stands for it.
      */
     // [impl->dsn~outlook-items~1]
-    fun entries(items: List<OutlookItem>, file: List<Entry>): List<Entry> {
+    fun entries(items: List<OutlookItem>, file: List<Entry>, context: String = ""): List<Entry> {
         val linked = file.mapNotNull { it.task.tag(Task.OUTLOOK)?.let(::entryId) }.toSet()
-        return items.filter { it.entryId.uppercase() !in linked }.mapIndexed { i, item -> Entry(-1 - i, task(item)) }
+        return items.filter { it.entryId.uppercase() !in linked }.mapIndexed { i, item -> Entry(-1 - i, task(item, context)) }
     }
 
     /** Whether the entry is an item of Outlook rather than a line of the file. */
