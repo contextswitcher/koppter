@@ -10,6 +10,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 ### Added
 
 - The settings offer the priority scale -2, -1, 0, 1, 2, 3, 5, 8, 13, 21, 34 next to the Fibonacci steps.
+- A task shared to koppter on Android has the priority D; a share action that starts with a priority, such as `(B) {}`, gives that one.
 
 ## [2026-11-30] - 2026-11-30
 

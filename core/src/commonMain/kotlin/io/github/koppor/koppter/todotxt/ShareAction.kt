@@ -7,13 +7,19 @@ import kotlinx.datetime.LocalDate
  *
  * The [template] is a line in todo.txt syntax: `{}` stands for the shared text, which is put in front without it.
  * A due or threshold date may be an interval from the day of sharing: `{} @research>reading due:2w dur:1h`.
+ * A priority at the start, `(B) {}`, is the priority of the task; without one, it is [DEFAULT_PRIORITY].
  */
 // [impl->dsn~share-actions~1]
 data class ShareAction(val title: String, val template: String) {
     fun task(shared: String, today: LocalDate): Task {
         val text = shared.trim().replace(WHITESPACE, " ")
+        val priority = PRIORITY.find(template)
+        val rest = priority?.let { template.substring(it.range.last + 1) } ?: template
         // The body is set directly: shared text that starts like a priority or a date is not read as one.
-        val task = Task(body = if (PLACEHOLDER in template) template.replace(PLACEHOLDER, text) else "$text $template".trim())
+        val task = Task(
+            priority = priority?.groupValues?.get(1)?.single() ?: DEFAULT_PRIORITY,
+            body = if (PLACEHOLDER in rest) rest.replace(PLACEHOLDER, text) else "$text $rest".trim(),
+        )
         return listOf(Task.DUE, Task.THRESHOLD, Task.DEADLINE).fold(task) { result, key ->
             val date = result.tag(key)?.let { Query.date(it, today) } ?: return@fold result
             result.withTag(key, date.toString())
@@ -21,7 +27,10 @@ data class ShareAction(val title: String, val template: String) {
     }
 
     companion object {
+        /** Shared tasks have not been looked at yet, so they rank below the tasks entered by hand, which start at C. */
+        const val DEFAULT_PRIORITY = 'D'
         private const val PLACEHOLDER = "{}"
+        private val PRIORITY = Regex("^\\(([A-Z])\\)\\s+")
         private val WHITESPACE = Regex("\\s+")
 
         /** Reads the actions: one per line as `title = template`; lines without a title are skipped. */

@@ -1358,7 +1358,7 @@ class TodoController(
         if (images.isNotEmpty() && storage !is CompanionFiles) return "Not added: this todo.txt file has no notes, which an image needs"
         val chosen = shareActions.firstOrNull { it.title == action } ?: shareActions.firstOrNull()
         val shared = text.ifBlank { if (images.isEmpty()) text else "Image" }
-        val plain = chosen?.task(shared, today()) ?: Task(body = shared.trim().replace(Regex("\\s+"), " "))
+        val plain = chosen?.task(shared, today()) ?: Task(priority = ShareAction.DEFAULT_PRIORITY, body = shared.trim().replace(Regex("\\s+"), " "))
         val noteName = newNoteName()
         val files = buildMap { images.forEach { put(imageName(noteName) { name -> name in this }, it) } }
         val task = if (images.isEmpty()) plain else plain.withTag(Task.NOTE, noteName)

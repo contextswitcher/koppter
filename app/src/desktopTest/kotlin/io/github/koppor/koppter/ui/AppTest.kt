@@ -2268,9 +2268,9 @@ class AppTest {
         // Without actions in the configuration, the default ones are there, and the settings show them.
         // The first one takes the shared text as it is, and the other one is there to choose.
         assertEquals("Added (inbox): An article", controller.share("An article"))
-        assertEquals("An article", storage.text.trim().lines().last())
+        assertEquals("(D) An article", storage.text.trim().lines().last())
         assertEquals("Added (reading): A paper", controller.share("A paper", "reading"))
-        assertEquals("A paper @research>reading due:2026-11-26 dur:1h", storage.text.trim().lines().last())
+        assertEquals("(D) A paper @research>reading due:2026-11-26 dur:1h", storage.text.trim().lines().last())
         onNodeWithTag("open-settings").performClick()
         onNodeWithTag("settings-tab-tasks").performClick()
         onNodeWithTag("settings-share-actions").performScrollTo().assertTextContains("inbox = {}\nreading = {} @research>reading due:2w dur:1h")
@@ -2278,6 +2278,7 @@ class AppTest {
         onNodeWithTag("settings-share-actions").performTextReplacement("")
         onNodeWithTag("settings-save").performClick()
         assertEquals("Added: A book", controller.share("A book"))
+        assertEquals("(D) A book", storage.text.trim().lines().last())
 
         onNodeWithTag("open-settings").performClick()
         onNodeWithTag("settings-tab-tasks").performClick()
@@ -2286,10 +2287,10 @@ class AppTest {
         assertEquals(true, storage.companions.getValue("koppter.yml").contains("share-actions:"))
 
         assertEquals("Added (reading): https://example.org/article", controller.share("https://example.org/article", "reading"))
-        assertEquals("https://example.org/article @research>reading due:2026-11-26 dur:1h", storage.text.trim().lines().last())
+        assertEquals("(D) https://example.org/article @research>reading due:2026-11-26 dur:1h", storage.text.trim().lines().last())
         // A title that no action has, and no title, apply the first action.
         assertEquals("Added (inbox): Milk", controller.share("Milk", "gone"))
-        assertEquals("Milk @inbox", storage.text.trim().lines().last())
+        assertEquals("(D) Milk @inbox", storage.text.trim().lines().last())
     }
 
     // [utest->dsn~overview~1]
