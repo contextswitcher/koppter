@@ -1438,10 +1438,10 @@ class TodoController(
     private var archiveChecked: LocalDate? = null
 
     /**
-     * Moves the tasks that were completed before the last month to `done.txt`.
+     * Moves the tasks that were completed more than the days of the configuration ago to `done.txt`.
      * It waits for a running synchronization, as the scheduled tasks do, so that the devices archive the same file.
      */
-    // [impl->dsn~archive~1]
+    // [impl->dsn~archive~2]
     private fun archiveCompleted() {
         val today = today()
         val files = storage as? CompanionFiles ?: return
@@ -1449,7 +1449,7 @@ class TodoController(
         guarded {
             val dates = if (file.entries.any { it.task.completed && it.task.completionDate == null }) (storage as? SyncingStorage)?.dates().orEmpty() else emptyMap()
             // The task of a list stays in its file: the ranking of its member counts it, and `done.txt` is that of the main file.
-            archive(file, dates, today) { Family.membersOf(it, members).isNotEmpty() }?.let { moveToDone(files, it, "Archive completed tasks") }
+            archive(file, dates, today, ConfigFile.archiveDays(config.orEmpty())) { Family.membersOf(it, members).isNotEmpty() }?.let { moveToDone(files, it, "Archive completed tasks") }
             archiveChecked = today
         }
     }
@@ -1460,7 +1460,7 @@ class TodoController(
 
     /**
      * Moves the given completed tasks to `done.txt` at once, as the menu of a task and of the group *Done* offer it.
-     * A task that the monthly archive keeps stays here as well, and the message says so.
+     * A task that the daily archive keeps stays here as well, and the message says so.
      */
     // [impl->dsn~archive-menu~1]
     fun archiveTasks(entries: List<Entry>) {

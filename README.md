@@ -172,9 +172,9 @@ A task cannot be worked on if it has the context `@waiting`, the hashtag `#somed
 | `todo.txt` | The tasks |
 | `notes/<name>.md` | The note of the task with the tag `note:<name>.md`, as Markdown |
 | `notes/<name>-<number>.jpg` | An [image](#images-of-a-task) that the note shows |
-| `koppter.yml` | Configuration of this application that belongs to the `todo.txt` file: the [board columns defined by filters](#board), the [share actions](#sharing-to-koppter-on-android), the [names of the priorities](#names-for-priorities), the [links of projects and contexts](#links-of-projects-and-contexts), [what a new task starts with](#what-a-new-task-starts-with), the [contexts of projects](#contexts-of-projects), and the time maps and barriers for [planning](#planning) |
+| `koppter.yml` | Configuration of this application that belongs to the `todo.txt` file: the [board columns defined by filters](#board), the [share actions](#sharing-to-koppter-on-android), the [names of the priorities](#names-for-priorities), the [links of projects and contexts](#links-of-projects-and-contexts), [what a new task starts with](#what-a-new-task-starts-with), the days until the [archive of completed tasks](#archive-of-completed-tasks), the [contexts of projects](#contexts-of-projects), and the time maps and barriers for [planning](#planning) |
 | `ice_recur.txt` | Schedules of [recurring tasks](#recurring-tasks) in the format of the ice_recur add-on, such as `weekly ; day Monday - (B) Plan the week` |
-| `done.txt` | The [tasks completed more than a month ago](#archive-of-completed-tasks) |
+| `done.txt` | The [tasks completed more than a week ago](#archive-of-completed-tasks) |
 | `calendar.txt` | The [plan](#planning): when the open tasks are worked on, one line per day |
 | `calendar.ics` | The plan as tentative events, for import into a calendar program |
 | `calendar-sideline.txt` | The [events of the calendars](#calendars) that were put on the sideline one by one, by their UID |
@@ -201,9 +201,15 @@ A file in OneDrive, or in another storage service, is used through the platform 
 
 ## Archive of completed tasks
 
-A completed task stays in the `todo.txt` file for the rest of its month and the month after it, so that a comparison of two versions of the file shows what was done lately.
-At the start of a month, the application moves the tasks that were completed before the last month to the file `done.txt` next to the `todo.txt` file, the archive of the todo.txt command line: in December, those completed up to October.
+A completed task stays in the `todo.txt` file for a week, so that a comparison of two versions of the file shows what was done lately.
+Once a day, the application moves the tasks that were completed more than a week ago to the file `done.txt` next to the `todo.txt` file, the archive of the todo.txt command line.
 In a git repository, this is one commit, *Archive completed tasks*.
+The number of days is kept in `koppter.yml`, and is therefore the same on every device that synchronizes the file:
+
+```yaml
+archive:
+  days: 30
+```
 
 * A line in `done.txt` carries the day on which the task was completed, and the day on which it was added if that is known: `x 2026-10-05 2026-09-01 Call Mom`.
 * A task whose day of completion is not known stays: one that was completed without a date in a file that is not in a git repository.

@@ -12,9 +12,8 @@ const val DONE_FILE = "done.txt"
 data class Archived(val file: TodoFile, val done: List<String>)
 
 /**
- * Takes the tasks out of the file that were completed before the month before [today], so that the file keeps
- * those of the last month and of the current one. As the day of the month does not count, this finds tasks
- * once a month, and every device finds the same ones.
+ * Takes the tasks out of the file that were completed more than [days] days before [today].
+ * Two devices that look on the same day find the same ones.
  *
  * A task stays if its day of completion is not known, if it stands for an item of Outlook or a TODO of LaTeX,
  * which would show up again without its line, if an open task waits for it, or if [keep] says so.
@@ -22,9 +21,9 @@ data class Archived(val file: TodoFile, val done: List<String>)
  * @param dates the dates of the history by line, for the tasks whose line has none
  * @return `null` if there is nothing to archive
  */
-// [impl->dsn~archive~1]
-fun archive(file: TodoFile, dates: Map<String, TaskDates>, today: LocalDate, keep: (Task) -> Boolean = { false }): Archived? {
-    val before = LocalDate(today.year, today.month, 1).minus(DatePeriod(months = 1))
+// [impl->dsn~archive~2]
+fun archive(file: TodoFile, dates: Map<String, TaskDates>, today: LocalDate, days: Int, keep: (Task) -> Boolean = { false }): Archived? {
+    val before = today.minus(DatePeriod(days = days))
     return archive(file, dates, keep) { _, completed -> completed != null && completed < before }
 }
 

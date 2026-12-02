@@ -193,7 +193,7 @@ class GitStorage(
         // A merge is one for the whole repository, so it covers the lists in the other directories as well, which have storages of their own.
         val inDirectories = (filesOf(ours) + filesOf(theirs)).distinct()
         fun named(vararg names: String) = inDirectories.filter { it.substringAfterLast('/') in names }
-        // [impl->dsn~archive~1]
+        // [impl->dsn~archive~2]
         // [impl->dsn~event-sideline~1]
         val byLine = listOf(ICE_RECUR_FILE, TimeLog.NAME, DONE_FILE, SidelinedEvents.NAME)
         for (file in (listOf(path) + byLine.map(::sibling) + named(TODO_FILE, *byLine.toTypedArray())).distinct()) {

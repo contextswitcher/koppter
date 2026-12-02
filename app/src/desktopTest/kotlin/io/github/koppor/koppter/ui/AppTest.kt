@@ -4305,15 +4305,16 @@ class AppTest {
         onNodeWithText("Put out the bins").assertDoesNotExist()
     }
 
-    // [utest->dsn~archive~1]
+    // [utest->dsn~archive~2]
     @Test
-    fun tasksCompletedBeforeTheLastMonthAreMovedToDoneTxt() = runComposeUiTest {
-        storage.text = "x 2026-09-30 Call Mom\nx 2026-10-01 Buy milk\nWater the plants\n"
+    fun tasksCompletedMoreThanTheDaysOfTheConfigurationAgoAreMovedToDoneTxt() = runComposeUiTest {
+        storage.text = "x 2026-10-12 Call Mom\nx 2026-10-13 Buy milk\nWater the plants\n"
         storage.companions["done.txt"] = "x 2026-08-01 Pay the rent\n"
+        storage.companions["koppter.yml"] = "archive:\n  days: 30\n"
         start()
         mainClock.advanceTimeBy(2_500)
-        assertEquals("x 2026-10-01 Buy milk\nWater the plants\n", storage.text)
-        assertEquals("x 2026-08-01 Pay the rent\nx 2026-09-30 Call Mom\n", storage.companions["done.txt"])
+        assertEquals("x 2026-10-13 Buy milk\nWater the plants\n", storage.text)
+        assertEquals("x 2026-08-01 Pay the rent\nx 2026-10-12 Call Mom\n", storage.companions["done.txt"])
         assertEquals("Archive completed tasks", storage.changes.last())
     }
 

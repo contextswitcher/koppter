@@ -6,30 +6,29 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-// [utest->dsn~archive~1]
+// [utest->dsn~archive~2]
 class ArchiveTest {
     private val today = LocalDate(2026, 12, 1)
 
     private fun file(vararg lines: String) = TodoFile(lines.toList())
 
     @Test
-    fun tasksCompletedBeforeTheLastMonthAreArchived() {
-        val archived = archive(file("x 2026-10-31 Call Mom", "x 2026-11-01 Buy milk", "Water the plants"), emptyMap(), today)!!
-        assertEquals(listOf("x 2026-11-01 Buy milk", "Water the plants"), archived.file.lines)
-        assertEquals(listOf("x 2026-10-31 Call Mom"), archived.done)
+    fun tasksCompletedMoreThanTheDaysAgoAreArchived() {
+        val archived = archive(file("x 2026-11-23 Call Mom", "x 2026-11-24 Buy milk", "Water the plants"), emptyMap(), today, 7)!!
+        assertEquals(listOf("x 2026-11-24 Buy milk", "Water the plants"), archived.file.lines)
+        assertEquals(listOf("x 2026-11-23 Call Mom"), archived.done)
     }
 
     @Test
-    fun nothingIsArchivedDuringTheMonth() {
-        val file = file("x 2026-11-01 Buy milk")
-        assertNull(archive(file, emptyMap(), LocalDate(2026, 12, 31)))
-        assertEquals(listOf("x 2026-11-01 Buy milk"), archive(file, emptyMap(), LocalDate(2027, 1, 1))!!.done)
+    fun withZeroDaysTasksCompletedBeforeTodayAreArchived() {
+        val file = file("x 2026-11-30 Call Mom", "x 2026-12-01 Buy milk")
+        assertEquals(listOf("x 2026-11-30 Call Mom"), archive(file, emptyMap(), today, 0)!!.done)
     }
 
     @Test
     fun theDatesOfTheHistoryAreWrittenIntoTheArchivedLine() {
         val dates = mapOf("x Call Mom pri:A" to TaskDates(added = LocalDate(2026, 9, 1), completed = LocalDate(2026, 10, 5)))
-        val archived = archive(file("x Call Mom pri:A", "x Buy milk"), dates, today)!!
+        val archived = archive(file("x Call Mom pri:A", "x Buy milk"), dates, today, 7)!!
         assertEquals(listOf("x 2026-10-05 2026-09-01 Call Mom pri:A"), archived.done)
         // The day on which the other task was completed is not known.
         assertEquals(listOf("x Buy milk"), archived.file.lines)
@@ -44,7 +43,7 @@ class ArchiveTest {
             "Invite the guests p:1",
             "x 2026-10-01 Tidy the room @anna",
         )
-        assertNull(archive(file, emptyMap(), today) { "anna" in it.contexts })
+        assertNull(archive(file, emptyMap(), today, 7) { "anna" in it.contexts })
     }
 
     // [utest->dsn~archive-menu~1]

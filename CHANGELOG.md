@@ -14,6 +14,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - The accounts of Outlook are kept in `koppter.yml` for each computer by its name, so that the computers at the office and at home each plan with their own Outlook; the settings of a computer count until they are saved there once more.
 - The plan dialog says whether the appointments of Outlook count as busy, and on a phone without the copied appointments, which computers read Outlook and which setting copies them.
 
+### Changed
+
+- Completed tasks are moved to `done.txt` after a week instead of after the month that follows their own; `archive: days:` in `koppter.yml` sets another number of days.
+
 ## [2026-11-30] - 2026-11-30
 
 ### Added

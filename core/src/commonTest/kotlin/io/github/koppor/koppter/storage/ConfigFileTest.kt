@@ -80,6 +80,15 @@ class ConfigFileTest {
     }
 
     // [utest->dsn~new-task-defaults~1]
+    // [utest->dsn~archive~2]
+    @Test
+    fun theDaysOfTheArchiveAreReadWithTheDefaultForAMissingOrInvalidValue() {
+        assertEquals(30, ConfigFile.archiveDays("archive:\n  days: 30\n"))
+        assertEquals(ConfigFile.DEFAULT_ARCHIVE_DAYS, ConfigFile.archiveDays(""))
+        assertEquals(ConfigFile.DEFAULT_ARCHIVE_DAYS, ConfigFile.archiveDays("archive:\n  days: a week\n"))
+        assertEquals(ConfigFile.DEFAULT_ARCHIVE_DAYS, ConfigFile.archiveDays("archive:\n  days: -1\n"))
+    }
+
     // [utest->dsn~config-defaults~1]
     @Test
     fun aNewTaskStartsWithWhatTheConfigurationStates() {

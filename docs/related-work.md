@@ -57,7 +57,7 @@ The answers to the questions on the product pages are left out, as these pages s
 | Search | The titles; a search by many criteria, such as the state of the plan, the time map and the dates, which is kept as a filter with a name | The text of the lines; the filter panel; filter expressions for the columns of the board; the last filter is kept, and none has a name |
 | Several tasks at once | Marked together, then given properties, moved, copied or duplicated | None |
 | Keyboard | Keys complete, delete, move and indent a line and open its details | Keys open the views, the search, the plan dialog and the dialog of a new task, and give contexts in the inbox; none acts on a task of the list |
-| Completed tasks | Archived after seven days; brought back per project | In the file for the rest of the month and the month after it, then in `done.txt`, which the application does not show |
+| Completed tasks | Archived after seven days; brought back per project | In the file for a week, or the days set in `koppter.yml`, then in `done.txt`, which the application does not show |
 
 ### Planning
 
@@ -180,7 +180,7 @@ The comparison follows its README of November 2026: the column for tuxedo states
 | Platforms | A terminal on Linux, macOS and Windows | Android, Wear OS, and Windows and Linux desktops; no terminal |
 | Operation | The keyboard alone: `j` and `k` move the marked task, `x` completes it, `dd` deletes it, `p` changes its priority; the keys are set in a file | Mouse and touch; keys open the views, the search and the dialog of a new task, and none acts on a task of the list |
 | Command line | The commands of the todo.txt command line, such as `add`, `do`, `pri` and `list`, with the output as JSON if wanted | The check of a file only |
-| Completed tasks | *Archive* moves them to `done.txt`; a view shows that file by the day of completion, puts a task back and deletes one | Stay in the `todo.txt` file, below *Done*; those completed before the last month are moved to `done.txt` at the start of a month, and the application does not show that file |
+| Completed tasks | *Archive* moves them to `done.txt`; a view shows that file by the day of completion, puts a task back and deletes one | Stay in the `todo.txt` file, below *Done*; those completed more than a week ago are moved to `done.txt` once a day, and the application does not show that file |
 | Undo | 50 steps | None; in a git repository, the history holds each change |
 | Several tasks at once | A visual mode marks tasks, which are then completed, deleted or copied together | None |
 | Copying | The line of a task, or its text without metadata, to the clipboard | The link to a label; the line is selected by hand in the edit dialog |
