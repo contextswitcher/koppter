@@ -103,6 +103,19 @@ Covers:
 
 Needs: dsn
 
+### Alarm for a block of priority A
+`req~android-alarm-of-priority-a~1`
+
+On Android, the notification of a block of a task with the priority A rings like an alarm clock at the start of the block, also while Do Not Disturb lets alarms through, so that a user who does not look at the phone in a hectic morning does not miss a task that is due at a time, such as packing before leaving.
+The notifications of the other blocks stay as they are.
+
+Covers:
+
+* `feat~platforms~1`
+* `feat~planning~1`
+
+Needs: dsn
+
 ### Application as the home screen
 `req~android-home-screen~1`
 
@@ -349,6 +362,20 @@ Covers:
 * `req~android-block-notification~3`
 
 Needs: impl, utest
+
+### Alarm for a block of priority A on Android
+`dsn~android-alarm-of-priority-a~1`
+
+When the next block belongs to a task with the priority A, `scheduleBlockAlarm` sets an exact alarm clock for its start, for which the manifest asks for `USE_EXACT_ALARM`, and on Android 12 for `SCHEDULE_EXACT_ALARM`; where the system denies exact alarms, the alarm stays inexact.
+`PlanReceiver` shows such a block in the channel *Plan, priority A*: of high importance, with the sound of the alarm clock as an alarm, with vibration and with the category of an alarm, which Do Not Disturb lets through unless the user forbade alarms.
+The notification is insistent: it rings again until the user opens the notifications.
+The user turns the channel off or changes its sound in the settings of the system; koppter has no setting of its own for it.
+
+Covers:
+
+* `req~android-alarm-of-priority-a~1`
+
+Needs: impl
 
 ### Home screen on Android
 `dsn~android-home-screen~1`

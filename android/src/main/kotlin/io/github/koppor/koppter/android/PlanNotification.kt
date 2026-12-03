@@ -9,6 +9,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
+import android.media.AudioAttributes
+import android.media.RingtoneManager
+import android.os.Build
 import io.github.koppor.koppter.plan.CalendarTxt
 import io.github.koppor.koppter.sync.GitSetup
 import io.github.koppor.koppter.ui.TodoController
@@ -25,6 +28,7 @@ private const val ACTION_NOT_TODAY = "io.github.koppor.koppter.android.BLOCK_NOT
 private const val EXTRA_NAME = "name"
 private const val EXTRA_END = "end"
 private const val CHANNEL = "plan"
+private const val ALARM_CHANNEL = "alarm"
 
 // One notification: that of a block replaces that of the block before.
 private const val NOTIFICATION = 1
@@ -43,6 +47,13 @@ internal fun Context.scheduleBlockAlarm(controller: TodoController) {
         return
     }
     val start = next.date.toJavaLocalDate().atStartOfDay(ZoneId.systemDefault()).plusMinutes(next.span.start.toLong())
+    // [impl->dsn~android-alarm-of-priority-a~1]
+    // The block of an (A) task rings on time: an inexact alarm may come minutes after the user left.
+    if (controller.entryOf(next)?.task?.priority == 'A' && (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms())) {
+        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        alarms.setAlarmClock(AlarmManager.AlarmClockInfo(start.toInstant().toEpochMilli(), open), alarm)
+        return
+    }
     // ponytail: an inexact alarm, which needs no permission; the system may deliver it some minutes late, more so while the device idles.
     // USE_EXACT_ALARM, which is meant for calendars, if that shows.
     alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, start.toInstant().toEpochMilli(), alarm)
@@ -56,6 +67,20 @@ private fun Context.notifyBlock(controller: TodoController) {
     val entry = controller.entryOf(block) ?: return
     val manager = getSystemService(NotificationManager::class.java)
     manager.createNotificationChannel(NotificationChannel(CHANNEL, "Plan", NotificationManager.IMPORTANCE_DEFAULT))
+    // [impl->dsn~android-alarm-of-priority-a~1]
+    // Do Not Disturb lets alarms through by default, so the sound of an alarm reaches the user in a hectic morning; the settings of the system turn the channel off.
+    val urgent = entry.task.priority == 'A'
+    if (urgent) {
+        manager.createNotificationChannel(
+            NotificationChannel(ALARM_CHANNEL, "Plan, priority A", NotificationManager.IMPORTANCE_HIGH).apply {
+                setSound(
+                    RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
+                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
+                )
+                enableVibration(true)
+            },
+        )
+    }
     val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
     // The name of the task in the plan, not its line: the file may change until the action is chosen.
     fun action(action: String) = PendingIntent.getBroadcast(
@@ -65,8 +90,9 @@ private fun Context.notifyBlock(controller: TodoController) {
     val icon = Icon.createWithResource(this, R.drawable.ic_notification)
     manager.notify(
         NOTIFICATION,
-        Notification.Builder(this, CHANNEL)
+        Notification.Builder(this, if (urgent) ALARM_CHANNEL else CHANNEL)
             .setSmallIcon(icon)
+            .setCategory(if (urgent) Notification.CATEGORY_ALARM else Notification.CATEGORY_REMINDER)
             .setContentTitle(entry.task.description)
             .setContentText(CalendarTxt.timesText(block.span))
             .setContentIntent(open)
@@ -77,7 +103,9 @@ private fun Context.notifyBlock(controller: TodoController) {
             .addAction(Notification.Action.Builder(icon, "Not today", action(ACTION_NOT_TODAY)).build())
             // The notification leaves with its block.
             .setTimeoutAfter((block.span.end - minute) * 60_000L)
-            .build(),
+            .build()
+            // Rings and vibrates again until the user looks at it, as an alarm clock does.
+            .apply { if (urgent) flags = flags or Notification.FLAG_INSISTENT },
     )
 }
 
