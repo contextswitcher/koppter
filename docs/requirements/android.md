@@ -288,6 +288,7 @@ Needs: impl, utest
 `dsn~android-share-target~1`
 
 `ShareActivity` receives text, or an image as `dsn~note-images~1` says, that is shared to the application, adds the task through a controller of its own, tells the result in a toast and finishes without showing a screen.
+Its theme is translucent rather than `Theme.NoDisplay`, which requires the activity to finish before it is resumed, and the task is added on a thread.
 Its subject is the first of `EXTRA_SUBJECT`, `EXTRA_TITLE` and the label of the clip, which the share sheet shows as the title of its preview.
 A shared text that is a link alone, without a subject, becomes the Markdown link with the title of its page (`dsn~link-titles~1`); the page is waited for five seconds at most, on a thread other than the main thread.
 The log names the extras that the sharing application sent, without their values.
