@@ -1527,6 +1527,18 @@ class AppTest {
         onNodeWithText("Added elsewhere").assertExists()
     }
 
+    // [utest->dsn~reload-on-external-change~1]
+    @Test
+    fun aStaleReadAfterADeletionDoesNotBringTheTaskBack() = runComposeUiTest {
+        start()
+        val before = storage.text
+        openTask("Post signs")
+        onNodeWithTag("edit-delete").performScrollTo().performClick()
+        storage.text = before
+        mainClock.advanceTimeBy(2_500)
+        onNodeWithText("Post signs").assertDoesNotExist()
+    }
+
     // [utest->dsn~settings-dialog~1]
     @Test
     fun theSettingsDialogSwitchesTheWritingOfDatesOn() = runComposeUiTest {

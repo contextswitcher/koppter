@@ -1234,6 +1234,7 @@ Needs: impl, utest
 `dsn~reload-on-external-change~1`
 
 The main screen asks the storage for its version every two seconds and reloads the file when the version differs from the one last read or written.
+A reload that returns the text that koppter's last write replaced is skipped once, as a document provider on Android may return it for a while after the write: a deleted task stays away.
 
 Covers:
 

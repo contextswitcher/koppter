@@ -916,7 +916,10 @@ class TodoController(
 
     fun load() {
         guarded {
-            file = TodoFile.parse(storage.read())
+            val read = TodoFile.parse(storage.read())
+            // A document provider may still return the text that the last write replaced, which would bring a deleted task back for a while.
+            if (read != replaced) file = read
+            replaced = null
             loadedVersion = storage.version()
         }
         loadConfig()
@@ -1920,10 +1923,14 @@ class TodoController(
     private fun withChanged(start: TodoFile, changed: List<Entry>): TodoFile =
         changed.fold(start) { new, entry -> new.replace(entry.index, entry.task) }
 
+    /** The content that the last write replaced, until the file is read again. */
+    private var replaced: TodoFile? = null
+
     private fun write(new: TodoFile, change: String) {
         if (new == file) return
         guarded {
             storage.write(new.serialize(), change)
+            replaced = file
             file = new
             loadedVersion = storage.version()
         }

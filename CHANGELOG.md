@@ -10,6 +10,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 ### Fixed
 
 - Sharing text to koppter on Android adds the task again instead of crashing the share.
+- A deleted task no longer appears again for a moment on Android when the document provider still returns the old file.
 
 ## [2026-12-02] - 2026-12-02
 
