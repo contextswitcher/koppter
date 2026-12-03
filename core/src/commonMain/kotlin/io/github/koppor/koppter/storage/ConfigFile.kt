@@ -30,6 +30,7 @@ import kotlinx.datetime.LocalDate
  * The key `links` maps a project, a context or a hashtag, written with its sign, to a link.
  * The key `new-task` holds what a new task starts with, under `priority` and `due`.
  * The key `archive` holds under `days` how many days a completed task stays in the todo.txt file.
+ * The key `alarm` holds under `priorities` the priorities whose blocks ring like an alarm clock on Android.
  * The key `project-contexts` maps a project, written with its sign, to the contexts that a task takes with it.
  * The key `latex` maps a project, written with its sign, to the main file of a LaTeX document, whose TODOs are shown as its tasks.
  * The keys `outlook-calendar` and `outlook-busy-calendars` map the name of a computer to the accounts of Outlook that it plans with, see [outlookAccounts];
@@ -61,6 +62,7 @@ object ConfigFile {
     const val OUTLOOK_PLAN_CONTEXTS = "outlook-plan-contexts:"
     private const val NEW_TASK = "new-task:"
     private const val ARCHIVE = "archive:"
+    private const val ALARM = "alarm:"
     private const val HEADER = "# Configuration of koppter for the todo.txt file in this directory"
 
     /**
@@ -85,6 +87,14 @@ object ConfigFile {
 
     /** The days that a completed task stays in the todo.txt file in a configuration that does not have the key `archive`. */
     const val DEFAULT_ARCHIVE_DAYS = 7
+
+    /**
+     * The priorities under `alarm` as `priorities`, such as `A B`; A if the file does not have them.
+     * An empty value, `priorities: ""`, means none.
+     */
+    // [impl->dsn~android-alarm-of-priority-a~1]
+    fun alarmPriorities(config: String): Set<Char> =
+        (entries(config, ALARM).toMap()["priorities"] ?: "A").filter { it in 'A'..'Z' }.toSet()
 
     /** The days under `archive` as `days`; the default if the file does not have them or they are not a number of at least 0. */
     // [impl->dsn~archive~2]

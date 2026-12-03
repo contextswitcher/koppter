@@ -675,12 +675,20 @@ A block whose task was completed, deleted or edited since shows the text it was 
 ### Notifications on Android
 
 When a block of the plan starts, the Android application shows a notification with the task and the times of the block.
-*Done* in the notification completes the task; a tap opens the application.
+*Start*, *Postpone* and *Not today* in the notification start the clock of the task, plan it after the block and leave it for today; a tap opens the application.
 The notification leaves when the block ends.
 
-* A watch that is connected to the phone shows the notification as well, with *Done*.
+The block of a task with the priority A rings like an alarm clock instead: on time, also during Do Not Disturb, and again until the notification is looked at.
+`koppter.yml` sets the priorities that ring; an empty value lets none ring:
+
+```yaml
+alarm:
+  priorities: "A B"
+```
+
+* A watch that is connected to the phone shows the notification as well, with its actions.
 * Travel time gets no notification, nor does a block whose task was completed, deleted or edited since.
-* The notification may come some minutes after the block started, as Android delivers it when that saves energy.
+* The notification of a block that does not ring may come some minutes after the block started, as Android delivers it when that saves energy.
 * From Android 13 on, the application asks for the permission to notify when it starts and the file has a plan.
 
 ### Calendars

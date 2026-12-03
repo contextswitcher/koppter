@@ -48,8 +48,8 @@ internal fun Context.scheduleBlockAlarm(controller: TodoController) {
     }
     val start = next.date.toJavaLocalDate().atStartOfDay(ZoneId.systemDefault()).plusMinutes(next.span.start.toLong())
     // [impl->dsn~android-alarm-of-priority-a~1]
-    // The block of an (A) task rings on time: an inexact alarm may come minutes after the user left.
-    if (controller.entryOf(next)?.task?.priority == 'A' && (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms())) {
+    // A block that rings like an alarm clock rings on time: an inexact alarm may come minutes after the user left.
+    if (controller.entryOf(next)?.task?.priority in controller.alarmPriorities && (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms())) {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         alarms.setAlarmClock(AlarmManager.AlarmClockInfo(start.toInstant().toEpochMilli(), open), alarm)
         return
@@ -69,10 +69,10 @@ private fun Context.notifyBlock(controller: TodoController) {
     manager.createNotificationChannel(NotificationChannel(CHANNEL, "Plan", NotificationManager.IMPORTANCE_DEFAULT))
     // [impl->dsn~android-alarm-of-priority-a~1]
     // Do Not Disturb lets alarms through by default, so the sound of an alarm reaches the user in a hectic morning; the settings of the system turn the channel off.
-    val urgent = entry.task.priority == 'A'
+    val urgent = entry.task.priority in controller.alarmPriorities
     if (urgent) {
         manager.createNotificationChannel(
-            NotificationChannel(ALARM_CHANNEL, "Plan, priority A", NotificationManager.IMPORTANCE_HIGH).apply {
+            NotificationChannel(ALARM_CHANNEL, "Plan, alarm", NotificationManager.IMPORTANCE_HIGH).apply {
                 setSound(
                     RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
                     AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),

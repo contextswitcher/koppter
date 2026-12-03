@@ -1025,6 +1025,10 @@ class TodoController(
 
     /** The names under which the priorities are shown. */
     // [impl->dsn~priority-names~1]
+    /** The priorities whose blocks ring like an alarm clock on Android. */
+    // [impl->dsn~android-alarm-of-priority-a~1]
+    val alarmPriorities: Set<Char> get() = ConfigFile.alarmPriorities(config.orEmpty())
+
     val priorityNames: PriorityNames get() = PriorityNames.of(ConfigFile.entries(config.orEmpty(), ConfigFile.PRIORITIES))
 
     /** The names of the priorities, one per line as `letter = name`; `null` if the storage keeps no configuration file. */

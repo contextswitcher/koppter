@@ -79,6 +79,15 @@ class ConfigFileTest {
         )
     }
 
+    // [utest->dsn~android-alarm-of-priority-a~1]
+    @Test
+    fun theAlarmIsForPriorityAUnlessThePrioritiesAreGivenAndForNoneIfTheyAreEmpty() {
+        assertEquals(setOf('A'), ConfigFile.alarmPriorities(""))
+        assertEquals(setOf('A', 'B'), ConfigFile.alarmPriorities("alarm:\n  priorities: A, B\n"))
+        assertEquals(emptySet(), ConfigFile.alarmPriorities("alarm:\n  priorities: \"\"\n"))
+        assertEquals(emptySet(), ConfigFile.alarmPriorities("alarm:\n  priorities:\n"))
+    }
+
     // [utest->dsn~new-task-defaults~1]
     // [utest->dsn~archive~2]
     @Test

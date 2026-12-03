@@ -11,7 +11,7 @@
     <!-- The system drops the alarm of the next block when the device restarts. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- [impl->dsn~android-alarm-of-priority-a~1] -->
-    <!-- Exact alarms for the blocks of (A) tasks: USE_EXACT_ALARM is granted at installation from Android 13 on, SCHEDULE_EXACT_ALARM by default on Android 12. -->
+    <!-- Exact alarms for the blocks of the priorities under alarm in koppter.yml: USE_EXACT_ALARM is granted at installation from Android 13 on, SCHEDULE_EXACT_ALARM by default on Android 12. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 

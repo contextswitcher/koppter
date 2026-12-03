@@ -9,7 +9,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ### Added
 
-- On Android, the start of a planned block of a task with the priority A rings like an alarm clock, on time and also during Do Not Disturb, until the notification is looked at.
+- On Android, the start of a planned block of a task with the priority A rings like an alarm clock, on time and also during Do Not Disturb, until the notification is looked at; `alarm: priorities:` in `koppter.yml` sets other priorities, or none with an empty value.
 
 ### Fixed
 
