@@ -7,6 +7,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ## [Unreleased]
 
+### Added
+
+- On Android, the start of a planned block of a task with the priority A rings like an alarm clock, on time and also during Do Not Disturb, until the notification is looked at.
+
 ### Fixed
 
 - Sharing text to koppter on Android adds the task again instead of crashing the share.
