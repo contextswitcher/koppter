@@ -44,6 +44,19 @@ class GitStorageTest {
         assertEquals(listOf("Complete task: Call Mom", "Add task: Call Mom"), messages("phone"))
     }
 
+    // [utest->dsn~commit-per-change~1]
+    @Test
+    fun aChangeIsCommittedWhileTheRemoteIsNotReachableAndPushedLater() {
+        val phone = device("phone")
+        val gone = root.resolve("gone.git")
+        Files.move(remote, gone)
+        phone.write("Read the shared article\n", "Add task: Read the shared article")
+        assertEquals(listOf("Add task: Read the shared article"), messages("phone"))
+        Files.move(gone, remote)
+        phone.synchronizeNow()
+        assertEquals(listOf("Add task: Read the shared article"), Git.open(remote.toFile()).use { git -> git.log().call().map { it.shortMessage } })
+    }
+
     // [utest->dsn~committer~1]
     @Test
     fun theCommitterOfTheSettingsComesBeforeThatOfTheGitConfiguration() {
