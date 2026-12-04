@@ -16,7 +16,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 - `templates.txt` is now `task-templates.md`, so that an editor shows it as Markdown; an existing file has to be renamed by hand.
 
-## [2026-12-03] - 2026-12-03
+## [2026-12-03]
 
 ### Added
 
@@ -27,7 +27,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - Sharing text to koppter on Android adds the task again instead of crashing the share.
 - A deleted task no longer appears again for a moment on Android when the document provider still returns the old file.
 
-## [2026-12-02] - 2026-12-02
+## [2026-12-02]
 
 ### Added
 
@@ -46,7 +46,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 - A change of the filter, such as clearing it, shows the list from its top instead of somewhere in its middle.
 
-## [2026-11-30] - 2026-11-30
+## [2026-11-30]
 
 ### Added
 
@@ -66,7 +66,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 - In the calendar of *Today*, the line of the current minute ran over the text of a block, which looked struck through. It now runs behind the blocks, with a dot at its start in front of them.
 
-## [2026-11-29] - 2026-11-29
+## [2026-11-29]
 
 ### Added
 
@@ -92,7 +92,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - On the desktop, koppter could stop reacting to every click and key after a dialog closed: the dialog stayed as an invisible layer over the window. Dialogs now appear and close without fading.
 - One notch of the mouse wheel moves a wheel of the dialogs for a duration and a recurrence by one value; before, it only moved the wheel a little and let it snap back.
 
-## [2026-11-28] - 2026-11-28
+## [2026-11-28]
 
 ### Added
 
@@ -109,13 +109,13 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - A long press on a task in *Today* opens the menu of its due date on a touch screen.
 - In *Today*, the cards of the tasks end at the same edge, whatever the length of their block, after *spent* was pressed, and for a task without a block.
 
-## [2026-11-27] - 2026-11-27
+## [2026-11-27]
 
 ### Changed
 
 - The settings take the height of the window, so that the dialog keeps its size when another tab is shown.
 
-## [2026-11-26] - 2026-11-26
+## [2026-11-26]
 
 ### Added
 
@@ -139,7 +139,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - Clearing the search text after *Show all* returns the list to the open tasks instead of keeping the completed ones.
 - In the edit dialog, *Less* stands after the expanded names of projects, contexts and hashtags instead of between them.
 
-## [2026-11-25] - 2026-11-25
+## [2026-11-25]
 
 ### Added
 
@@ -168,7 +168,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - The switches *Open* and *Done* of the filter panel stay in view below the criteria, which scroll, instead of lying below the end of a window of common height.
 - The inbox shows the label *Outlook* at an item of Outlook, which opens the item in Outlook as it does in the list.
 
-## [2026-11-24] - 2026-11-24
+## [2026-11-24]
 
 ### Added
 
@@ -189,7 +189,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - *Save* in the editor of a time map writes the time map at once, so that it is kept when the plan dialog is closed without planning.
 - An AnchorHub that is too old for the calendar of Outlook or for the sideline is reported as such, instead of as JSON input that ended early or as a pipe that has been ended.
 
-## [2026-11-23] - 2026-11-23
+## [2026-11-23]
 
 ### Added
 
@@ -215,7 +215,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - In a wide window, the button for a new task stands at the top right, first among the buttons beside the views, instead of floating above the list.
 - In the narrow columns of the family view on a phone, a block names its title first and its start and end on the line below.
 
-## [2026-11-22] - 2026-11-22
+## [2026-11-22]
 
 ### Added
 
@@ -236,7 +236,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - The cause of a failed synchronization stands on a line of its own below the views, so that it is not cut on a phone and the buttons stay in their place.
 - The line between the overdue tasks and the others in a group of the list has a tooltip that says what it separates.
 
-## [2026-11-21] - 2026-11-21
+## [2026-11-21]
 
 ### Added
 
@@ -266,7 +266,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 - The buttons that float at the bottom right no longer cover the evening hours of *Today* and *Week* or the end of *Inbox* and *Overview*.
 
-## [2026-11-20] - 2026-11-20
+## [2026-11-20]
 
 ### Added
 
@@ -292,7 +292,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - On Android, text shared to koppter right after its start is committed instead of failing with `NetworkOnMainThreadException`.
 - A synchronization no longer fails with *Checkout conflict* when the todo.txt file changes while it fetches.
 
-## [2026-11-19] - 2026-11-19
+## [2026-11-19]
 
 ### Added
 
@@ -329,7 +329,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - After an image is attached, the note of the task has the focus with the cursor behind the image, instead of where a tap into the note puts it.
 - The agenda lists the due items of the To-Do list of Outlook below today, as the list and the inbox do.
 
-## [2026-11-18] - 2026-11-18
+## [2026-11-18]
 
 ### Added
 
@@ -364,7 +364,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - The settings keep the address of a cloned repository instead of the location of its clone, and a clone that is gone, as after a new installation, is cloned again at the start; a missing clone or a repository without a todo.txt file is reported instead of showing no tasks.
 - The content of the desktop window fills it again after a change of the display scale, such as when a laptop leaves its docking station.
 
-## [2026-11-17] - 2026-11-17
+## [2026-11-17]
 
 ### Added
 
@@ -397,7 +397,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 - On Android, a clone over SSH no longer fails for the lack of a home folder of the user, which the SSH library asks for; every attempt ended with "remote hung up unexpectedly".
 
-## [2026-11-16] - 2026-11-16
+## [2026-11-16]
 
 ### Added
 
@@ -439,7 +439,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 - On Windows, *Choose file* in the settings no longer ends with two error messages while the file dialog is open.
 
-## [2026-11-15] - 2026-11-15
+## [2026-11-15]
 
 ### Added
 
@@ -487,7 +487,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - The desktop application no longer starts with a complaint of SLF4J, and warnings of the git library appear on the console.
 - An order of the tasks changed on one device is no longer lost in the synchronization through git when another device changed another file meanwhile.
 
-## [2026-11-14] - 2026-11-14
+## [2026-11-14]
 
 ### Added
 
@@ -504,7 +504,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - The filter panel has the heading *Filter*, and its text field shows *Search text* instead of the label *Text*.
 - The week stretches over the height of the window.
 
-## [2026-11-13] - 2026-11-13
+## [2026-11-13]
 
 ### Added
 
@@ -515,7 +515,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - Labels of the plan dialog that say that its fields are optional, in a smaller size, and the times and the barrier that hold without an entry.
 - Dates in words in the line typed above the list, such as `tomorrow`, `next week`, `by Wed` or `tomorrow 3pm`: the application shows and writes the tags they stand for.
 
-## [2026-11-12] - 2026-11-12
+## [2026-11-12]
 
 ### Added
 
@@ -568,6 +568,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - The release of a day on GitHub carries the signed Android application as an APK file.
 - Project infrastructure: Gradle build with a Kotlin Multiplatform `core` module, requirements tracing, decision records and continuous integration.
 
+[Unreleased]: https://github.com/contextswitcher/koppter/compare/v2026-12-03...HEAD
 [2026-12-03]: https://github.com/contextswitcher/koppter/compare/v2026-12-02...v2026-12-03
 [2026-12-02]: https://github.com/contextswitcher/koppter/compare/v2026-11-30...v2026-12-02
 [2026-11-30]: https://github.com/contextswitcher/koppter/compare/v2026-11-29...v2026-11-30

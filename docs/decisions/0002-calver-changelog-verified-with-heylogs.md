@@ -28,6 +28,7 @@ Chosen option: "Keep a Changelog with CalVer day releases, checked by heylogs", 
 
 A scheduled workflow merges `experimental` into `main` every morning.
 If `CHANGELOG.md` has an `Unreleased` section, the workflow renames it to the date of the previous day, the day on which the changes were made, and tags `main` with `v<date>`.
+A release heading carries the date once, as its version: `heylogs.properties` turns off the two rules that demand a separate date, and the release notes are cut from the file without `heylogs extract`, which cannot read such a heading.
 
 ### Consequences
 
