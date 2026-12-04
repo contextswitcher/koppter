@@ -2,8 +2,12 @@
 
 ![Logo of koppter: a K as the cabin of a helicopter](docs/logo.svg)
 
-koppter manages tasks in a plain text file with one task per line and plans them into the free times of the week.
-It is an application for Android and for Windows, Linux and macOS desktops.
+koppter is a to-do list for your phone and your computer.
+It fits your tasks into the free times of your week, around your appointments, so that you see what to do next.
+It needs no account: your tasks stay in a file of your own.
+It runs on Android, Windows, Linux and macOS.
+
+Behind the scenes, that file is plain text with one task per line, such as:
 
 ```text
 (A) Call the dentist @phone +Health due:2026-11-20
