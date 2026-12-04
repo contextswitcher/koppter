@@ -2,7 +2,7 @@
 
 This document states the idea koppter started from and compares koppter with other applications: those that manage tasks in plain text files, and those that plan tasks into a calendar.
 It is filled one application at a time.
-The applications that served as models for parts of koppter are listed in the [README](../README.md#related-work).
+The applications that served as models for parts of koppter are listed in the [README](https://github.com/contextswitcher/koppter/blob/main/README.md#related-work).
 
 ## Idea and roadmap
 
@@ -16,11 +16,11 @@ The roadmap that followed from the idea, with its state:
 | Step | State |
 | --- | --- |
 | 1. Survey of the planning applications, as a table of features by tools | Begun: [SkedPal](#skedpal) feature by feature; [Planning applications](#planning-applications) lists the other tools, and [organizing.md](organizing.md#coming-from-skedpal) maps the terms of SkedPal |
-| 2. Survey of the todo.txt format: its variants and its tools | Begun: the [README](../README.md#related-work), the comparisons below and [Applications still to compare](#applications-still-to-compare) |
-| 3. What the todo.txt format offers for the features of step 1 | Done feature by feature, in the context of each [decision](../decisions/README.md) on a tag; not as one table |
-| 4. Extensions of the format where needed | Done as tags and as files next to the `todo.txt` file; see [Extensions of the todo.txt format](../README.md#extensions-of-the-todotxt-format) |
-| 5. Planning with calendars | Done; see [Planning](../README.md#planning) and [Calendars](../README.md#calendars) |
-| 6. Optional: import of existing tasks | Tasks of Outlook only; see [Tasks of Outlook](../README.md#tasks-of-outlook) |
+| 2. Survey of the todo.txt format: its variants and its tools | Begun: the [README](https://github.com/contextswitcher/koppter/blob/main/README.md#related-work), the comparisons below and [Applications still to compare](#applications-still-to-compare) |
+| 3. What the todo.txt format offers for the features of step 1 | Done feature by feature, in the context of each [decision](decisions/README.md) on a tag; not as one table |
+| 4. Extensions of the format where needed | Done as tags and as files next to the `todo.txt` file; see [Extensions of the todo.txt format](format.md#extensions-of-the-todotxt-format) |
+| 5. Planning with calendars | Done; see [Planning](planning.md) and [Calendars](planning.md#calendars) |
+| 6. Optional: import of existing tasks | Tasks of Outlook only; see [Tasks of Outlook](integrations.md#tasks-of-outlook) |
 | 7. Evaluation: the table of step 1 with a column for koppter | Begun: the tables of [SkedPal](#skedpal) have that column, and [What koppter lacks](#what-koppter-lacks) follows from them |
 
 ## SkedPal
@@ -47,9 +47,9 @@ The answers to the questions on the product pages are left out, as these pages s
 | --- | --- | --- |
 | Outline | Lines over any number of levels: a line with lines below it is a project, and its plan, time map, zone and priority hold for them | No task below a task; projects and contexts have levels, and the time map, limit and barrier of one hold for those below it; the note of a task holds a checklist |
 | Order within a project | In parallel, in sequence, or one task at a time | The order of the list; a task waits for another one through `id:` and `p:`, which are set task by task |
-| Capture | *Quick Add* from every view; a mail to the address of the account; a list pasted with its indentation; Zapier; speech on a phone | The line and the dialog that add a task; on Android, sharing with [share actions](../README.md#sharing-to-koppter-on-android) and the widget; the link `koppter://new`; any program that writes the file; no address for mails and no speech |
+| Capture | *Quick Add* from every view; a mail to the address of the account; a list pasted with its indentation; Zapier; speech on a phone | The line and the dialog that add a task; on Android, sharing with [share actions](android.md#sharing-to-koppter-on-android) and the widget; the link `koppter://new`; any program that writes the file; no address for mails and no speech |
 | Inbox | A line of the outline that takes what is captured | The open tasks without context |
-| Dates in words | Phrases in the title of a task, such as `next week` or `by Wed`; no recurrence | The same phrases, see [Dates in words](../README.md#dates-in-words); no recurrence either |
+| Dates in words | Phrases in the title of a task, such as `next week` or `by Wed`; no recurrence | The same phrases, see [Dates in words](format.md#dates-in-words); no recurrence either |
 | Properties from a tag | A smart tag gives a task its duration, time maps, plan, zone and priority | A context gives its time map, limits and barrier; a project brings its contexts; a new task and a shared one start with set values; no label gives a duration |
 | Notes | Formatted text with images and a checklist; files as attachments | One Markdown file per task, with a checklist and images; no other attachments |
 | Templates | A branch of the outline that is duplicated | `task-templates.md`: the tasks of a template are added with one due date |
@@ -115,8 +115,8 @@ The answers to the questions on the product pages are left out, as these pages s
 | --- | --- | --- |
 | Other task managers | Asana in both directions, for the tasks assigned to the user; Zapier | The To-Do list of the classic Outlook on Windows, with its flagged mails; other todo.txt tools work on the same file |
 | Links | A link to a line and to a filter | Links `koppter://` to a filter and to a new task; tags that lead to a task of ContextSwitcher, an item of Outlook and a page of OneNote |
-| Assistants | *Skyler*, the assistant of the service, which adds a task by speech | A [skill](../README.md#skills-for-agents) that tells an agent how to write tasks into the file, and a [check of the file](../README.md#checking-a-file) on the command line |
-| Several people | Each for themselves; shared work is planned in Asana | Shared lists as repositories; the [family view](../README.md#family-calendar) with a column, tasks and stars per member |
+| Assistants | *Skyler*, the assistant of the service, which adds a task by speech | A [skill](skills.md) that tells an agent how to write tasks into the file, and a [check of the file](files.md#checking-a-file) on the command line |
+| Several people | Each for themselves; shared work is planned in Asana | Shared lists as repositories; the [family view](family-calendar.md) with a column, tasks and stars per member |
 
 ### What koppter lacks
 
@@ -221,14 +221,14 @@ Each line states what the linked page says; none of them except SkedPal has been
 
 [Timefold](https://timefold.ai) is not an application for tasks but a constraint solver, with an open source edition, for timetables and routes.
 The planner of koppter is a greedy one: it gives each task in the order of the list the earliest free times, and plans again with a task at the front that would otherwise be done after its due date.
-A solver would be the way to go if the plan were to be optimized, for example to give such a task the latest times that keep its due date instead of the earliest ones, which the [limits of planning](../README.md#limits-of-planning) name.
+A solver would be the way to go if the plan were to be optimized, for example to give such a task the latest times that keep its due date instead of the earliest ones, which the [limits of planning](planning.md#limits-of-planning) name.
 
 ## Links to the context of a task
 
 Most applications for tasks do not link a task to what it is about: the mail, the document, the place in a PDF.
 [Hookmark](https://hookproductivity.com/help/general/features/) for macOS does that for any pair of items: links in both directions between items of different applications, links to a mail and to a selection in a PDF, and links to files that hold when the file is renamed or moved.
 
-koppter links a task to its context with tags: `note:` for a file of notes, a tag for the task of ContextSwitcher ([decision 0016](../decisions/0016-tag-for-the-task-of-contextswitcher.md)), for an item of Outlook ([decision 0040](../decisions/0040-tag-for-an-item-of-outlook-with-its-entryid-in-base64.md)) and for a page of OneNote ([decision 0055](../decisions/0055-tag-for-a-page-of-onenote-with-its-link-as-copied.md)), and an address in the text of the task is opened by a click.
+koppter links a task to its context with tags: `note:` for a file of notes, a tag for the task of ContextSwitcher ([decision 0016](decisions/0016-tag-for-the-task-of-contextswitcher.md)), for an item of Outlook ([decision 0040](decisions/0040-tag-for-an-item-of-outlook-with-its-entryid-in-base64.md)) and for a page of OneNote ([decision 0055](decisions/0055-tag-for-a-page-of-onenote-with-its-link-as-copied.md)), and an address in the text of the task is opened by a click.
 There is one tag per kind of target, and the link leads from the task to the target only.
 
 ## Other formats

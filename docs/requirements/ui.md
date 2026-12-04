@@ -765,7 +765,7 @@ Needs: impl
 `dsn~dates-in-words~1`
 
 `Task.withDates`, which `DatePhrase` implements, reads the words.
-The phrases are those that SkedPal reads in the title of a task, in English and in any case of the letters; the README lists them.
+The phrases are those that SkedPal reads in the title of a task, in English and in any case of the letters; the documentation lists them.
 A phrase is read at the end of the text only, where projects, contexts, hashtags and tags may follow it; the same words elsewhere stay text.
 It is removed from the text and becomes the tags `t:`, `due:`, `at:` and `dueby:`.
 A tag that the line already has stays.

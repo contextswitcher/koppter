@@ -2,7 +2,7 @@
 
 This directory holds what presents koppter to people who do not know it yet: the texts below and the [homepage](index.html).
 The texts here may advertise, which the other documents do not.
-Each statement is still one that the [README](../../README.md) backs, and a feature that changes there changes here.
+Each statement is still one that the [documentation](../index.md) backs, and a feature that changes there changes here.
 
 ## Whom it is for
 
@@ -32,20 +32,20 @@ For the description of the repository and for a listing, which allow about 80 ch
 
 | Statement | Backed by |
 | --- | --- |
-| Your tasks stay a text file that other tools read | [Goals](../../README.md#goals) |
-| Every task gets a time between your appointments | [Planning](../../README.md#planning), [Calendars](../../README.md#calendars) |
-| A due date that would be missed comes before a higher priority | [Planning](../../README.md#planning) |
-| You say when you do which kind of work | Time maps, budgets and minimums in [Planning](../../README.md#planning) |
-| You can read what the planner did | `calendar.txt` and one commit per plan in [Planning](../../README.md#planning) |
-| Phone and desktop stay in step without a service | [Files](../../README.md#files) |
-| It works without a connection and without an account | [Files](../../README.md#files) |
-| It covers Getting Things Done | [Getting Things Done](../../README.md#getting-things-done) |
-| Agents and scripts can write your tasks | [Skills for agents](../../README.md#skills-for-agents), [Checking a file](../../README.md#checking-a-file) |
-| A family shares one calendar of tasks | [Family calendar](../../README.md#family-calendar) |
+| Your tasks stay a text file that other tools read | [Goals](https://github.com/contextswitcher/koppter#goals) |
+| Every task gets a time between your appointments | [Planning](../planning.md), [Calendars](../planning.md#calendars) |
+| A due date that would be missed comes before a higher priority | [Planning](../planning.md) |
+| You say when you do which kind of work | Time maps, budgets and minimums in [Planning](../planning.md) |
+| You can read what the planner did | `calendar.txt` and one commit per plan in [Planning](../planning.md) |
+| Phone and desktop stay in step without a service | [Files](../files.md#files) |
+| It works without a connection and without an account | [Files](../files.md#files) |
+| It covers Getting Things Done | [Getting Things Done](../getting-things-done.md) |
+| Agents and scripts can write your tasks | [Skills for agents](../skills.md), [Checking a file](../files.md#checking-a-file) |
+| A family shares one calendar of tasks | [Family calendar](../family-calendar.md) |
 
 ## What not to say
 
-* That koppter uses artificial intelligence: the planner follows the rules that the README states.
+* That koppter uses artificial intelligence: the planner follows the rules that the documentation states.
 * That koppter synchronizes with a calendar of Google or iCloud: it reads a calendar from its published address, and it writes the plan to `calendar.ics` and, on Windows, into the calendar of Outlook.
 * That there is an application for iOS or for the web.
 * That a task has tasks below it.
@@ -53,14 +53,13 @@ For the description of the repository and for a listing, which allow about 80 ch
 
 ## Words
 
-The words are those of the README: *plan* for what the planner writes, *schedule* only for the entries of `ice_recur.txt`, and *time map*, *barrier* and *limit* as defined in [Planning](../../README.md#planning).
+The words are those of the documentation: *plan* for what the planner writes, *schedule* only for the entries of `ice_recur.txt`, and *time map*, *barrier* and *limit* as defined in [Planning](../planning.md).
 
 ## Homepage
 
 [index.html](index.html) is one file without scripts.
-It asks no other server for anything: the fonts are those of the system, and the images are the screenshots in [docs/screenshots](../screenshots), which the README shows as well.
+It asks no other server for anything: the fonts are those of the system, and the images are the screenshots in [docs/screenshots](../screenshots), which the documentation shows as well.
 
 * To look at it, open the file in a browser.
-* It is not published.
-  GitHub Pages of the repository, set to the branch `main` and the folder `/docs`, would serve it at `https://contextswitcher.github.io/koppter/marketing/`.
+* The site of the documentation serves it at <https://contextswitcher.github.io/koppter/marketing/>.
 * The colors are those of the palette Nord, which the screenshots show.

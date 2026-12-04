@@ -23,13 +23,16 @@
 * Decisions: MADR in `docs/decisions/` with honest considered options.
   Each record defines an `adr~<slug>~1` item directly below its title, covered by `dsn` items or by `impl` tags.
   Check: `jbang madrlint@adr/madrlint --no-warn 11,12 <file>` (needs Java 25).
+* Documentation: the pages in `docs/` are a site of MkDocs Material (`mkdocs.yml`), published on GitHub Pages from `main`.
+  A user-visible change updates its page there; the README only presents koppter with screenshots and links to the pages.
+  Check: `mkdocs build --strict` with `mkdocs-material` installed.
 * Markdown: one sentence per line.
   Check: `npx markdownlint-cli2`.
 * Spelling: `typos` (configuration in `.typos.toml`), and `aspell` for the Markdown files in American English.
   A name or term that it does not know goes into `.aspell.en.pws`, whose first line states the number of words.
   Check: `for f in $(git ls-files '*.md'); do aspell --mode=markdown -l en_US --encoding=utf-8 -p ./.aspell.en.pws list < "$f" | sort -u | sed "s|^|$f: |"; done` prints nothing.
 * Prose in documents, comments, commit messages and UI texts: precise and sober, no marketing language.
-  `docs/marketing/` is the exception: it addresses people who do not know koppter yet, and states only what the README backs.
+  `docs/marketing/` is the exception: it addresses people who do not know koppter yet, and states only what the documentation backs.
 * Code comments explain a non-obvious *why*, not the *what*.
 * Kotlin, official code style, package `io.github.koppor.koppter`.
   `:core` `commonMain` stays free of JVM APIs; dates are `kotlinx.datetime.LocalDate`, and "today" is always passed in.
@@ -48,7 +51,7 @@
   `KOPPTER_SSH_TEST_URL=git@github.com:owner/repo.git ./gradlew :core:jvmTest --tests '*SshRemoteTest*'` checks SSH against a real server.
 * `:app` — Compose Multiplatform. `commonMain`: all screens and `TodoController` (state and operations).
   `desktopMain`: entry point. `desktopTest`: UI tests (`runComposeUiTest`, headless); `ScreenshotTest` writes `app/build/screenshots/`.
-  The README shows copies in `docs/screenshots/`: after a change of the user interface, run `./gradlew :app:desktopTest --tests '*ScreenshotTest*'` and copy the images there.
+  The README and the documentation show copies in `docs/screenshots/`: after a change of the user interface, run `./gradlew :app:desktopTest --tests '*ScreenshotTest*'` and copy the images there.
   The tasks in that test are invented; never put real data into it.
   Android library target: compiled from the same `commonMain`.
   The icon is drawn in `docs/logo.svg`; after a change, export it with `inkscape docs/logo.svg -w 256 -o app/src/desktopMain/resources/koppter.png` repeat the paths in `android/src/icon/res/drawable/ic_launcher_foreground.xml` and `android/src/main/res/drawable/ic_notification.xml`, and run `app/packaging/icons.sh` for the icons of the desktop packages.

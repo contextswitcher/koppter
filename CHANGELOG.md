@@ -9,6 +9,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ### Added
 
+- The documentation is a website at <https://contextswitcher.github.io/koppter/>; the README shows the screens and links there.
 - In `task-templates.md`, `{due}` stands for the chosen due date and `{today}` for today, with weeks or days added as in `{today+1w}`; the example has a task that starts and is due on the chosen day.
 
 ### Changed

@@ -48,12 +48,12 @@ A task carries both: `Outline the related work +research>FirstPaper @writing`.
   Reading is planned into the quiet hours and errands into the opening hours, whatever project they serve.
   That is why the kind of work is the context and the area is the project.
 * Every task has a context.
-  The [inbox](../README.md#inbox) lists the tasks that have none.
+  The [inbox](views.md#inbox) lists the tasks that have none.
 * A task that can be done in two ways carries two contexts: `@writing @train`.
   It shows under both, and the plan takes the time map of the first context that has one.
 * A single task that belongs into other times than its context names its time map with `map:Evenings`.
 * `@waiting` in addition marks a task that waits for someone else.
-* `#someday` marks a task that is not decided yet: the board keeps it apart from the next actions, as [Getting Things Done](../README.md#getting-things-done) does.
+* `#someday` marks a task that is not decided yet: the board keeps it apart from the next actions, as [Getting Things Done](getting-things-done.md) does.
 * Five to nine contexts are enough.
   A context may have levels as well, such as `@errands>city`, which is planned in the times of `@errands` unless it has a time map of its own; most files do not need them.
 
@@ -119,8 +119,8 @@ A task of more than a day of work is a project: split it into tasks of at most a
 * The projects in the filter panel are a tree: a click on `+research` shows it with everything below it.
 * A click on the project or context label of a task shows the tasks of that project or context.
 * The list in groups by project shows the outline with its tasks.
-* The [board](../README.md#board) with columns defined by filters keeps the searches that are needed every day, such as `Now = due:<=today -@waiting`.
-* The [overview](../README.md#overview-of-the-contexts) shows one tile per context and tells which kind of work has overdue tasks.
+* The [board](views.md#board) with columns defined by filters keeps the searches that are needed every day, such as `Now = due:<=today -@waiting`.
+* The [overview](views.md#overview-of-the-contexts) shows one tile per context and tells which kind of work has overdue tasks.
 
 ## A rhythm
 

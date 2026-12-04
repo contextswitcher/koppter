@@ -1,0 +1,18 @@
+# Installing
+
+The [latest release](https://github.com/contextswitcher/koppter/releases/latest) carries the application as files to install:
+
+| File | System |
+| --- | --- |
+| `koppter-<date>.apk` | Android |
+| `koppter-wear-<date>.apk` | [Watch](android.md#watch) with Wear OS 3 or later, next to the Android application of the same release on the phone |
+| `koppter_<version>_amd64.deb` | Linux with Debian packages, such as Debian and Ubuntu |
+| `koppter-<version>.msi` | Windows; installs for the current user |
+| `koppter-<version>.dmg` | macOS on Apple Silicon |
+
+There is one release per day on which something changed, named after that day.
+The version of a desktop package is that day as `YY.M.D`, such as `26.11.14`.
+The Android application shows *Update* in its top bar when there is a newer release, and installs it after the system asked.
+A watch has neither a browser nor a file manager: its file is installed from a computer with `adb install koppter-wear-<date>.apk`, after *ADB debugging* and *Wireless debugging* were switched on in the developer options of the watch and the computer was paired with `adb pair` and connected with `adb connect`.
+The desktop packages bring their own Java runtime.
+They are not signed: Windows and macOS warn before they open them, and macOS opens the application only after it is allowed under *Privacy & Security* in the system settings.
