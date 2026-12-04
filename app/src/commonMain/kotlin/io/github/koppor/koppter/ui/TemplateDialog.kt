@@ -59,7 +59,7 @@ internal val NEW_TEMPLATES = """
     The lines indented below a task are its note, such as a checklist.
     The due date and time are chosen when the tasks are added.
     {due} is that date, or today without one, and {today} is today;
-    {due+1w} or {today-2d} adds weeks or days.
+    {due+1w} is a week later and {today-2d} two days earlier.
 
 """.trimIndent() + "\n" + TEMPLATE_EXAMPLE + "\n\n---\n\n## Business trip\n\n- Book the train +travel\n- (B) Catch the train +travel t:{due} due:{due} dueby:7:30\n- Submit the travel request +travel\n"
 
