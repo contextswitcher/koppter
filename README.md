@@ -30,51 +30,21 @@ The [latest release](https://github.com/contextswitcher/koppter/releases/latest)
 
 ## Screens
 
-### [Task list](https://contextswitcher.github.io/koppter/#overview)
+### [Task list](https://contextswitcher.github.io/koppter/#task-list)
 
 ![Task list with the filter panel on the left](docs/screenshots/list.png)
 
-### [Filter by projects and contexts](https://contextswitcher.github.io/koppter/#overview)
-
-![Task list filtered by two projects and a context](docs/screenshots/filter.png)
-
-### [Board](https://contextswitcher.github.io/koppter/views/#board) by priority, by project, or by filter
-
-![Board by priority with a task being dragged to another column](docs/screenshots/board-priority.png)
-
-![Board with the columns Now, Waiting, This week and Important](docs/screenshots/board-filter.png)
-
-### [Overview of the contexts](https://contextswitcher.github.io/koppter/views/#overview-of-the-contexts)
-
-![Overview with one tile per context](docs/screenshots/overview.png)
-
-### [Planning](https://contextswitcher.github.io/koppter/planning/) with time maps and barriers
-
-![Plan dialog with time maps and barriers](docs/screenshots/plan.png)
-
-![Time map painted green, yellow and red](docs/screenshots/time-map.png)
-
-### [Agenda and week](https://contextswitcher.github.io/koppter/planning/#agenda-and-week)
+### [Agenda](https://contextswitcher.github.io/koppter/planning/#agenda-and-week)
 
 ![Agenda with the blocks of the next days](docs/screenshots/agenda.png)
-
-![Plan of a week as a calendar](docs/screenshots/week.png)
 
 ### [Family calendar](https://contextswitcher.github.io/koppter/family-calendar/)
 
 ![Family view with the calendar of the day in a column per member, and the tasks of the members beside it](docs/screenshots/family.png)
 
-### [Edit dialog](https://contextswitcher.github.io/koppter/#overview)
-
-![Edit dialog of a task](docs/screenshots/edit.png)
-
 ### [On a phone](https://contextswitcher.github.io/koppter/android/)
 
 ![Task list in a narrow window](docs/screenshots/narrow.png)
-
-### [Dark colors](https://contextswitcher.github.io/koppter/#overview)
-
-![Task list in the dark variant of Nord](docs/screenshots/nord-dark.png)
 
 ## Building
 
@@ -92,34 +62,14 @@ The Gradle wrapper downloads everything else, including that JDK and the Android
 ## Running
 
 ```shell
-./gradlew :app:run
+./gradlew :app:run                 # desktop application
+just run-loop                      # desktop application that updates itself from git
+./gradlew :android:assembleDebug   # android/build/outputs/apk/debug/android-debug.apk
+./gradlew :wear:assembleDebug      # wear/build/outputs/apk/debug/wear-debug.apk
 ```
 
-starts the desktop application.
-It reads the file that is set in the settings, which may also be given as the address of a git repository, see [Files](https://contextswitcher.github.io/koppter/files/).
-Without one, it reads `todo.txt` in the home directory if that file exists, and otherwise `todo.txt` in its data directory: `%APPDATA%\koppter` on Windows, `~/.local/share/koppter` on Linux ([decision 0025](docs/decisions/0025-locations-on-the-desktop-from-appdirs.md)).
-The directory `logs` in the data directory holds the log of the application, with what failed, such as a synchronization, and the messages of the git library: `koppter-0.log` and following, the highest number being the newest, at most three files of one megabyte.
-On Android, the log is in `Android/data/io.github.koppor.koppter/files/logs` of the shared storage, which a computer connected by USB shows, and warnings and errors go to logcat as well.
-*Share log* in the settings passes the end of the newest log file as text to another application, such as a mail program.
-A log can name the address of the git repository: look at it before passing it on.
-
-```shell
-just run-loop
-```
-
-runs the desktop application from the checkout and keeps it current; it needs [just](https://just.systems), and `just loop` does the same.
-It pulls, builds the application and starts it.
-The application then looks every half hour whether the repository has newer commits and, if so, shows *Restart to update* in its top bar.
-A click ends it with the exit code 55, on which the loop pulls, builds and starts it again; closing the window ends the loop.
-Without just, `scripts/run-loop.sh` or `scripts\run-loop.cmd` does the same.
-
-```shell
-./gradlew :android:assembleDebug
-```
-
-builds the Android application as `android/build/outputs/apk/debug/android-debug.apk`.
-`./gradlew :wear:assembleDebug` builds the watch application as `wear/build/outputs/apk/debug/wear-debug.apk`; the two talk to each other only if both are debug builds of the same computer or both come from a release, as they need the same signature.
-The workflows build the release variant, signed with a key that is a secret of the repository ([decision 0010](docs/decisions/0010-signing-key-as-repository-secret.md)): the build workflow publishes it as the artifact `koppter-android`, together with the watch application, and the daily release workflow attaches both to the release.
+The phone and the watch talk to each other only if both are debug builds of the same computer or both come from a release.
+[Files](https://contextswitcher.github.io/koppter/files/#where-the-desktop-application-looks) tells which file the application reads and where it writes its log; [Installing](https://contextswitcher.github.io/koppter/installing/#running-from-the-source) describes `just run-loop`.
 
 ## Project documents
 
@@ -133,7 +83,7 @@ The workflows build the release variant, signed with a key that is a secret of t
 | [docs/decisions](docs/decisions/README.md) | Architectural decisions as [MADR](https://adr.github.io/madr/) |
 | [CLAUDE.md](CLAUDE.md) | Conventions for development sessions with Claude Code |
 
-## Related work
+## Inspirations
 
 These projects served as models; [docs/related-work.md](docs/related-work.md) compares koppter with further applications.
 

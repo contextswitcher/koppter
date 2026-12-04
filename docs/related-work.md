@@ -2,7 +2,7 @@
 
 This document states the idea koppter started from and compares koppter with other applications: those that manage tasks in plain text files, and those that plan tasks into a calendar.
 It is filled one application at a time.
-The applications that served as models for parts of koppter are listed in the [README](https://github.com/contextswitcher/koppter/blob/main/README.md#related-work).
+The applications that served as models for parts of koppter are listed in the [README](https://github.com/contextswitcher/koppter/blob/main/README.md#inspirations).
 
 ## Idea and roadmap
 
@@ -16,7 +16,7 @@ The roadmap that followed from the idea, with its state:
 | Step | State |
 | --- | --- |
 | 1. Survey of the planning applications, as a table of features by tools | Begun: [SkedPal](#skedpal) feature by feature; [Planning applications](#planning-applications) lists the other tools, and [organizing.md](organizing.md#coming-from-skedpal) maps the terms of SkedPal |
-| 2. Survey of the todo.txt format: its variants and its tools | Begun: the [README](https://github.com/contextswitcher/koppter/blob/main/README.md#related-work), the comparisons below and [Applications still to compare](#applications-still-to-compare) |
+| 2. Survey of the todo.txt format: its variants and its tools | Begun: the [README](https://github.com/contextswitcher/koppter/blob/main/README.md#inspirations), the comparisons below and [Applications still to compare](#applications-still-to-compare) |
 | 3. What the todo.txt format offers for the features of step 1 | Done feature by feature, in the context of each [decision](decisions/README.md) on a tag; not as one table |
 | 4. Extensions of the format where needed | Done as tags and as files next to the `todo.txt` file; see [Extensions of the todo.txt format](format.md#extensions-of-the-todotxt-format) |
 | 5. Planning with calendars | Done; see [Planning](planning.md) and [Calendars](planning.md#calendars) |

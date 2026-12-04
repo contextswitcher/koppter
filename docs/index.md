@@ -13,7 +13,7 @@ It is an application for Android and for Windows, Linux and macOS desktops.
 This line is a task of priority A with the context *phone*, the project *Health* and a due date.
 The notation is the [todo.txt format](https://github.com/todotxt/todo.txt): the file is read and changed with any text editor, and other tools for the format work on the same file.
 
-## Overview
+## Task list
 
 The task list with the filter panel.
 The field above the list searches the text of the tasks.
@@ -22,6 +22,8 @@ An address of the web in the text of a task is a link that opens in the browser.
 A long address is cut after 50 characters; the whole one appears when the pointer of the mouse rests on it, and the edit dialog shows it as well.
 
 ![Task list with the filter panel on the left](screenshots/list.png)
+
+## Filter
 
 The filter panel offers priorities, projects, contexts and hashtags as the labels that the tasks carry.
 The field *Search…* at the end of the title of the projects, the contexts and the hashtags narrows the labels of that kind to those that contain the typed text.
@@ -33,6 +35,8 @@ The filter and the view are kept on the device: after a restart, the application
 A click moves a label to the selected ones beside the title; here, the list shows the tasks of the projects *GarageSale* or *Work* that have the context *phone*.
 
 ![Task list filtered by two projects and a context](screenshots/filter.png)
+
+## Board
 
 The board with one column per priority, while a task is dragged from column B to column A.
 
@@ -46,6 +50,8 @@ The board with [columns defined by filters](views.md#board): *Now* is `due:<=tod
 
 ![Board with the columns Now, Waiting, This week and Important](screenshots/board-filter.png)
 
+## Overview of the contexts
+
 The overview tells how each context is doing: red if a task is overdue, yellow if one is due today.
 
 ![Overview with one tile per context](screenshots/overview.png)
@@ -54,6 +60,8 @@ A click on a context shows its tasks, the most urgent first; the bar of a task f
 
 ![Tasks of a context with bars that show their urgency](screenshots/overview-context.png)
 
+## Plan
+
 *Plan* with the time maps, the time maps of contexts and the barriers; the calendar icons of the tasks tell the state of their plan.
 
 ![Plan dialog with time maps and barriers](screenshots/plan.png)
@@ -61,6 +69,8 @@ A click on a context shows its tasks, the most urgent first; the bar of a task f
 A click on a time map shows it on a week, with its name and dates: green times are for planning, yellow and red ones only for a task that would otherwise be late, black ones for the tasks of that map alone.
 
 ![Time map painted green, yellow and red](screenshots/time-map.png)
+
+## Edit dialog
 
 The edit dialog: the description without metadata at the top, the metadata below, then the note, the resulting line of the `todo.txt` file, and the date the task was added according to the git history.
 The line can be edited as text as well: the fields follow what is typed there.
@@ -71,6 +81,8 @@ The link to a page that OneNote copies, pasted into the note, becomes a list of 
 
 ![Edit dialog of a task](screenshots/edit.png)
 
+## Dates, times and durations
+
 A date, a time, a duration and a recurrence are typed or chosen: the button of a field opens a calendar, a clock face, two wheels for hours and minutes, or two wheels for the amount and the unit of the interval.
 
 ![Clock face that chooses the due time](screenshots/time-picker.png)
@@ -79,19 +91,27 @@ A date, a time, a duration and a recurrence are typed or chosen: the button of a
 
 ![Wheels that choose the recurrence](screenshots/recurrence-picker.png)
 
+## Settings
+
 The settings, with the board columns by filter and the public SSH key for the git repository.
 
 ![Settings dialog](screenshots/settings.png)
 
+## Scheduled tasks
+
 The editor of the scheduled tasks tells for each entry on which day it adds its task next.
 
 ![Editor of the scheduled tasks](screenshots/schedule.png)
+
+## Narrow window
 
 In a narrow window, as on a phone, the filter panel is a drawer.
 On Android, the back gesture closes the drawer, then returns from another view to the list, and from the list warns first: a second back leaves the application.
 The button with the plus opens the dialog of a new task, with the cursor in the description.
 
 ![Task list in a narrow window](screenshots/narrow.png)
+
+## Colors
 
 The colors are those of the palette [Nord](https://www.nordtheme.com/) or [Everforest](https://github.com/sainnhe/everforest), light or dark; the settings choose, and by default the application follows the system ([decision 0015](decisions/0015-colors-from-published-palettes.md)).
 The screenshots above show Nord in its light variant.

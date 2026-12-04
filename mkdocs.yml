@@ -7,6 +7,7 @@ theme:
   logo: logo.svg
   favicon: logo.svg
   features:
+    - navigation.tabs
     - navigation.sections
     - navigation.top
     - search.highlight
@@ -33,7 +34,7 @@ exclude_docs: |
 validation:
   anchors: warn
 nav:
-  - Home: index.md
+  - Overview: index.md
   - Installing: installing.md
   - Using koppter:
       - views.md

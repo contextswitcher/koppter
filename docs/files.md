@@ -34,6 +34,18 @@ The dialogs are those of the platform, shown through [FileKit](https://github.co
 
 A file in OneDrive, or in another storage service, is used through the platform ([decision 0011](decisions/0011-onedrive-through-the-platform.md)): on Android, choose it with *Choose file*, or its folder with *Choose folder*, in the settings; on the desktop, choose it in the synchronized folder.
 
+## Where the desktop application looks
+
+The desktop application reads the file that is set in the settings, which may also be given as the address of a git repository, see [Files](#files).
+Without one, it reads `todo.txt` in the home directory if that file exists, and otherwise `todo.txt` in its data directory: `%APPDATA%\koppter` on Windows, `~/.local/share/koppter` on Linux ([decision 0025](decisions/0025-locations-on-the-desktop-from-appdirs.md)).
+
+## Log
+
+The directory `logs` in the data directory holds the log of the application, with what failed, such as a synchronization, and the messages of the git library: `koppter-0.log` and following, the highest number being the newest, at most three files of one megabyte.
+On Android, the log is in `Android/data/io.github.koppor.koppter/files/logs` of the shared storage, which a computer connected by USB shows, and warnings and errors go to logcat as well.
+*Share log* in the settings passes the end of the newest log file as text to another application, such as a mail program.
+A log can name the address of the git repository: look at it before passing it on.
+
 ## Archive of completed tasks
 
 A completed task stays in the `todo.txt` file for a week, so that a comparison of two versions of the file shows what was done lately.

@@ -16,3 +16,11 @@ The Android application shows *Update* in its top bar when there is a newer rele
 A watch has neither a browser nor a file manager: its file is installed from a computer with `adb install koppter-wear-<date>.apk`, after *ADB debugging* and *Wireless debugging* were switched on in the developer options of the watch and the computer was paired with `adb pair` and connected with `adb connect`.
 The desktop packages bring their own Java runtime.
 They are not signed: Windows and macOS warn before they open them, and macOS opens the application only after it is allowed under *Privacy & Security* in the system settings.
+
+## Running from the source
+
+In a clone of the repository, `just run-loop` runs the desktop application from the checkout and keeps it current; it needs [just](https://just.systems), and `just loop` does the same.
+It pulls, builds the application and starts it.
+The application then looks every half hour whether the repository has newer commits and, if so, shows *Restart to update* in its top bar.
+A click ends it with the exit code 55, on which the loop pulls, builds and starts it again; closing the window ends the loop.
+Without just, `scripts/run-loop.sh` or `scripts\run-loop.cmd` does the same.
