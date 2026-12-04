@@ -206,6 +206,41 @@ An interface for the terminal is not planned either.
 Against it stand a second interface to keep in step and the start of a Java virtual machine, which takes about a second.
 Keys that act on a marked task of the list, and undo, would give the desktop application most of what tuxedo offers at the keyboard.
 
+## Super Productivity
+
+[Super Productivity](https://github.com/super-productivity/super-productivity) is a task manager, time tracker and planner of the day under the MIT license, for the desktop, the phones and the browser.
+Its data lie in its own store, not in a text file, and it plans the tasks of a day into the free time around fixed events, in a simpler way than koppter.
+The comparison follows its README and the pages of its documentation in the repository of December 2026: the column for Super Productivity states what these pages say, and Super Productivity itself has not been tried for this document.
+
+| Aspect | Super Productivity, according to its pages | koppter |
+| --- | --- | --- |
+| Platforms | Linux, macOS, Windows, Android, iOS and the browser | Android, Wear OS, and Windows, Linux and macOS desktops; no iOS and no web application |
+| Price | Free and open source | Free and open source |
+| Data | The store of the application on the device; an export and the automatic backups are files of JSON that restore the whole state | The `todo.txt` file and the files next to it |
+| Synchronization | SuperSync, its own service, which can be hosted, Dropbox, WebDAV or a local file; changes of two devices are merged field by field, else the newer one wins | git, a folder of the device, or a storage service through the platform; lines are merged three ways |
+| Capture | The line that adds a task, with `#tag`, `+project`, an estimate such as `1h`, `@` for a date or a recurrence, `!` for a deadline and `p1` to `p3`; links `superproductivity://`; a share extension | The line and the dialog that add a task, with the notation of todo.txt and dates in words; links `koppter://new`; sharing on Android |
+| Outline | Tasks below a task, projects and tags | No task below a task; projects and contexts have levels; the note of a task holds a checklist |
+| Plan of the day | Today's tasks are chosen in the planner; on the schedule, a task without a time flows in the order of the list into the free time of the work hours, around tasks with a time, events, the lunch break and repeating tasks, for up to 30 days | *Plan* gives each task times by priority, due date, duration, time map, limits, barrier and dependencies, up to the barrier |
+| Times of the week | One work day with a start, an end and a lunch break | Time maps with four kinds of times, per project, context or task |
+| Deadline | A day by which a task is finished, marked on the schedule; the schedule does not plan towards it | `deadline:` next to `due:`, read by the plan and by the state icon |
+| Recurrence | Daily, weekly, monthly or yearly, or after completion; dates skipped; a pause; the tasks below it as a template | `rec:` after completion; `ice_recur.txt` by the calendar; a schedule pauses while its line is a comment |
+| Calendar | Events from iCalendar addresses, Google Calendar and CalDAV; the to-dos of CalDAV as tasks, in both directions if wanted | Calendars published as iCalendar files and the calendar of Outlook; writes the plan to `calendar.ics` and into Outlook |
+| Time spent | Tracked per task and per day; time sheets, work summaries and work logs sent to Jira, GitLab, OpenProject or Redmine | `spent:` per task, and `timelog.txt` with a line per stretch of work |
+| Focus | Pomodoro, Flowtime and countdown sessions, a break reminder, a reminder when idle, and a small window with the running task on the desktop | *Start* and *Stop*, *Away*, and a bar above every view |
+| Issue trackers | Jira, GitHub, GitLab, Gitea, OpenProject, Linear, ClickUp, Redmine, Trello, Nextcloud Deck and Azure DevOps import the issues assigned to the user | None; tags lead to a task of ContextSwitcher, an item of Outlook and a page of OneNote |
+| Boards | Kanban and Eisenhower matrix built in, others defined by the user | Board columns by filter expressions |
+| Completed tasks | Moved to an archive in the store | In the file for a week, then in `done.txt` |
+| Undo | A deleted task is restored for 30 days | None; in a git repository, the history holds each change |
+| Assistants | A local MCP endpoint of the desktop application reads and adds tasks; SuperSync takes tasks from assistants in the cloud | A [skill](skills.md) that tells an agent how to write tasks into the file |
+| Extensions | Plugins and themes | None |
+| Widget and watch | A widget on Android with the inbox | A widget on Android; an application and a tile for Wear OS |
+
+The two applications plan a day in a similar way: tasks with a time stay, the others fill the free time in order of the list.
+Super Productivity stops there and leaves the choice and the order of the tasks to the user, while koppter chooses and orders them by priority, due date, time maps and limits over weeks.
+What koppter does not have and Super Productivity has is, in the order of its use to someone who has koppter already: undo, tasks below a task, a focus timer with break reminders, the issues of the issue trackers as tasks, time sheets from the time spent, a small window with the running task on the desktop, plugins, and applications for iOS and the web.
+Undo, tasks below a task and the small window are named by the comparisons with [SkedPal](#what-koppter-lacks) and [tuxedo](#tuxedo) as well.
+None of these is planned yet.
+
 ## Planning applications
 
 These applications put tasks into a calendar.
@@ -216,6 +251,7 @@ Each line states what the linked page says; none of them except SkedPal has been
 | [SkedPal](https://www.skedpal.com/) | Its own store; an integration with Asana | Automatic, from goals, preferences and constraints | Synchronizes with the calendars of Microsoft, Google and iCloud |
 | [Mitra](https://github.com/a11delavar/mitra) | Its own database on the server of the user; AGPL-3.0 | By hand: a task with a due date and an estimate is dragged into the week | Its own, or synchronized in both directions with CalDAV, Google Calendar, Apple Calendar, Notion, Todoist and Tempo |
 | [TimeFinder](https://www.heise.de/tests/Planungshelfer-TimeFinder-fuer-Mac-iPhone-und-iPad-im-Test-11310515.html) for Mac, iPhone and iPad, according to the open part of the review by heise of June 2026 | A list beside the day | By hand: a task dragged onto the day becomes an appointment; a longer appointment moves the later tasks of the day | The appointments of the day are shown next to the tasks |
+| [Super Productivity](https://github.com/super-productivity/super-productivity) | Its own store on the device; MIT; see [above](#super-productivity) | Semi-automatic: today's tasks are chosen by hand and flow in the order of the list into the free time of the work hours | iCalendar addresses, Google Calendar and CalDAV, read |
 | [Taskline](https://alternativeto.net/software/taskline/about/) for Windows, according to AlternativeTo; commercial | The tasks of Outlook | Automatic | The calendar of Outlook |
 | koppter | The `todo.txt` file | Automatic, from priority, duration, time maps, barriers, limits and dependencies | Reads calendars published as iCalendar files and the calendar of Outlook; writes the plan to `calendar.txt` and `calendar.ics` and, on Windows, into the calendar of Outlook |
 
