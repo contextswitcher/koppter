@@ -4,6 +4,7 @@ repo_url: https://github.com/contextswitcher/koppter
 edit_uri: edit/experimental/docs/
 theme:
   name: material
+  custom_dir: overrides
   logo: logo.svg
   favicon: logo.svg
   features:
@@ -22,6 +23,8 @@ theme:
       toggle:
         icon: material/brightness-4
         name: Light mode
+extra_css:
+  - stylesheets/header.css
 markdown_extensions:
   - tables
   - toc:
