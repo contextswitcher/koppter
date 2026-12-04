@@ -151,6 +151,24 @@ jobs:
           echo "$unknown"
           test -z "$unknown"
 
+  prose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Vale exits with 1 on an error only; the style reports warnings, so any line of output fails the job.
+      - name: Check the prose of the documentation
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/vale.tar.gz" \
+            https://github.com/errata-ai/vale/releases/download/v3.9.1/vale_3.9.1_Linux_64-bit.tar.gz
+          echo "fbc2eb47d0b8c50220ed1a2c5c611fbe0904ed567d638143d482016a18fd2db0  $RUNNER_TEMP/vale.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/vale.tar.gz" -C "$RUNNER_TEMP" vale
+          "$RUNNER_TEMP/vale" sync
+          findings=$("$RUNNER_TEMP/vale" --output=line README.md docs/*.md docs/marketing)
+          echo "$findings"
+          test -z "$findings"
+
   markdown:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -162,7 +180,7 @@ jobs:
   # Dependabot's pull requests are merged once every check passed; the condition on the actor keeps out a push by anybody else to such a branch.
   dependabot-merge:
     if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
-    needs: [build, package, changelog, decisions, spelling, markdown, workflows]
+    needs: [build, package, changelog, decisions, spelling, prose, markdown, workflows]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

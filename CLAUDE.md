@@ -26,6 +26,8 @@
 * Documentation: the pages in `docs/` are a site of MkDocs Material (`mkdocs.yml`), published on GitHub Pages from `main`.
   A user-visible change updates its page there; the README only presents koppter with screenshots and links to the pages.
   Check: `mkdocs build --strict` with `mkdocs-material` installed.
+* Prose: Vale with the Google style (`.vale.ini`) checks the README and the pages of `docs/`; terms it does not know go into `.vale/styles/config/vocabularies/koppter/accept.txt`.
+  Check: `vale sync && vale README.md docs/*.md docs/marketing` prints nothing.
 * Markdown: one sentence per line.
   Check: `npx markdownlint-cli2`.
 * Spelling: `typos` (configuration in `.typos.toml`), and `aspell` for the Markdown files in American English.

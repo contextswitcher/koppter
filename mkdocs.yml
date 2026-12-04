@@ -43,6 +43,7 @@ nav:
       - views.md
       - format.md
       - files.md
+      - synchronization.md
       - configuration.md
       - planning.md
       - family-calendar.md

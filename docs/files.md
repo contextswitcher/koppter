@@ -1,6 +1,4 @@
-# Files and synchronization
-
-## Files
+# Files
 
 | File | Content |
 | --- | --- |
@@ -14,29 +12,19 @@
 | `calendar.ics` | The plan as tentative events, for import into a calendar program |
 | `calendar-sideline.txt` | The [events of the calendars](planning.md#calendars) that were put on the sideline one by one, by their UID |
 
-If these files lie in a git repository, the application commits every change and synchronizes with the remote repository.
-Changes of two devices are merged without a conflict to resolve: `todo.txt`, `ice_recur.txt`, `done.txt` and `calendar-sideline.txt` line by line, where a line that both devices changed differently is kept in both versions, and of two plans the one made last is taken.
-A note or `koppter.yml` that two devices changed at the same place stops the synchronization, which then names the file.
-This holds for the synchronization of the application; a `git pull` on the command line merges as git does.
-A repository that is not cloned yet is given by its address, such as `git@github.com:user/todo.git`, in the field for the file in the settings: the application clones it into its own directory and uses the `todo.txt` file of the clone.
-*Clone*, below the field, does that, closes the settings and shows the tasks of the repository; it writes nothing that stood in the settings.
-*Choose file* and *Choose folder* do the same with a file and with the `todo.txt` file of a folder: the settings close and show its tasks.
-On the desktop, it uses the SSH configuration of the user for that; on Android, the key that the settings show.
-A click on that key copies it.
-With the address of a repository of GitHub, GitLab or Codeberg in the field, the button below the key copies the key and opens the page of the repository that adds a deploy key: paste the key there and allow write access, as the text below the button describes.
-The address of a page of the repository on one of these servers, such as `https://github.com/user/todo` or `https://codeberg.org/user/todo`, is taken as well: pasted into the field, it becomes the address for SSH.
-The repository of a shared list has a key of its own on Android, as a server such as GitHub accepts a deploy key for one repository only ([decision 0061](decisions/0061-key-per-repository-of-a-shared-list.md)): with its address in the field for a shared repository, the button below that field copies its key and opens the page that adds it.
-Other servers, such as one of GitLab of its own, work with their address for SSH, such as `git@git.example.org:user/todo.git`; the key is added there by hand.
-With an address in the field, *Check connection* tells whether the server is reached and lets the device read the repository, without cloning it; if not, it shows the reason.
+If these files lie in a git repository, the application commits every change and [synchronizes with the remote repository](synchronization.md).
+
+## Choosing the file
+
+*Choose file* and *Choose folder* in the settings open a file or the `todo.txt` file of a folder; the settings close and show its tasks.
 On Android, a file chosen with *Choose file* is opened alone, as the document picker gives no access to the files next to it; a folder chosen with *Choose folder* has them.
 On the desktop, *Choose folder* takes the `todo.txt` file of the folder, also where there is none yet: a folder that is the clone of a git repository is committed and synchronized.
 The dialogs are those of the platform, shown through [FileKit](https://github.com/vinceglb/FileKit) ([decision 0036](decisions/0036-file-dialogs-and-document-access-through-filekit.md)).
-
-A file in OneDrive, or in another storage service, is used through the platform ([decision 0011](decisions/0011-onedrive-through-the-platform.md)): on Android, choose it with *Choose file*, or its folder with *Choose folder*, in the settings; on the desktop, choose it in the synchronized folder.
+A file in OneDrive or in another storage service is chosen in the same way, see [Synchronization](synchronization.md#onedrive-and-other-storage-services).
 
 ## File location on the desktop
 
-The desktop application reads the file that is set in the settings, which may also be given as the address of a git repository, see [Files](#files).
+The desktop application reads the file that is set in the settings, which may also be given as the address of a git repository, see [Cloning a repository](synchronization.md#cloning-a-repository).
 Without one, it reads `todo.txt` in the home directory if that file exists, and otherwise `todo.txt` in its data directory: `%APPDATA%\koppter` on Windows, `~/.local/share/koppter` on Linux ([decision 0025](decisions/0025-locations-on-the-desktop-from-appdirs.md)).
 
 ## Log

@@ -97,14 +97,14 @@ Nothing is scheduled until the entry is saved, which writes it to `ice_recur.txt
 | `weekly ; day Monday - (B) Plan the week` | every Monday |
 | `weekly ; day Friday, Sunday - Empty the bins` | every Friday and Sunday |
 | `@2026-11-02 weekly 2 ; day Thursday - Put out the paper bin` | every second Thursday, counted from the week of 2026-11-02 |
-| `monthly ; day_of_month 1, 15 - Check the account` | on the 1st and the 15th of every month |
+| `monthly ; day_of_month 1, 15 - Check the account` | on day 1 and day 15 of every month |
 | `monthly ; day_of_month -1 - Send the time sheet` | on the last day of every month |
 | `monthly ; day_of_week Friday => -1 - Back up the photos` | on the last Friday of every month |
 | `monthly ; day_of_week Tuesday => 1, 3 - Team meeting` | on the first and the third Tuesday of every month |
 | `@2026-03-01 monthly 3 - Read the meters` | every three months on the day of the start date: 1 March, 1 June, … |
 | `@2026-01-04 yearly - Renew the membership` | every year on 4 January |
-| `yearly ; month_of_year March, September - Change the tires` | on the 1st of March and of September |
-| `@2026-06-01 @@2026-08-31 daily - Water the garden` | every day from 1 June to 31 August 2026 |
+| `yearly ; month_of_year March, September - Change the tires` | on March 1 and September 1 |
+| `@2026-06-01 @@2026-08-31 daily - Water the garden` | every day from June 1 to August 31, 2026 |
 
 * The timing starts with `daily`, `weekly`, `monthly` or `yearly`, optionally followed by an interval: `weekly 2` is every second week.
 * Further restrictions follow, each separated by ` ; ` with a blank on both sides: `day`, `day_of_month`, `day_of_week`, `day_of_year`, `month_of_year`.
@@ -174,7 +174,7 @@ The receipt of the van:
 
 The description in the dialog of a task may name its dates in words instead of tags; the dialog marks these words.
 `Write the report next week` is written as `Write the report t:2026-11-16 due:2026-11-22`.
-The phrases are those that [SkedPal](https://docs.skedpal.com/planning/setting-a-plan-for-a-task) reads in the title of a task; the examples are typed on Friday, 13 November 2026.
+The phrases are those that [SkedPal](https://docs.skedpal.com/planning/setting-a-plan-for-a-task) reads in the title of a task; the examples are typed on Friday, November 13, 2026.
 
 | Typed at the end of the text | Written |
 | --- | --- |
@@ -195,7 +195,7 @@ The phrases are those that [SkedPal](https://docs.skedpal.com/planning/setting-a
 * A day is `today`, `tomorrow`, a weekday, a day of a month such as `Sep 15`, `15 Sep` or `September 15th`, or a date such as `2026-12-24`.
 * A weekday or a day of a month is the first such day from today on; a week runs from Monday to Sunday.
 * The phrase stands at the end of the text; projects, contexts, hashtags and tags may follow it: `Buy milk tomorrow @shop`.
-* While typing, the dialog shows the line that will be written.
+* While typing, the dialog shows the line that it writes.
   If words are not meant as a date, end the description with a full stop: `Buy tickets for the weekend.` stays as it is.
 * A `due:`, `t:`, `at:` or `dueby:` tag that is typed as well stays.
 * The phrases are English.

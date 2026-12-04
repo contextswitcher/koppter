@@ -37,8 +37,8 @@ For the description of the repository and for a listing, which allow about 80 ch
 | A due date that would be missed comes before a higher priority | [Planning](../planning.md) |
 | You say when you do which kind of work | Time maps, budgets and minimums in [Planning](../planning.md) |
 | You can read what the planner did | `calendar.txt` and one commit per plan in [Planning](../planning.md) |
-| Phone and desktop stay in step without a service | [Files](../files.md#files) |
-| It works without a connection and without an account | [Files](../files.md#files) |
+| Phone and desktop stay in step without a service | [Synchronization](../synchronization.md) |
+| It works without a connection and without an account | [Files](../files.md), [Synchronization](../synchronization.md) |
 | It covers Getting Things Done | [Getting Things Done](../getting-things-done.md) |
 | Agents and scripts can write your tasks | [Skills for agents](../skills.md), [Checking a file](../files.md#checking-a-file) |
 | A family shares one calendar of tasks | [Family calendar](../family-calendar.md) |

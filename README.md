@@ -87,14 +87,14 @@ The phone and the watch talk to each other only if both are debug builds of the 
 
 These projects served as models; [docs/related-work.md](docs/related-work.md) compares koppter with further applications.
 
-* [todo.txt-cli](https://github.com/todotxt/todo.txt-cli) — `todo.sh`, the command line of the format.
+* [todo.txt-cli](https://github.com/todotxt/todo.txt-cli): `todo.sh`, the command line of the format.
   Its [add-on directory](https://github.com/todotxt/todo.txt-cli/wiki/Todo.sh-Add-on-Directory) is the source of `note`, `top` and `ice_recur` and lists more that this application does not cover, such as [gimme](https://github.com/todotxt/todo.txt-cli/wiki/Todo.sh-Add-on-Directory#gimme-select-a-task-at-random-based-on-criteria), which selects a task at random.
-* [Sleek](https://github.com/ransome1/sleek) — desktop todo.txt manager; model for the label style and the edit dialog.
-* [mindstream](https://github.com/xuhcc/mindstream) — model for the label placement in the list.
-* [Web Todo.txt](https://github.com/EpocDotFr/webtodotxt) — model for the filter panel.
-* [Simpletask](https://github.com/cdelahousse/simpletask-android) — Android todo.txt app with file-based synchronization.
-* [topydo](https://github.com/topydo/topydo) — model for the Kanban columns.
-* [tuxedo](https://github.com/webstonehq/tuxedo) — todo.txt manager for the terminal; source of the colors Muted Slate, Dawn and Matrix.
+* [Sleek](https://github.com/ransome1/sleek): desktop todo.txt manager; model for the label style and the edit dialog.
+* [mindstream](https://github.com/xuhcc/mindstream): model for the label placement in the list.
+* [Web Todo.txt](https://github.com/EpocDotFr/webtodotxt): model for the filter panel.
+* [Simpletask](https://github.com/cdelahousse/simpletask-android): Android todo.txt app with file-based synchronization.
+* [topydo](https://github.com/topydo/topydo): model for the Kanban columns.
+* [tuxedo](https://github.com/webstonehq/tuxedo): todo.txt manager for the terminal; source of the colors Muted Slate, Dawn and Matrix.
 
 ## License
 
