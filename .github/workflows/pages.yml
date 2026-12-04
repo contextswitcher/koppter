@@ -11,6 +11,11 @@ on:
     workflows: [Daily release]
     types: [completed]
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: Publish the site of this branch; the environment github-pages has to allow the branch
+        type: boolean
+        default: false
 
 concurrency:
   group: pages-${{ github.ref }}
@@ -39,7 +44,7 @@ jobs:
 
   deploy:
     needs: build
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || inputs.deploy
     runs-on: ubuntu-latest
     permissions:
       pages: write
