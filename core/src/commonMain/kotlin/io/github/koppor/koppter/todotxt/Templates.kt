@@ -1,5 +1,9 @@
 package io.github.koppor.koppter.todotxt
 
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
+
 /** The file next to todo.txt that holds the templates of tasks. */
 const val TEMPLATES_FILE = "templates.txt"
 
@@ -46,6 +50,16 @@ fun parseTemplates(text: String): List<Template> {
             TemplateTask(line, note.joinToString("\n") { it.removePrefix(indent) }.trim('\n').let { if (it.isEmpty()) it else "$it\n" })
         })
     }
+}
+
+private val PLACEHOLDER = Regex("\\{(today|due)(?:([+-]\\d+)([dw]))?}")
+
+/** The text with `{today}` and `{due}` replaced by the date, each with days or weeks added as in `{today+1w}` or `{due-2d}`; other braces stay. */
+// [impl->dsn~templates~1]
+fun fillDates(text: String, today: LocalDate, due: LocalDate): String = PLACEHOLDER.replace(text) { match ->
+    val (name, count, unit) = match.destructured
+    val date = if (name == "today") today else due
+    if (count.isEmpty()) date.toString() else date.plus(count.toInt() * (if (unit == "w") 7 else 1), DateTimeUnit.DAY).toString()
 }
 
 /** An item of a Markdown task list in a note: its line, whether it is checked, and its text. */

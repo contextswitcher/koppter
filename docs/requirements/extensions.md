@@ -966,7 +966,7 @@ It opens a dialog that lists the templates with the descriptions of their tasks,
 Without `templates.txt`, the dialog says where the templates are kept and shows an example.
 *Add* adds all tasks of the template in one change `Add template: <name>`, each with the chosen `due:` and `dueby:` in place of its own, and each note in a file of its own with a new name.
 *Cancel*, Esc, a click beside the dialog and back close it without a change.
-A date of a template relative to the due date is not supported.
+In the tasks and their notes, `{due}` becomes the chosen due date, or today without one, and `{today}` today; `+` or `-` with a number of days `d` or weeks `w`, as in `{today+1w}` or `{due-2d}`, adds or subtracts them, so that `t:{due} due:{due}` is a task to be done on the chosen day.
 
 Covers:
 

@@ -1,5 +1,6 @@
 package io.github.koppor.koppter.todotxt
 
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -83,5 +84,17 @@ class TemplatesTest {
         assertEquals("Before\n- [x] towel\n  * [x] goggles\n- [] not an item\n", toggleItem(note, 1))
         assertEquals("Before\n- [ ] towel\n  * [ ] goggles\n- [] not an item\n", toggleItem(note, 2))
         assertEquals(note, toggleItem(note, 0))
+    }
+
+    // [utest->dsn~templates~1]
+    @Test
+    fun theDatesOfATemplateAreRelativeToTodayOrTheDueDate() {
+        val today = LocalDate(2026, 12, 4)
+        val due = LocalDate(2026, 12, 31)
+        assertEquals(
+            "(B) Catch the train t:2026-12-31 due:2026-12-31 deadline:2026-12-11 exp:2027-01-02 {other}",
+            fillDates("(B) Catch the train t:{due} due:{due} deadline:{today+1w} exp:{due+2d} {other}", today, due),
+        )
+        assertEquals("t:2026-11-30", fillDates("t:{today-4d}", today, due))
     }
 }

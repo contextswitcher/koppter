@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Calendar Versioning](https://calver.org/) with the scheme `YYYY-0M-0D`.
 
+## [Unreleased]
+
+### Added
+
+- In `templates.txt`, `{due}` stands for the chosen due date and `{today}` for today, with weeks or days added as in `{today+1w}`; the example has a task that starts and is due on the chosen day.
+
 ## [2026-12-03] - 2026-12-03
 
 ### Added

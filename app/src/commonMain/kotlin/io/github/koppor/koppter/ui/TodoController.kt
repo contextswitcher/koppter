@@ -67,6 +67,7 @@ import io.github.koppor.koppter.todotxt.ICE_RECUR_FILE
 import io.github.koppor.koppter.todotxt.TEMPLATES_FILE
 import io.github.koppor.koppter.todotxt.Template
 import io.github.koppor.koppter.todotxt.parseTemplates
+import io.github.koppor.koppter.todotxt.fillDates
 import io.github.koppor.koppter.todotxt.checklist
 import io.github.koppor.koppter.todotxt.Archived
 import io.github.koppor.koppter.todotxt.archive
@@ -1647,7 +1648,9 @@ class TodoController(
     // [impl->dsn~templates~1]
     fun addTemplate(template: Template, due: LocalDate?, by: String?) {
         val names = mutableSetOf<String>()
-        val tasks = template.tasks.map { (line, note) ->
+        val tasks = template.tasks.map { (written, text) ->
+            val line = fillDates(written, today(), due ?: today())
+            val note = fillDates(text, today(), due ?: today())
             val parsed = Task.parse(line)
             var task = parsed.withTag(Task.DUE, due?.toString() ?: parsed.tag(Task.DUE)).withTag(Task.BY, by ?: parsed.tag(Task.BY))
             if (note.isNotEmpty()) {
