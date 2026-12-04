@@ -29,6 +29,7 @@
 * Prose: Vale with the Google style (`.vale.ini`) checks the README and the pages of `docs/`; terms it does not know go into `.vale/styles/config/vocabularies/koppter/accept.txt`.
   Check: `vale sync && vale README.md docs/*.md docs/marketing` prints nothing.
 * Markdown: one sentence per line.
+  As the lines of a paragraph render as one block, a paragraph holds one topic and rarely more than five sentences.
   Check: `npx markdownlint-cli2`.
 * Spelling: `typos` (configuration in `.typos.toml`), and `aspell` for the Markdown files in American English.
   A name or term that it does not know goes into `.aspell.en.pws`, whose first line states the number of words.

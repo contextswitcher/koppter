@@ -5,6 +5,8 @@ edit_uri: edit/experimental/docs/
 theme:
   name: material
   custom_dir: overrides
+  # The fonts come with the site, see stylesheets/fonts.css.
+  font: false
   logo: logo.svg
   favicon: logo.svg
   features:
@@ -24,6 +26,7 @@ theme:
         icon: material/brightness-4
         name: Light mode
 extra_css:
+  - stylesheets/fonts.css
   - stylesheets/header.css
 markdown_extensions:
   - tables

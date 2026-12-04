@@ -20,6 +20,7 @@ The notation is the [todo.txt format](https://github.com/todotxt/todo.txt): the 
 The task list with the filter panel.
 The field above the list searches the text of the tasks.
 Projects, contexts, tags and the priority are labels at the right of each task: in the line of its description where both fit, above it otherwise.
+
 An address of the web in the text of a task is a link that opens in the browser.
 A long address is cut after 50 characters; the whole one appears when the pointer of the mouse rests on it, and the edit dialog shows it as well.
 The path of a folder or file, such as `C:\Users\me\Projects` or `/home/me/projects`, is a link as well, which opens it in the file manager on the desktop; a path ends at a blank.
@@ -34,8 +35,10 @@ The filter panel offers priorities, projects, contexts and hashtags as the label
 The field *Search…* at the end of the title of the projects, the contexts and the hashtags narrows the labels of that kind to those that contain the typed text.
 Where the text finds labels of another kind as well, the line below the field names them, and its button *Search there too* searches them there as well.
 The handle at the right edge of the panel changes its width.
+
 A right click on a project, a context or a hashtag there, or a long press on a touch screen, offers *Hide these tasks*: the tasks with that label are left out, such as those of an import that carry `#import`, until the label, which then stands after *not*, is clicked.
 *Rename…* in the same menu gives the label another name in all tasks, the completed ones and the scheduled tasks included; a project or a context below it follows, and so do the [links](configuration.md#links-of-projects-and-contexts) and the [contexts of projects](configuration.md#contexts-of-projects); the limits and board columns of `koppter.yml` are changed by hand.
+
 The filter and the view are kept on the device: after a restart, the application shows what it showed before.
 A click moves a label to the selected ones beside the title; here, the list shows the tasks of the projects *GarageSale* or *Work* that have the context *phone*.
 
@@ -108,6 +111,7 @@ Details: [Recurring tasks](format.md#recurring-tasks).
 The edit dialog: the description without metadata at the top, the metadata below, then the note, the resulting line of the `todo.txt` file, and the date the task was added according to the git history.
 The line can be edited as text as well: the fields follow what is typed there.
 The dialog offers all known projects, contexts and hashtags, and typing into *Add project* and the like narrows them.
+
 With a mouse, the handle at its right edge makes the dialog wider or narrower; the width is kept.
 The calendar of the deadline has the button *Use due date*.
 The link to a page that OneNote copies, pasted into the note, becomes a list of two Markdown links: *OneNote Desktop* and *OneNote Web*.

@@ -18,8 +18,10 @@ The address of a page of the repository on GitHub, GitLab or Codeberg, such as `
 The desktop application uses the SSH configuration of the user; the Android application uses the key that the settings show.
 A click on that key copies it.
 With the address of a repository of GitHub, GitLab or Codeberg in the field, the button below the key copies the key and opens the page of the repository that adds a deploy key: paste the key there and allow write access, as the text below the button describes.
+
 The repository of a shared list has a key of its own on Android, as a server such as GitHub accepts a deploy key for one repository only ([decision 0061](decisions/0061-key-per-repository-of-a-shared-list.md)): with its address in the field for a shared repository, the button below that field copies its key and opens the page that adds it.
 Other servers, such as one of GitLab of its own, work with their address for SSH, such as `git@git.example.org:user/todo.git`; the key is added there by hand.
+
 With an address in the field, *Check connection* tells whether the server is reached and lets the device read the repository, without cloning it; if not, it shows the reason.
 
 ## OneDrive and other storage services

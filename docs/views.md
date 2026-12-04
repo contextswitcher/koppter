@@ -5,6 +5,7 @@
 The list shows the open tasks first, and among them the overdue ones: those whose due date has passed.
 Without groups, the overdue tasks stand below the heading *Overdue*, the other open ones below *Next* and the completed ones below *Done*; within a group, a line separates the overdue tasks from the others.
 Each of these parts is ordered by priority, then by due date and due time, then by the position of the lines in the file.
+
 A task is moved by dragging it with the mouse, or with the finger after a long press, or one step at a time with the two arrows at its right.
 A line shows where a dragged task would be put.
 
@@ -19,6 +20,7 @@ A line shows where a dragged task would be put.
 
 A click with the right mouse button on a task, or a click on the label of its due date, opens a menu that moves the due date to today, tomorrow, this weekend, in three days, next weekend, in two weeks or in a month, or removes it; a weekend stands for its Sunday.
 For a recurring task, the menu ends with [*Skip this time*](format.md#skipping-an-occurrence).
+
 The edit dialog offers the same days as chips above the due date, which is the way to them on a phone for a task without a due date.
 A weekend and a week end on their Sunday.
 An overdue task that is moved this way leaves the upper part of the list.
@@ -72,6 +74,7 @@ The line of the edit dialog and `ice_recur.txt` use the letters.
 The switch *Overview* above the tasks shows one tile per context of the outermost level instead of the tasks.
 A tile counts the open tasks of the context and of the contexts below it, and its dot tells the state of the most urgent one: overdue, due today, or neither.
 The tasks without context have a tile of their own.
+
 The switches below the views show the tiles *by project* or *by hashtag* instead: one tile per project of the outermost level with the projects below it, or one per hashtag.
 A tile of a project tells if the project, or one below it, has [no next action](getting-things-done.md).
 The filter panel applies to the overview as it does to the list.
