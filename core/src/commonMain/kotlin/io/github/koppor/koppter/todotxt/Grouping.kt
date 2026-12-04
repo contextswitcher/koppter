@@ -33,7 +33,7 @@ fun listParts(entries: List<Entry>, today: LocalDate): List<Group> = listOf(
     Group("Overdue", entries.filter { it.task.isOverdue(today) }),
     // [impl->dsn~near-due-group~1]
     Group("Due within 3 days", entries.filter { !it.task.isOverdue(today) && it.task.nearDue(today) != null }),
-    Group("Next", entries.filter { !it.task.completed && !it.task.isOverdue(today) && it.task.nearDue(today) == null }),
+    Group("Later", entries.filter { !it.task.completed && !it.task.isOverdue(today) && it.task.nearDue(today) == null }),
     Group("Done", entries.filter { it.task.completed }),
 ).filter { it.entries.isNotEmpty() }
 

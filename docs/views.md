@@ -3,7 +3,7 @@
 ## Order of the list
 
 The list shows the open tasks first, and among them the overdue ones: those whose due date has passed.
-Without groups, the overdue tasks stand below the heading *Overdue*, the other open ones below *Next* and the completed ones below *Done*; within a group, a line separates the overdue tasks from the others.
+Without groups, the overdue tasks stand below the heading *Overdue*, those due within three days below *Due within 3 days*, the other open ones below *Later* and the completed ones below *Done*; within a group, a line separates the overdue tasks from the others.
 Each of these parts is ordered by priority, then by due date and due time, then by the position of the lines in the file.
 
 A task is moved by dragging it with the mouse, or with the finger after a long press, or one step at a time with the two arrows at its right.

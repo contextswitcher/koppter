@@ -253,8 +253,8 @@ class AppTest {
         controller.listGroupKey = null
         onNodeWithTag("overdue-separator", useUnmergedTree = true).assertDoesNotExist()
         assertTrue(bounds("Overdue (1)").bottom <= bounds("Return the books").top)
-        assertTrue(bounds("Return the books").bottom <= bounds("Next (1)").top)
-        assertTrue(bounds("Next (1)").bottom <= bounds("Write the report").top)
+        assertTrue(bounds("Return the books").bottom <= bounds("Later (1)").top)
+        assertTrue(bounds("Later (1)").bottom <= bounds("Write the report").top)
         onNodeWithText("Done (1)").assertDoesNotExist()
         onNodeWithTag("filter-done").performClick()
         assertTrue(bounds("Write the report").bottom <= bounds("Done (1)").top)
@@ -4249,7 +4249,7 @@ class AppTest {
         val top = onNodeWithTag("list-group").fetchSemanticsNode().boundsInRoot.top
         onNodeWithTag("task-list").performScrollToIndex(30)
         onNodeWithText("Sort box 1").assertDoesNotExist()
-        onNodeWithTag("list-group").assertIsDisplayed().assertTextEquals("Next (40)")
+        onNodeWithTag("list-group").assertIsDisplayed().assertTextEquals("Later (40)")
         assertEquals(top, onNodeWithTag("list-group").fetchSemanticsNode().boundsInRoot.top)
     }
 
@@ -4273,7 +4273,7 @@ class AppTest {
         storage.text += "Order the cake +Family +GarageSale\n"
         start()
         // Without groups, the open tasks that are not overdue are the only part.
-        onNodeWithTag("list-group").assertTextEquals("Next (4)")
+        onNodeWithTag("list-group").assertTextEquals("Later (4)")
         onNodeWithTag("group-PROJECT").performClick()
         onAllNodesWithTag("list-group").assertCountEquals(3)
         onNodeWithText("+Family (1)").assertExists()
@@ -4285,7 +4285,7 @@ class AppTest {
         onAllNodesWithTag("task-down")[0].assertIsNotEnabled()
         // A second click on the attribute shows the list without groups again.
         onNodeWithTag("group-PROJECT").performClick()
-        onNodeWithTag("list-group").assertTextEquals("Next (4)")
+        onNodeWithTag("list-group").assertTextEquals("Later (4)")
         onAllNodesWithTag("task").assertCountEquals(4)
     }
 
