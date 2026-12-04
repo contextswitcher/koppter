@@ -7,7 +7,7 @@
 | `todo.txt` | The tasks |
 | `notes/<name>.md` | The note of the task with the tag `note:<name>.md`, as Markdown |
 | `notes/<name>-<number>.jpg` | An [image](format.md#images-of-a-task) that the note shows |
-| `koppter.yml` | Configuration of this application that belongs to the `todo.txt` file: the [board columns defined by filters](views.md#board), the [share actions](android.md#sharing-to-koppter-on-android), the [names of the priorities](views.md#names-for-priorities), the [links of projects and contexts](configuration.md#links-of-projects-and-contexts), [what a new task starts with](configuration.md#what-a-new-task-starts-with), the days until the [archive of completed tasks](#archive-of-completed-tasks), the [contexts of projects](configuration.md#contexts-of-projects), and the time maps and barriers for [planning](planning.md) |
+| `koppter.yml` | Configuration of this application that belongs to the `todo.txt` file: the [board columns defined by filters](views.md#board), the [share actions](android.md#sharing-to-koppter-on-android), the [names of the priorities](views.md#names-for-priorities), the [links of projects and contexts](configuration.md#links-of-projects-and-contexts), the [defaults for new tasks](configuration.md#defaults-for-new-tasks), the days until the [archive of completed tasks](#archive-of-completed-tasks), the [contexts of projects](configuration.md#contexts-of-projects), and the time maps and barriers for [planning](planning.md) |
 | `ice_recur.txt` | Schedules of [recurring tasks](format.md#recurring-tasks) in the format of the ice_recur add-on, such as `weekly ; day Monday - (B) Plan the week` |
 | `done.txt` | The [tasks completed more than a week ago](#archive-of-completed-tasks) |
 | `calendar.txt` | The [plan](planning.md): when the open tasks are worked on, one line per day |
@@ -34,7 +34,7 @@ The dialogs are those of the platform, shown through [FileKit](https://github.co
 
 A file in OneDrive, or in another storage service, is used through the platform ([decision 0011](decisions/0011-onedrive-through-the-platform.md)): on Android, choose it with *Choose file*, or its folder with *Choose folder*, in the settings; on the desktop, choose it in the synchronized folder.
 
-## Where the desktop application looks
+## File location on the desktop
 
 The desktop application reads the file that is set in the settings, which may also be given as the address of a git repository, see [Files](#files).
 Without one, it reads `todo.txt` in the home directory if that file exists, and otherwise `todo.txt` in its data directory: `%APPDATA%\koppter` on Windows, `~/.local/share/koppter` on Linux ([decision 0025](decisions/0025-locations-on-the-desktop-from-appdirs.md)).

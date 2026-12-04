@@ -19,7 +19,7 @@ A project, a context or a hashtag has a link of its own, for example to the sect
 * The links are kept in `koppter.yml` and are therefore the same on every device that synchronizes the file ([decision 0035](decisions/0035-links-of-projects-and-contexts-in-the-configuration-file.md)).
   A link to a program that a device does not have is reported as not opened there.
 
-## What a new task starts with
+## Defaults for new tasks
 
 The dialog of a new task starts with the priority C and the due date of the next weekend, the Sunday of the next week.
 *New task* in the settings changes that:

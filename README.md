@@ -69,7 +69,7 @@ just run-loop                      # desktop application that updates itself fro
 ```
 
 The phone and the watch talk to each other only if both are debug builds of the same computer or both come from a release.
-[Files](https://contextswitcher.github.io/koppter/files/#where-the-desktop-application-looks) tells which file the application reads and where it writes its log; [Installing](https://contextswitcher.github.io/koppter/installing/#running-from-the-source) describes `just run-loop`.
+[Files](https://contextswitcher.github.io/koppter/files/#file-location-on-the-desktop) describes the file location and the log; [Installing](https://contextswitcher.github.io/koppter/installing/#running-from-the-source) describes `just run-loop`.
 
 ## Project documents
 
