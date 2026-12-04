@@ -25,4 +25,11 @@ class LinksTest {
         )
         assertEquals(listOf(MarkdownLink(4..31, "Old", "https://example.org/a")), markdownLinks(text))
     }
+
+    // [utest->dsn~folder-links~1]
+    @Test
+    fun pathsOfFoldersAreFound() {
+        val text = "C:\\Users\\me\\2026\\x, (\\\\server\\share) ~/notes. /home/me and/or 1/2 / https://example.org/a"
+        assertEquals(listOf("C:\\Users\\me\\2026\\x", "\\\\server\\share", "~/notes", "/home/me"), folderPaths(text).map(text::substring))
+    }
 }

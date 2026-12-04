@@ -371,7 +371,7 @@ data class Task(
         private val WHITESPACE = Regex("\\s+")
         private val PRIORITY_PREFIX = Regex("^\\(([A-Z])\\) ")
         private val DATE_PREFIX = Regex("^(\\d{4}-\\d{2}-\\d{2}) ")
-        private val TAG = Regex("^[^:\\s]+:[^:\\s/][^\\s]*$")
+        private val TAG = Regex("^[^:\\s]+:[^:\\s/\\\\][^\\s]*$")
 
         // [impl->dsn~task-parser~1]
         fun parse(line: String): Task {

@@ -3,6 +3,14 @@ package io.github.koppor.koppter.todotxt
 // The address ends before a mark that ends a sentence or closes a bracket around it.
 private val WEB_ADDRESS = Regex("https?://\\S*[^\\s.,;:!?)\\]]")
 
+// A path stands at the start of a word: a drive (`C:\`), a share (`\\server`), the home (`~/`) or the root (`/`).
+// It has no blanks and, like an address, ends before a mark that ends a sentence or closes a bracket.
+private val FOLDER_PATH = Regex("(?<![^\\s(\\[])(?:[A-Za-z]:\\\\|\\\\\\\\|~?/)\\S*[^\\s.,;:!?)\\]]")
+
+/** The parts of a text that are paths of a folder or file, such as `C:\Users\me` or `/home/me`. */
+// [impl->dsn~folder-links~1]
+fun folderPaths(text: String): List<IntRange> = FOLDER_PATH.findAll(text).map { it.range }.toList()
+
 private val MARKDOWN_LINK = Regex("\\[([^\\]]*)]\\((https?://[^)\\s]+)\\)")
 
 /** The parts of a text that are addresses of the web, also those inside a Markdown link. */

@@ -204,6 +204,8 @@ fun App(
                 if (controller.openOutlook(uri)) Unit
                 // [impl->dsn~latex-open~1]
                 else if (uri.startsWith(LATEX_LINK)) controller.openLatex(uri.removePrefix(LATEX_LINK))
+                // [impl->dsn~folder-links~1]
+                else if (uri.startsWith(FOLDER_LINK)) controller.openFolder(uri.removePrefix(FOLDER_LINK))
                 else platform.openUri(uri)
             } catch (e: Exception) {
                 controller.error = "Not opened: $uri"
@@ -280,6 +282,9 @@ fun App(
 
 /** The link of the label *LaTeX*, which the application handles itself, as it handles the links of Outlook. */
 internal const val LATEX_LINK = "koppter-latex:"
+
+/** The link of a path in a text, which opens the folder or file in the program of the system. */
+internal const val FOLDER_LINK = "koppter-folder:"
 
 internal const val LEAVE_WARNING = "Back again leaves koppter."
 

@@ -69,8 +69,8 @@ class TaskTest {
     // [utest->dsn~task-model~1]
     @Test
     fun urlsTimesAndLoneSignsAreWordsNotMetadata() {
-        val task = Task.parse("Read https://example.org at 12:30 + @ a:")
-        assertEquals("Read https://example.org at 12:30 + @ a:", task.description)
+        val task = Task.parse("Read https://example.org at 12:30 + @ a: C:\\Users")
+        assertEquals("Read https://example.org at 12:30 + @ a: C:\\Users", task.description)
         assertEquals(emptyList(), task.tags)
     }
 

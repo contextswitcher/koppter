@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.LinkAnnotation
 import io.github.koppor.koppter.todotxt.MarkdownLink
 import io.github.koppor.koppter.todotxt.bareAddresses
+import io.github.koppor.koppter.todotxt.folderPaths
 import io.github.koppor.koppter.todotxt.markdownLinks
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
@@ -147,12 +148,13 @@ fun LinkedText(
     val shown = buildAnnotatedString {
         var end = 0
         // [impl->dsn~link-titles~1]
-        val links = (markdownLinks(text) + bareAddresses(text).map { MarkdownLink(it, shortened(text.substring(it)), text.substring(it)) })
+        // [impl->dsn~folder-links~1]
+        val links = (markdownLinks(text) + (bareAddresses(text) + folderPaths(text)).map { MarkdownLink(it, shortened(text.substring(it)), text.substring(it)) })
             .sortedBy { it.range.first }
         for (link in links) {
             append(text.substring(end, link.range.first))
             val start = length
-            withLink(LinkAnnotation.Url(link.address, linkStyle)) { append(link.label) }
+            withLink(LinkAnnotation.Url(if (link.address.startsWith("http")) link.address else FOLDER_LINK + link.address, linkStyle)) { append(link.label) }
             // A title hides its address as a cut address does.
             if (link.label != link.address) cut += (start until length) to link.address
             end = link.range.last + 1

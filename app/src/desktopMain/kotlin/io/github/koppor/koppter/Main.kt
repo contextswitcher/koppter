@@ -222,6 +222,8 @@ fun main(args: Array<String>) {
         // [impl->dsn~latex-open~1]
         openFile = { template, path, line ->
             val file = File(withHome(path))
+            // The program of the system would fail on another thread, where no message reaches the user.
+            if (!file.exists()) throw java.io.FileNotFoundException("Not found: $path")
             if (template.isBlank()) thread(isDaemon = true) { java.awt.Desktop.getDesktop().open(file) }
             else ProcessBuilder(Latex.command(template, file.path, line)).start()
         },

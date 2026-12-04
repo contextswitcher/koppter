@@ -848,6 +848,16 @@ class TodoController(
         guarded { open(settings.latexEditor, todo.path, todo.line) }
     }
 
+    /** Opens a folder or file that a text names by its path, as the file manager of the system does. */
+    // [impl->dsn~folder-links~1]
+    fun openFolder(path: String) {
+        val open = openFile ?: run {
+            error = "Not opened: $path"
+            return
+        }
+        guarded { open("", path, 0) }
+    }
+
     /** Opens the item of Outlook that a link of [Outlook.anchor] names; returns whether the link was one. */
     // [impl->dsn~outlook-tag~1]
     fun openOutlook(link: String): Boolean {
