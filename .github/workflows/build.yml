@@ -159,6 +159,22 @@ jobs:
 
       - uses: DavidAnson/markdownlint-cli2-action@696eb3f2509270d7b882d2aa68347bc676e7af34 # v25.0.0
 
+  # Dependabot's pull requests are merged once every check passed; the condition on the actor keeps out a push by anybody else to such a branch.
+  dependabot-merge:
+    if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
+    needs: [build, package, changelog, decisions, spelling, markdown, workflows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --squash "$PR_URL"
+
   workflows:
     runs-on: ubuntu-latest
     timeout-minutes: 10
