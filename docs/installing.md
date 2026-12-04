@@ -5,7 +5,7 @@ The [latest release](https://github.com/contextswitcher/koppter/releases/latest)
 | File | System |
 | --- | --- |
 | `koppter-<date>.apk` | Android |
-| `koppter-wear-<date>.apk` | [Watch](android.md#watch) with Wear OS 3 or later, next to the Android application of the same release on the phone |
+| `koppter-wear-<date>.apk` | [Watch](watch.md) with Wear OS 3 or later, next to the Android application of the same release on the phone |
 | `koppter_<version>_amd64.deb` | Linux with Debian packages, such as Debian and Ubuntu |
 | `koppter-<version>.msi` | Windows; installs for the current user |
 | `koppter-<version>.dmg` | macOS on Apple Silicon |

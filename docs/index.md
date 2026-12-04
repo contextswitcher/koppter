@@ -111,7 +111,7 @@ The button with the plus opens the dialog of a new task, with the cursor in the 
 
 ![Task list in a narrow window](screenshots/narrow.png)
 
-## Colors
+## Themes
 
 The colors are those of the palette [Nord](https://www.nordtheme.com/) or [Everforest](https://github.com/sainnhe/everforest), light or dark; the settings choose, and by default the application follows the system ([decision 0015](decisions/0015-colors-from-published-palettes.md)).
 The screenshots above show Nord in its light variant.

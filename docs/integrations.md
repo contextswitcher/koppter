@@ -1,4 +1,4 @@
-# Other applications
+# Integration with applications
 
 ## Tasks of Outlook
 

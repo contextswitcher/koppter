@@ -39,7 +39,7 @@ validation:
 nav:
   - Overview: index.md
   - Installing: installing.md
-  - Using koppter:
+  - Guide:
       - views.md
       - format.md
       - files.md
@@ -47,6 +47,7 @@ nav:
       - planning.md
       - family-calendar.md
       - android.md
+      - watch.md
       - integrations.md
       - skills.md
   - Method:
