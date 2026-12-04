@@ -13,7 +13,9 @@ It is an application for Android and for Windows, Linux and macOS desktops.
 This line is a task of priority A with the context *phone*, the project *Health* and a due date.
 The notation is the [todo.txt format](https://github.com/todotxt/todo.txt): the file is read and changed with any text editor, and other tools for the format work on the same file.
 
-## Task list
+## Tasks
+
+### Task list
 
 The task list with the filter panel.
 The field above the list searches the text of the tasks.
@@ -24,7 +26,9 @@ The path of a folder or file, such as `C:\Users\me\Projects` or `/home/me/projec
 
 ![Task list with the filter panel on the left](screenshots/list.png)
 
-## Filter
+Details: [Views](views.md).
+
+### Filter
 
 The filter panel offers priorities, projects, contexts and hashtags as the labels that the tasks carry.
 The field *Search…* at the end of the title of the projects, the contexts and the hashtags narrows the labels of that kind to those that contain the typed text.
@@ -37,7 +41,7 @@ A click moves a label to the selected ones beside the title; here, the list show
 
 ![Task list filtered by two projects and a context](screenshots/filter.png)
 
-## Board
+### Board
 
 The board with one column per priority, while a task is dragged from column B to column A.
 
@@ -51,7 +55,9 @@ The board with [columns defined by filters](views.md#board): *Now* is `due:<=tod
 
 ![Board with the columns Now, Waiting, This week and Important](screenshots/board-filter.png)
 
-## Overview of the contexts
+Details: [Board](views.md#board).
+
+### Overview of the contexts
 
 The overview tells how each context is doing: red if a task is overdue, yellow if one is due today.
 
@@ -61,7 +67,21 @@ A click on a context shows its tasks, the most urgent first; the bar of a task f
 
 ![Tasks of a context with bars that show their urgency](screenshots/overview-context.png)
 
-## Plan
+Details: [Overview of the contexts](views.md#overview-of-the-contexts).
+
+### Narrow window
+
+In a narrow window, as on a phone, the filter panel is a drawer.
+On Android, the back gesture closes the drawer, then returns from another view to the list, and from the list warns first: a second back leaves the application.
+The button with the plus opens the dialog of a new task, with the cursor in the description.
+
+![Task list in a narrow window](screenshots/narrow.png)
+
+Details: [Android](android.md).
+
+## Planning
+
+### Plan
 
 *Plan* with the time maps, the time maps of contexts and the barriers; the calendar icons of the tasks tell the state of their plan.
 
@@ -71,7 +91,19 @@ A click on a time map shows it on a week, with its name and dates: green times a
 
 ![Time map painted green, yellow and red](screenshots/time-map.png)
 
-## Edit dialog
+Details: [Planning](planning.md).
+
+### Scheduled tasks
+
+The editor of the scheduled tasks tells for each entry on which day it adds its task next.
+
+![Editor of the scheduled tasks](screenshots/schedule.png)
+
+Details: [Recurring tasks](format.md#recurring-tasks).
+
+## Editing a task
+
+### Edit dialog
 
 The edit dialog: the description without metadata at the top, the metadata below, then the note, the resulting line of the `todo.txt` file, and the date the task was added according to the git history.
 The line can be edited as text as well: the fields follow what is typed there.
@@ -82,7 +114,9 @@ The link to a page that OneNote copies, pasted into the note, becomes a list of 
 
 ![Edit dialog of a task](screenshots/edit.png)
 
-## Dates, times and durations
+Details: [The todo.txt format](format.md).
+
+### Dates, times and durations
 
 A date, a time, a duration and a recurrence are typed or chosen: the button of a field opens a calendar, a clock face, two wheels for hours and minutes, or two wheels for the amount and the unit of the interval.
 
@@ -92,25 +126,7 @@ A date, a time, a duration and a recurrence are typed or chosen: the button of a
 
 ![Wheels that choose the recurrence](screenshots/recurrence-picker.png)
 
-## Settings
-
-The settings, with the board columns by filter and the public SSH key for the git repository.
-
-![Settings dialog](screenshots/settings.png)
-
-## Scheduled tasks
-
-The editor of the scheduled tasks tells for each entry on which day it adds its task next.
-
-![Editor of the scheduled tasks](screenshots/schedule.png)
-
-## Narrow window
-
-In a narrow window, as on a phone, the filter panel is a drawer.
-On Android, the back gesture closes the drawer, then returns from another view to the list, and from the list warns first: a second back leaves the application.
-The button with the plus opens the dialog of a new task, with the cursor in the description.
-
-![Task list in a narrow window](screenshots/narrow.png)
+Details: [Dates in words](format.md#dates-in-words).
 
 ## Themes
 

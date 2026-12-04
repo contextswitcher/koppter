@@ -55,6 +55,6 @@ nav:
       - getting-things-done.md
       - organizing.md
   - Project:
-      - related-work.md
       - Requirements: requirements/README.md
       - Decisions: decisions/README.md
+      - related-work.md

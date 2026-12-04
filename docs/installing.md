@@ -17,6 +17,12 @@ A watch has neither a browser nor a file manager: its file is installed from a c
 The desktop packages bring their own Java runtime.
 They are not signed: Windows and macOS warn before they open them, and macOS opens the application only after it is allowed under *Privacy & Security* in the system settings.
 
+## Settings
+
+The settings after the installation, with the board columns by filter and the public SSH key for the git repository.
+
+![Settings dialog](screenshots/settings.png)
+
 ## Running from the source
 
 In a clone of the repository, `just run-loop` runs the desktop application from the checkout and keeps it current; it needs [just](https://just.systems), and `just loop` does the same.
