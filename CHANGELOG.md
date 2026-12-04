@@ -9,7 +9,11 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ### Added
 
-- In `templates.txt`, `{due}` stands for the chosen due date and `{today}` for today, with weeks or days added as in `{today+1w}`; the example has a task that starts and is due on the chosen day.
+- In `task-templates.md`, `{due}` stands for the chosen due date and `{today}` for today, with weeks or days added as in `{today+1w}`; the example has a task that starts and is due on the chosen day.
+
+### Changed
+
+- `templates.txt` is now `task-templates.md`, so that an editor shows it as Markdown; an existing file has to be renamed by hand.
 
 ## [2026-12-03] - 2026-12-03
 

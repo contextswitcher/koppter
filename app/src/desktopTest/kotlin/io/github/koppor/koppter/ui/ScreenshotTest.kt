@@ -403,7 +403,7 @@ class ScreenshotTest {
         screen("list") {}
         // [utest->dsn~templates~1]
         screen("templates") {
-            storage.companions["templates.txt"] = "# Swimming course\nPack the swimming bag +Sport @home\n  - [ ] towel\n  - [ ] goggles\nBuy a ten-visit card +Sport\n\n# Business trip\nBook the train +Travel\nSubmit the travel request +Travel\nAsk Dana to cover the Friday meeting @office\n"
+            storage.companions["task-templates.md"] = "# Swimming course\nPack the swimming bag +Sport @home\n  - [ ] towel\n  - [ ] goggles\nBuy a ten-visit card +Sport\n\n# Business trip\nBook the train +Travel\nSubmit the travel request +Travel\nAsk Dana to cover the Friday meeting @office\n"
             onNodeWithTag("list-switch").performClick()
             onNodeWithTag("new-from-template").performClick()
             onNodeWithTag("template-0").performClick()

@@ -48,7 +48,7 @@ private val TEMPLATE_EXAMPLE = """
 """.trimIndent()
 
 /**
- * What a new `templates.txt` starts with: a title and the rules, which stand outside of the templates and are therefore ignored,
+ * What a new `task-templates.md` starts with: a title and the rules, which stand outside of the templates and are therefore ignored,
  * and two templates; Markdown that markdownlint passes with its default rules.
  */
 internal val NEW_TEMPLATES = """
@@ -63,7 +63,7 @@ internal val NEW_TEMPLATES = """
 
 """.trimIndent() + "\n" + TEMPLATE_EXAMPLE + "\n\n---\n\n## Business trip\n\n- Book the train +travel\n- (B) Catch the train +travel t:{due} due:{due} dueby:7:30\n- Submit the travel request +travel\n"
 
-/** Chooses a template of `templates.txt` and the due date and time of its tasks. */
+/** Chooses a template of `task-templates.md` and the due date and time of its tasks. */
 // [impl->dsn~templates~1]
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -72,7 +72,7 @@ fun TemplateDialog(
     today: LocalDate,
     onAdd: (Template, LocalDate?, String?) -> Unit,
     onDismiss: () -> Unit,
-    /** Creates `templates.txt` with an example, and opens it in another program where the platform has one; `null` without companion files. */
+    /** Creates `task-templates.md` with an example, and opens it in another program where the platform has one; `null` without companion files. */
     onCreate: (() -> Unit)? = null,
     /** The text of the button of [onCreate]. */
     creates: String = "Add example",
@@ -106,7 +106,7 @@ fun TemplateDialog(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     if (templates.isEmpty()) {
-                        Text("There are no templates yet. They are kept in templates.txt next to todo.txt, for example:", modifier = Modifier.testTag("template-empty"))
+                        Text("There are no templates yet. They are kept in task-templates.md next to todo.txt, for example:", modifier = Modifier.testTag("template-empty"))
                         Text(TEMPLATE_EXAMPLE, fontFamily = FontFamily.Monospace)
                         Text("A section ## starts a template, each list item below it is a task, and the lines indented below a task are its note.")
                         // [impl->dsn~templates-file~1]

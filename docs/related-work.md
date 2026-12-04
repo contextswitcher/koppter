@@ -52,7 +52,7 @@ The answers to the questions on the product pages are left out, as these pages s
 | Dates in words | Phrases in the title of a task, such as `next week` or `by Wed`; no recurrence | The same phrases, see [Dates in words](../README.md#dates-in-words); no recurrence either |
 | Properties from a tag | A smart tag gives a task its duration, time maps, plan, zone and priority | A context gives its time map, limits and barrier; a project brings its contexts; a new task and a shared one start with set values; no label gives a duration |
 | Notes | Formatted text with images and a checklist; files as attachments | One Markdown file per task, with a checklist and images; no other attachments |
-| Templates | A branch of the outline that is duplicated | `templates.txt`: the tasks of a template are added with one due date |
+| Templates | A branch of the outline that is duplicated | `task-templates.md`: the tasks of a template are added with one due date |
 | Favorites | Lines marked with a star, listed in the left pane | None; a link `koppter://filter?…` in another program opens a project or a context |
 | Search | The titles; a search by many criteria, such as the state of the plan, the time map and the dates, which is kept as a filter with a name | The text of the lines; the filter panel; filter expressions for the columns of the board; the last filter is kept, and none has a name |
 | Several tasks at once | Marked together, then given properties, moved, copied or duplicated | None |

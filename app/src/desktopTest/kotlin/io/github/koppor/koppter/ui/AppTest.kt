@@ -1031,14 +1031,14 @@ class AppTest {
         val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
         setContent { App(controller, "todo.txt") }
 
-        // Without templates.txt, the dialog says where the templates are kept, and Cancel adds nothing.
+        // Without task-templates.md, the dialog says where the templates are kept, and Cancel adds nothing.
         onNodeWithTag("new-from-template").performClick()
         onNodeWithTag("template-empty").assertExists()
         onNodeWithTag("template-add").assertIsNotEnabled()
         onNodeWithTag("template-cancel").performClick()
         onNodeWithTag("template-dialog").assertDoesNotExist()
 
-        storage.companions["templates.txt"] = "# Swimming\nPack the bag +swim\n  - [ ] towel\nBuy a ticket +swim due:2026-01-01\n# Trip\nBook the train\n"
+        storage.companions["task-templates.md"] = "# Swimming\nPack the bag +swim\n  - [ ] towel\nBuy a ticket +swim due:2026-01-01\n# Trip\nBook the train\n"
         onNodeWithTag("new-from-template").performClick()
         onNodeWithTag("template-add").assertIsNotEnabled()
         onNodeWithTag("template-0").performClick()
@@ -1069,13 +1069,13 @@ class AppTest {
         onNodeWithTag("new-from-template").performClick()
         onNodeWithTag("template-create").performClick()
         onNodeWithTag("template-dialog").assertDoesNotExist()
-        assertEquals(listOf("|/home/ada/templates.txt"), opened)
-        assertEquals(listOf("Swimming", "Business trip"), parseTemplates(storage.companions.getValue("templates.txt")).map { it.name })
+        assertEquals(listOf("|/home/ada/task-templates.md"), opened)
+        assertEquals(listOf("Swimming", "Business trip"), parseTemplates(storage.companions.getValue("task-templates.md")).map { it.name })
 
         // A file that exists is opened as it is.
-        storage.companions["templates.txt"] = "# Mine\n"
+        storage.companions["task-templates.md"] = "# Mine\n"
         controller.createTemplates("# Other\n")
-        assertEquals("# Mine\n", storage.companions["templates.txt"])
+        assertEquals("# Mine\n", storage.companions["task-templates.md"])
         assertEquals(2, opened.size)
     }
 
@@ -1090,7 +1090,7 @@ class AppTest {
         onNodeWithTag("template-dialog").assertExists()
         onNodeWithTag("template-empty").assertDoesNotExist()
         onNodeWithTag("template-1").assertExists()
-        assertEquals(listOf("Swimming", "Business trip"), parseTemplates(storage.companions.getValue("templates.txt")).map { it.name })
+        assertEquals(listOf("Swimming", "Business trip"), parseTemplates(storage.companions.getValue("task-templates.md")).map { it.name })
     }
 
     // [utest->dsn~note-checklist~1]

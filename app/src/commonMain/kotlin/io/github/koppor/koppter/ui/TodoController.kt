@@ -1618,7 +1618,7 @@ class TodoController(
         write(withChanged(file, changed).add(task.created(today(), settings.writeDates)), "Add task: ${task.description}")
     }
 
-    /** The templates of `templates.txt`; empty if the file does not exist, `null` if the storage keeps no files next to todo.txt or it cannot be read. */
+    /** The templates of `task-templates.md`; empty if the file does not exist, `null` if the storage keeps no files next to todo.txt or it cannot be read. */
     // [impl->dsn~templates~1]
     fun templates(): List<Template>? = try {
         (storage as? CompanionFiles)?.let { parseTemplates(it.readCompanion(TEMPLATES_FILE).orEmpty()) }
@@ -1627,13 +1627,13 @@ class TodoController(
         null
     }
 
-    /** Whether the dialog of the templates can create `templates.txt`. */
+    /** Whether the dialog of the templates can create `task-templates.md`. */
     val createsTemplates: Boolean get() = storage is CompanionFiles
 
-    /** Whether `templates.txt` can be opened in the program of the system; Android has none for a file of the folder. */
+    /** Whether `task-templates.md` can be opened in the program of the system; Android has none for a file of the folder. */
     val editsTemplates: Boolean get() = openFile != null && companionPath != null && storage is CompanionFiles
 
-    /** Writes `templates.txt` with [example] unless it exists, and opens it in the program that the system has for it where there is one. */
+    /** Writes `task-templates.md` with [example] unless it exists, and opens it in the program that the system has for it where there is one. */
     // [impl->dsn~templates-file~1]
     fun createTemplates(example: String) {
         val files = storage as? CompanionFiles ?: return

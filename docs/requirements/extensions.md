@@ -955,7 +955,7 @@ Needs: impl, utest
 ### Templates of tasks
 `dsn~templates~1`
 
-The templates are kept in `templates.txt` next to the todo.txt file, which is edited by hand.
+The templates are kept in `task-templates.md` next to the todo.txt file, which is edited by hand.
 The file is Markdown that passes markdownlint with its default rules, which allow one title `#`: a heading `## name` starts a template, and only a file without such a heading takes `# name` instead.
 A heading of another level, such as the title `# Templates`, ends the template above it, and the lines up to the next template are ignored, so that the title and the rules below it are no template.
 Each further line that does not start with a blank is a task of the template in the notation of todo.txt, as a list item `- …` or as a plain line, and the indented lines below a task are its note, without the indentation of their first line.
@@ -963,7 +963,7 @@ A separator such as `---` between two templates is allowed and ignored.
 A line that starts with `#` without a blank, such as a hashtag, is a task.
 For a storage with companion files, the button with a plus on a stack of pages stands right of the button `+` of a new task, on a phone among the floating buttons and in a wide window in the row of the views.
 It opens a dialog that lists the templates with the descriptions of their tasks, a single template already chosen, and the due date and time for all tasks, both optional, with the days of the due chips; *Add* names the number of tasks.
-Without `templates.txt`, the dialog says where the templates are kept and shows an example.
+Without `task-templates.md`, the dialog says where the templates are kept and shows an example.
 *Add* adds all tasks of the template in one change `Add template: <name>`, each with the chosen `due:` and `dueby:` in place of its own, and each note in a file of its own with a new name.
 *Cancel*, Esc, a click beside the dialog and back close it without a change.
 In the tasks and their notes, `{due}` becomes the chosen due date, or today without one, and `{today}` today; `+` or `-` with a number of days `d` or weeks `w`, as in `{today+1w}` or `{due-2d}`, adds or subtracts them, so that `t:{due} due:{due}` is a task to be done on the chosen day.
@@ -977,11 +977,11 @@ Needs: impl, utest
 ### The file of the templates
 `dsn~templates-file~1`
 
-On the desktop, the dialog without `templates.txt` has the button *Create templates.txt and edit it*: it writes the file with the title, the rules below it, which stand outside of the templates and are therefore ignored, and two templates separated by `---`, and opens it in the program that the system has for it.
+On the desktop, the dialog without `task-templates.md` has the button *Create task-templates.md and edit it*: it writes the file with the title, the rules below it, which stand outside of the templates and are therefore ignored, and two templates separated by `---`, and opens it in the program that the system has for it.
 An existing file is opened as it is.
 The dialog closes, as the user goes on in the other program; the templates are read again when it is opened next.
 Android has no such program for a file of the folder: there the button is *Add example*, which writes the same file, and the dialog stays open and lists its templates.
-`GitStorage` commits `templates.txt` with every commit, also when no write of the application names it, so that a change made in another program is committed at the next synchronization.
+`GitStorage` commits `task-templates.md` with every commit, also when no write of the application names it, so that a change made in another program is committed at the next synchronization.
 
 Covers:
 

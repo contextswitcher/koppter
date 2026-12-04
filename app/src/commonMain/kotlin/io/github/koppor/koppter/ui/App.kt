@@ -824,7 +824,7 @@ controller::search,
             // The user goes on in the other program, and the templates are read again when the dialog is opened next;
             // without one, the dialog lists the example at once.
             templates = if (controller.editsTemplates) null else controller.templates()
-        }) else null, creates = if (controller.editsTemplates) "Create templates.txt and edit it" else "Add example")
+        }) else null, creates = if (controller.editsTemplates) "Create task-templates.md and edit it" else "Add example")
     }
     schedule?.let {
         ScheduleDialog(

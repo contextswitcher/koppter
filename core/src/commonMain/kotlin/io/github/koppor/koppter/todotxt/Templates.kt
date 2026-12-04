@@ -5,7 +5,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 
 /** The file next to todo.txt that holds the templates of tasks. */
-const val TEMPLATES_FILE = "templates.txt"
+const val TEMPLATES_FILE = "task-templates.md"
 
 /** A task of a template: its line and the text of its note, empty if it has none. */
 data class TemplateTask(val line: String, val note: String)
@@ -18,7 +18,7 @@ private val BREAK = Regex("^(?:-{3,}|\\*{3,}|_{3,})$")
 private val ITEM_MARK = Regex("^[-*+] +")
 
 /**
- * Reads `templates.txt`, which is Markdown as well: a heading `## name` starts a template, and a file without such a heading
+ * Reads `task-templates.md`, which is Markdown as well: a heading `## name` starts a template, and a file without such a heading
  * takes `# name` instead, so that a file of one title `# …` and its templates `## …` passes a linter that allows one title.
  * Each further line that does not start with a blank is a task of it in the notation of todo.txt, as a list item or as a plain line,
  * and the indented lines below a task are its note, without the indentation of its first line.
