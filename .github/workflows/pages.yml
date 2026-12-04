@@ -18,7 +18,8 @@ on:
         default: false
 
 concurrency:
-  group: pages-${{ github.ref }}
+  # A manual run that publishes is not cancelled by a push meanwhile.
+  group: pages-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 permissions:
