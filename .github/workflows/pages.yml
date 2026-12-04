@@ -1,11 +1,11 @@
 name: Documentation
 
-# Builds the site of docs/ with MkDocs Material on every change, and publishes it
-# on GitHub Pages from main. The daily release pushes main with the token of the
+# Builds the site of docs/ with MkDocs Material and publishes it on GitHub Pages
+# from main; a branch builds only on request, as mkdocs build --strict runs locally. The daily release pushes main with the token of the
 # workflow, which starts no push event, so its completion starts the publication.
 on:
   push:
-    branches: [main, experimental]
+    branches: [main]
     paths: ['docs/**', 'mkdocs.yml', '.github/workflows/pages.yml']
   workflow_run:
     workflows: [Daily release]
