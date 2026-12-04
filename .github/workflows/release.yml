@@ -49,7 +49,7 @@ jobs:
             else
               link="$repo/releases/tag/v$d"
             fi
-            sed -i -e "s/^## \[Unreleased\]\$/## [$d] - $d/" \
+            sed -i -e "s/^## \[Unreleased\]\$/## [$d]/" \
                    -e "s|^\[Unreleased\]: .*\$|[$d]: $link|" CHANGELOG.md
             jbang trust add https://github.com/nbbrd/
             jbang heylogs@nbbrd check CHANGELOG.md
@@ -110,9 +110,8 @@ jobs:
               apks+=("$RUNNER_TEMP/koppter-wear-$d.apk")
             fi
             if ! gh release view "$tag" >/dev/null 2>&1; then
-              jbang heylogs@nbbrd extract --ref "$d" --output "$RUNNER_TEMP/notes.md" CHANGELOG.md
-              # The release title already names the date; the heading "[d] - d" would repeat it twice more.
-              sed -i '/^## \[/d' "$RUNNER_TEMP/notes.md"
+              # heylogs extract cannot read the headings without a date part; the release title names the date.
+              awk -v h="## [$d]" '/^## \[/ { p = ($0 == h); next } /^\[[^]]*\]: / { exit } p' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
               gh release create "$tag" --verify-tag --title "$d" --notes-file "$RUNNER_TEMP/notes.md"
             fi
             gh release upload "$tag" "${apks[@]}" --clobber
