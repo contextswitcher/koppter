@@ -11,6 +11,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 - The documentation is a website at <https://contextswitcher.github.io/koppter/>; the README shows the screens and links there.
 - In `task-templates.md`, `{due}` stands for the chosen due date and `{today}` for today, with weeks or days added as in `{today+1w}`; the example has a task that starts and is due on the chosen day.
+- The path of a folder or file in a task or a note, such as `C:\Users\me\Projects` or `/home/me/projects`, is a link that opens it in the file manager on the desktop.
 
 ### Changed
 

@@ -2051,6 +2051,22 @@ class AppTest {
         onNodeWithTag("edit-dialog").assertDoesNotExist()
     }
 
+    // [utest->dsn~folder-links~1]
+    @Test
+    fun aPathInATaskOpensTheFolder() = runComposeUiTest {
+        val opened = mutableListOf<String>()
+        storage.text += "Review C:\\Users\\ada\\theses. +Work\n"
+        val controller = TodoController(
+            Settings(), { storage }, today = { LocalDate(2026, 11, 12) },
+            openFile = { template, path, _ -> opened += "$template|$path" },
+        )
+        setContent { App(controller, "todo.txt") }
+
+        onNode(hasTestTag("task-description") and hasText("Review C:\\Users\\ada\\theses."), useUnmergedTree = true).performFirstLinkClick()
+        assertEquals(listOf("|C:\\Users\\ada\\theses"), opened)
+        onNodeWithTag("edit-dialog").assertDoesNotExist()
+    }
+
     // [utest->dsn~links~1]
     @Test
     fun aLongAddressIsCutAndShownAsAWholeWhenThePointerRestsOnIt() = runComposeUiTest {

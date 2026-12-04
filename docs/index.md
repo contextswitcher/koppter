@@ -20,6 +20,7 @@ The field above the list searches the text of the tasks.
 Projects, contexts, tags and the priority are labels at the right of each task: in the line of its description where both fit, above it otherwise.
 An address of the web in the text of a task is a link that opens in the browser.
 A long address is cut after 50 characters; the whole one appears when the pointer of the mouse rests on it, and the edit dialog shows it as well.
+The path of a folder or file, such as `C:\Users\me\Projects` or `/home/me/projects`, is a link as well, which opens it in the file manager on the desktop; a path ends at a blank.
 
 ![Task list with the filter panel on the left](screenshots/list.png)
 

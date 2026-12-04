@@ -187,6 +187,17 @@ Covers:
 
 Needs: dsn
 
+### Folders in the text of a task
+`req~folder-links~1`
+
+The path of a folder or file in the text of a task or a note, such as `C:\Users\me\Projects` or `/home/me/projects`, opens in the file manager of the system with a click.
+
+Covers:
+
+* `feat~task-list~1`
+
+Needs: dsn
+
 ### Groups in the list
 `req~list-groups~1`
 
@@ -563,6 +574,20 @@ A click on a link opens it through the `UriHandler` of the application and does 
 Covers:
 
 * `req~links~1`
+
+Needs: impl, utest
+
+### Links of folders
+`dsn~folder-links~1`
+
+`LinkedText` shows the paths in a text (`folderPaths`) as it shows addresses of the web.
+A path starts a word, or follows an opening bracket, with a drive (`C:\`), a share (`\\server`), the home (`~/`) or the root (`/`); it ends at a blank and before a mark that ends a sentence or closes a bracket, so a path with a blank is cut there.
+A click passes the link `koppter-folder:` with the path to the `UriHandler` of the application, which opens it with `openFolder` through the program that the system gives the folder or file.
+A path that does not exist, and any path on Android, shows *Not found:* or *Not opened:* with the path in the error line.
+
+Covers:
+
+* `req~folder-links~1`
 
 Needs: impl, utest
 

@@ -131,7 +131,7 @@ Needs: dsn
 Projects, contexts, tags and the description are computed from the space-separated tokens of the body:
 
 * `+name` is a project, `@name` a context.
-* `key:value` is a tag, unless the value starts with `/` (a URL) or the key starts with a digit (a time).
+* `key:value` is a tag, unless the value starts with `/` (a URL) or `\` (a path such as `C:\Users`) or the key starts with a digit (a time).
 * All other tokens form the description.
 
 Covers:
