@@ -1479,6 +1479,28 @@ class AppTest {
         onNodeWithTag("week").assertExists()
     }
 
+    // [utest->dsn~agenda~1]
+    @Test
+    fun theWeekOfAPhoneShowsTodaySecondAndComesBackAsItWasLeft() = runDesktopComposeUiTest(width = 412, height = 760) {
+        // A Thursday: Wednesday stands before it, Monday is scrolled out of view.
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
+        setContent { App(controller, "todo.txt") }
+        controller.view = View.WEEK
+        onNodeWithText("Wed 11-11").assertIsDisplayed()
+        onNodeWithText("Thu 11-12").assertIsDisplayed()
+        onNodeWithText("Mon 11-09").assertIsNotDisplayed()
+        onNodeWithText("08:00").assertIsDisplayed()
+        onNodeWithTag("week-next").performClick()
+        onNodeWithText("Wed 11-18").assertIsDisplayed()
+        controller.view = View.LIST
+        onNodeWithTag("week").assertDoesNotExist()
+        controller.view = View.WEEK
+        onNodeWithText("Wed 11-18").assertIsDisplayed()
+        onNodeWithText("Mon 11-16").assertIsNotDisplayed()
+        onNodeWithTag("week-today").performClick()
+        onNodeWithText("Thu 11-12").assertIsDisplayed()
+    }
+
     // [utest->dsn~main-screen~1]
     @Test
     fun theButtonForANewTaskOfAWideWindowStandsBesideTheSettings() = runDesktopComposeUiTest(width = 1280, height = 720) {

@@ -16,6 +16,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 ### Changed
 
 - In the list without groups, the open tasks that are not due within three days stand below *Later* instead of *Next*, which read as sooner than *Due within 3 days*.
+- On a phone, *Week* opens with today in view instead of Monday, and shows the week and the place where it was left when the user comes back from another view.
 - `templates.txt` is now `task-templates.md`, so that an editor shows it as Markdown; an existing file has to be renamed by hand.
 
 ## [2026-12-03]

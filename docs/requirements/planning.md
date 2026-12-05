@@ -967,6 +967,8 @@ Needs: impl, utest
 `Agenda` shows today and the two days after it, and of the four days after them each day that has blocks, each day with its blocks in the order of time; a block shows its task as in the list, or its text if the task is no longer open under that text.
 Below the blocks of today, it lists the open tasks that are due today or earlier and have no block today (`TodoController.dueUnplanned`).
 `Week` shows the seven days of a week from Monday as columns with the hours running down, at least from 08:00 to 18:00, and each block at its time; the hours share the height of the window, so that the whole week is seen without scrolling also on a phone that is held upright, and are at least 20 dp high; buttons move by a week, and a click on a block opens its task.
+Where the week is wider than the window, it opens scrolled so that today stands second, after yesterday, or first where two days do not fit; *This week* scrolls there again.
+It keeps the week and its scroll position while another view is shown.
 Both views show what the file says and do not plan.
 
 Covers:

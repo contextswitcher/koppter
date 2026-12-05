@@ -358,6 +358,14 @@ private fun CalendarsButton(appointments: CalendarAppointments) {
     }
 }
 
+/** The week and the scroll positions of [Week], kept by `App` while another view is shown. */
+class WeekState {
+    var monday by mutableStateOf<LocalDate?>(null)
+    // Created in the first composition, when the width of a day is known; null scrolls to today again.
+    var horizontal: ScrollState? = null
+    val vertical = ScrollState(0)
+}
+
 /** The blocks of the plan of one week as a calendar: one column per day, the time running down; with [appointments], those of Outlook next to them. */
 // [impl->dsn~agenda~1]
 @Composable
@@ -369,9 +377,10 @@ fun Week(
     onOpen: (Entry) -> Unit,
     appointments: CalendarAppointments? = null,
     matches: (TextBlock) -> Boolean = { true },
+    state: WeekState = remember { WeekState() },
 ) {
     val thisWeek = today.minus(DatePeriod(days = today.dayOfWeek.isoDayNumber - 1))
-    var monday by remember { mutableStateOf(thisWeek) }
+    val monday = state.monday ?: thisWeek
     val days = (0..6).map { monday.plus(DatePeriod(days = it)) }
     // [impl->dsn~outlook-appointments~1]
     LaunchedEffect(monday, appointments != null) { appointments?.onShow(monday, monday.plus(DatePeriod(days = 7))) }
@@ -383,15 +392,15 @@ fun Week(
 
     Column(Modifier.padding(8.dp).testTag("week")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { monday = monday.minus(DatePeriod(days = 7)) }, modifier = Modifier.testTag("week-previous")) {
+            IconButton(onClick = { state.monday = monday.minus(DatePeriod(days = 7)) }, modifier = Modifier.testTag("week-previous")) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Previous week")
             }
-            IconButton(onClick = { monday = monday.plus(DatePeriod(days = 7)) }, modifier = Modifier.testTag("week-next")) {
+            IconButton(onClick = { state.monday = monday.plus(DatePeriod(days = 7)) }, modifier = Modifier.testTag("week-next")) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Next week")
             }
             // On a phone, the title takes a second line, not the buttons beside it.
             Text("Week ${CalendarTxt.week(monday)} · $monday to ${days.last()}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f, fill = false).testTag("week-title"))
-            if (monday != thisWeek) TextButton(onClick = { monday = thisWeek }, modifier = Modifier.testTag("week-today")) { Text("This week", softWrap = false) }
+            if (monday != thisWeek) TextButton(onClick = { state.monday = null; state.horizontal = null }, modifier = Modifier.testTag("week-today")) { Text("This week", softWrap = false) }
             if (!appointments?.calendars.isNullOrEmpty()) CalendarsButton(appointments)
         }
         if (blocks == null) Text(NO_PLAN, Modifier.padding(8.dp))
@@ -400,21 +409,30 @@ fun Week(
             val dayWidth = maxOf(110.dp, (maxWidth - 44.dp) / 7)
             // The hours share the height that is left, so that the week is seen at once; only in a very low window the week scrolls.
             val hourHeight = maxOf(MIN_HOUR_HEIGHT, (maxHeight - 28.dp - LocalFloatingButtonsRoom.current) / (lastHour - firstHour))
-            Row(Modifier.verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState()).padding(bottom = LocalFloatingButtonsRoom.current)) {
+            // Today stands second, after yesterday, or first where two days do not fit; the scroll state clamps it to the end of the week.
+            val horizontal = state.horizontal ?: with(LocalDensity.current) {
+                val index = today.dayOfWeek.isoDayNumber - 1
+                val first = if (maxWidth - 44.dp >= dayWidth * 2) maxOf(0, index - 1) else index
+                ScrollState((dayWidth * first).roundToPx())
+            }.also { state.horizontal = it }
+            // The hours stay in view while the days scroll sideways.
+            Row(Modifier.verticalScroll(state.vertical).padding(bottom = LocalFloatingButtonsRoom.current)) {
                 Column(Modifier.width(44.dp).padding(top = 28.dp).testTag("week-hours")) {
                     for (hour in firstHour until lastHour) {
                         Text("${hour.toString().padStart(2, '0')}:00", Modifier.height(hourHeight), style = MaterialTheme.typography.labelSmall)
                     }
                 }
-                for (day in days) {
-                    Column(Modifier.width(dayWidth)) {
-                        Text(
-                            CalendarTxt.dayText(day).replace("${day.year}-", ""),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = if (day == today) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.height(28.dp).padding(start = 4.dp),
-                        )
-                        DayColumn(ofWeek.filter { it.date == day }, firstHour, lastHour, hourHeight, entryOf, suffixOf, onOpen, highlight = day == today, appointments = appointments, day = day, matches = matches)
+                Row(Modifier.horizontalScroll(horizontal)) {
+                    for (day in days) {
+                        Column(Modifier.width(dayWidth)) {
+                            Text(
+                                CalendarTxt.dayText(day).replace("${day.year}-", ""),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (day == today) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.height(28.dp).padding(start = 4.dp),
+                            )
+                            DayColumn(ofWeek.filter { it.date == day }, firstHour, lastHour, hourHeight, entryOf, suffixOf, onOpen, highlight = day == today, appointments = appointments, day = day, matches = matches)
+                        }
                     }
                 }
             }

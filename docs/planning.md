@@ -118,6 +118,7 @@ Below the blocks of today are the tasks that are due today or overdue and have n
 ![Agenda with the blocks of the next days](screenshots/agenda.png)
 
 *Week* shows the blocks of a week as a calendar; a click on a block opens its task.
+On a phone, it opens with today in view, after yesterday, and comes back to the week and the place where it was left.
 
 ![Plan of a week as a calendar](screenshots/week.png)
 

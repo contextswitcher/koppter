@@ -346,6 +346,8 @@ private fun MainScreen(
     var showApps by remember { mutableStateOf(false) }
     var showNews by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Editing?>(null) }
+    // Kept while another view is shown, so that the week comes back as it was left.
+    val weekState = remember { WeekState() }
     // [impl->dsn~main-screen~1]
     // The floating buttons would cover the row at the bottom edge; they give way while the user scrolls down.
     // A scroll that moves nothing is at the end or the start of a list, or in one too short to scroll: it brings them back.
@@ -714,7 +716,7 @@ controller::search,
                                     planProblems = planProblems,
                                 )
                             } else if (controller.view == View.WEEK) {
-                                Week(controller.planBlocks, controller::entryOf, controller::planSuffix, controller.today(), open, appointments, controller::blockMatches)
+                                Week(controller.planBlocks, controller::entryOf, controller::planSuffix, controller.today(), open, appointments, controller::blockMatches, weekState)
                             } else if (controller.view == View.FAMILY) {
                                 FamilyCalendar(
                                     controller.file.entries, controller.members, controller::blocksOf, controller.today(), minute,
