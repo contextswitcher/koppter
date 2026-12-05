@@ -137,6 +137,7 @@ When a block of the plan starts, the Android application shows a notification wi
 The notification leaves when the block ends.
 
 The block of a task with the priority A rings like an alarm clock instead: on time, also during Do Not Disturb, and again until the notification is looked at.
+Its notification has *Snooze* in place of *Postpone*: a menu that rings it again in 15 minutes, 30 minutes or an hour, plans the task after the block, or dismisses it.
 `koppter.yml` sets the priorities that ring; an empty value lets none ring:
 
 ```yaml

@@ -96,6 +96,14 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/agenda_widget" />
         </receiver>
+        <!-- [impl->dsn~android-alarm-snooze~1] -->
+        <!-- A dialog of its own: from the notification of an alarm it opens over the lock screen, without the application behind it. -->
+        <activity
+            android:name=".SnoozeActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <!-- [impl->dsn~android-block-notification~3] -->
         <receiver
             android:name=".PlanReceiver"
