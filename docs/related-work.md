@@ -241,6 +241,39 @@ What koppter does not have and Super Productivity has is, in the order of its us
 Undo, tasks below a task and the small window are named by the comparisons with [SkedPal](#what-koppter-lacks) and [tuxedo](#tuxedo) as well.
 None of these is planned yet.
 
+## Remember The Milk
+
+[Remember The Milk](https://www.rememberthemilk.com/) is a commercial task manager with a free tier and a paid tier, Pro.
+Its data lie on its service, and it does not plan tasks into time.
+The comparison follows its pages on Pro, on its applications and its help of December 2026: the column for Remember The Milk states what these pages say, and Remember The Milk itself has not been tried for this document.
+
+| Aspect | Remember The Milk, according to its pages | koppter |
+| --- | --- | --- |
+| Platforms | The browser, macOS, Windows, Linux, iPhone, iPad, Android and Apple Watch | Android, Wear OS, and Windows, Linux and macOS desktops; no iOS and no web application |
+| Price | Free; Pro costs 49.99 US dollars a year | Free and open source |
+| Data | Its service; an export as JSON or as iCalendar | The `todo.txt` file and the files next to it |
+| Work without a connection | In the web application, with Pro | Yes |
+| Capture | Smart Add: the date after the name or after `^`, `!1` to `!3` for the priority, `#` for a list or tag, `@` for a place, `~` for the start, `*` for a recurrence, `=` for an estimate, `+` to give the task to someone, `//` for a note; by mail, Siri and Alexa | The line and the dialog that add a task, with the notation of todo.txt and dates in words; links `koppter://new`; sharing on Android |
+| Priorities | Three and none | The letters `A` to `Z` of todo.txt |
+| Outline | Lists and tags; tasks below a task, with Pro | No task below a task; projects and contexts have levels; the note of a task holds a checklist |
+| Recurrence | *Every* by the calendar, *After* after completion | `rec:` after completion, `ice_recur.txt` by the calendar |
+| Start date and estimate | A start date; an estimate such as `1 hr 30 min` | `t:`; `dur:`, which the plan reads |
+| Search | Smart Lists: saved searches with operators such as `due:`, `dueWithin:`, `tag:`, `location:` and `timeEstimate:`, joined by `AND`, `OR`, `NOT` and parentheses | A text, and a panel for priorities, projects, contexts and hashtags; filter expressions with dates and negation define the board columns; none has a name |
+| Reminders | By mail, text message and instant message, on the desktop, and on the phone with Pro; at a place on the phone | None |
+| Sharing | Lists shared with two others, with any number with Pro; tasks given to others | None; the git repository serves the devices of one person |
+| Calendar | Tasks as an iCalendar feed, which Google Calendar shows read-only | Reads calendars published as iCalendar files and the calendar of Outlook; writes the plan to `calendar.ics` and into Outlook |
+| Planning | None found on its pages | *Plan* gives each task times by priority, due date, duration, time map, limits, barrier and dependencies |
+| Completed tasks | Archived; those of the last seven days are kept, all with Pro | In the file for a week, then in `done.txt` |
+| Undo | A changed priority, from the status message | None; in a git repository, the history holds each change |
+| Attachments | Files of Dropbox or Google Drive, with Pro | None; `note:` for a file of notes |
+| Other programs | Gmail, Evernote, Outlook (with Pro), IFTTT and Zapier (with Pro), scripts in MilkScript, an API, and an MCP endpoint in beta | Outlook; tags lead to a task of ContextSwitcher and a page of OneNote; a [skill](skills.md) for agents |
+| Widget and watch | Widgets and the Apple Watch, with Pro | A widget on Android; an application and a tile for Wear OS |
+
+Remember The Milk keeps lists of tasks with dates, reminders and saved searches, and leaves the choice of the hour to the user; koppter plans the tasks into the free times of the calendar.
+What koppter does not have and Remember The Milk has is, in the order of its use to someone who has koppter already: reminders, saved searches with a name, tasks below a task, sharing a list with other people, a web application and one for iOS, and attachments.
+Tasks below a task and saved searches are named by the comparisons with [Super Productivity](#super-productivity) and [tuxedo](#tuxedo) as well.
+None of these is planned yet.
+
 ## Planning applications
 
 These applications put tasks into a calendar.
