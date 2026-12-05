@@ -117,6 +117,19 @@ Covers:
 
 Needs: dsn
 
+### Snooze of an alarm
+`req~android-alarm-snooze~1`
+
+On Android, the notification of a block that rings like an alarm clock lets the user ring it again in 15 minutes, 30 minutes or an hour, plan the task after the block, or stop it, so that a user who cannot act at once is reminded again without changing the plan.
+It keeps the actions to start the clock and to leave the task for today.
+
+Covers:
+
+* `feat~platforms~1`
+* `feat~planning~1`
+
+Needs: dsn
+
 ### Application as the home screen
 `req~android-home-screen~1`
 
@@ -378,6 +391,21 @@ Covers:
 * `req~android-alarm-of-priority-a~1`
 
 Needs: impl, utest
+
+### Snooze of an alarm on Android
+`dsn~android-alarm-snooze~1`
+
+In the notification of a block in the channel *Plan, alarm*, *Snooze* stands in place of *Postpone*, as Android shows at most three actions.
+It opens `SnoozeActivity`, a menu over the lock screen with *Snooze 15 minutes*, *Snooze 30 minutes*, *Snooze 1 hour*, *Postpone* and *Dismiss*; backing out of it leaves the notification.
+A snooze removes the notification and sets an exact alarm, where the system allows it, after which `PlanReceiver` shows the block again with the same name and times, if its task is still open; that notification does not leave when the block ends.
+*Postpone* does what it does in the notification of other blocks, and *Dismiss* removes the notification.
+The system drops the alarm of a snooze when the device restarts.
+
+Covers:
+
+* `req~android-alarm-snooze~1`
+
+Needs: impl
 
 ### Home screen on Android
 `dsn~android-home-screen~1`
