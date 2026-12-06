@@ -52,7 +52,7 @@ fun parseTemplates(text: String): List<Template> {
     }
 }
 
-private val PLACEHOLDER = Regex("\\{(today|due)(?:([+-]\\d+)([dw]))?}")
+private val PLACEHOLDER = Regex("\\{(today|due)(?:([+-]\\d+)([dw]))?\\}")
 
 /** The text with `{today}` and `{due}` replaced by the date, each with days or weeks added as in `{today+1w}` or `{due-2d}`; other braces stay. */
 // [impl->dsn~templates~1]
