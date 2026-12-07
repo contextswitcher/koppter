@@ -17,7 +17,7 @@ val gitCommitLine: String = runCatching {
 
 android {
     namespace = "io.github.koppor.koppter.android"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "io.github.koppor.koppter"

@@ -8,7 +8,7 @@ plugins {
 
 android {
     namespace = "io.github.koppor.koppter.wear"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         // That of the phone application: the Data Layer connects applications with the same id and the same signature only.

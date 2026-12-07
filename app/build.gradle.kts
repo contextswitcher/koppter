@@ -18,7 +18,7 @@ kotlin {
     // [impl->dsn~android-shell~1]
     android {
         namespace = "io.github.koppor.koppter.ui"
-        compileSdk = 37
+        compileSdk { version = release(37) { minorApiLevel = 2 } }
         minSdk = 26
     }
 

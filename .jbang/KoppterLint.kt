@@ -2,7 +2,7 @@
 // Checks a todo.txt file: jbang .jbang/KoppterLint.kt <path of the todo.txt file>
 // [impl->dsn~lint-jbang~1]
 // The sources are listed one by one, as jbang reads no pattern from a web address.
-//KOTLIN 2.4.21
+//KOTLIN 2.5.0
 //JAVA 21+
 //DEPS org.jetbrains.kotlinx:kotlinx-datetime-jvm:0.8.0
 //SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/latex/Latex.kt
