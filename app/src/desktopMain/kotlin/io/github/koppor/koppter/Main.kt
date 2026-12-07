@@ -5,8 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.decodeToImageBitmap
-import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
@@ -249,8 +247,7 @@ fun main(args: Array<String>) {
         java.awt.Desktop.getDesktop().setOpenURIHandler { event -> links.trySend(event.uri.toString()) }
     }
     thread(isDaemon = true) { registerLinkScheme() }
-    // [impl->dsn~application-icon~1]
-    val icon = BitmapPainter(object {}.javaClass.getResourceAsStream("/koppter.png")!!.readBytes().decodeToImageBitmap())
+    val icon = windowIcon()
     application {
         Window(
             onCloseRequest = ::exitApplication,

@@ -1329,13 +1329,14 @@ Needs: impl
 
 `docs/logo.svg` is the drawing of the icon: a K as the cabin of a helicopter, in colors of the palette Nord.
 The desktop window shows `koppter.png`, an export of that drawing in the resources of the desktop target.
+It is decoded with AWT, as `main` loads it before Compose starts.
 The Android application has an adaptive icon whose foreground repeats the paths of the drawing as a vector drawable.
 
 Covers:
 
 * `req~application-icon~1`
 
-Needs: impl
+Needs: impl, utest
 
 ### Settings dialog
 `dsn~settings-dialog~1`
