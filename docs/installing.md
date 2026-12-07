@@ -29,6 +29,8 @@ The settings after the installation, with the board columns by filter and the pu
 
 In a clone of the repository, `just run-loop` runs the desktop application from the checkout and keeps it current; it needs [just](https://just.systems), and `just loop` does the same.
 It pulls, builds the application and starts it.
+With [jbang](https://www.jbang.dev/) installed, it first shows the entries of the changelog that are new since the last start, with [changelog-news](https://github.com/koppor/changelog-news); *Cancel* there does not start the application.
+On the first run, jbang asks whether to trust the source of changelog-news; without that trust, the application starts without the news.
 The application then looks every half hour whether the repository has newer commits and, if so, shows *Restart to update* in its top bar.
 A click ends it with the exit code 55, on which the loop pulls, builds and starts it again; closing the window ends the loop.
 Without just, `scripts/run-loop.sh` or `scripts\run-loop.cmd` does the same.

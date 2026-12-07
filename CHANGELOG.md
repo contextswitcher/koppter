@@ -7,6 +7,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ## [Unreleased]
 
+### Added
+
+- `just run-loop` shows the entries of the changelog that are new since the last start before it starts koppter, if jbang is installed.
+
 ### Fixed
 
 - koppter starts again on Android; version 2026-12-04 stopped right away while loading the task templates.
