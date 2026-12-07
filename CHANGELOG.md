@@ -11,6 +11,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 - `just run-loop` shows the entries of the changelog that are new since the last start before it starts koppter, if jbang is installed.
 
+### Changed
+
+- On the documentation website, *Getting Things Done* and *Organizing many tasks* stand under *Guide* instead of a tab of their own, and the footer links the listing of koppter on [AlternativeTo](https://alternativeto.net/software/koppter/).
+
 ### Fixed
 
 - koppter starts again on Android; version 2026-12-04 stopped right away while loading the task templates.

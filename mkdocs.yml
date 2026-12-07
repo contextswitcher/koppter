@@ -25,6 +25,11 @@ theme:
       toggle:
         icon: material/brightness-4
         name: Light mode
+extra:
+  social:
+    - icon: material/swap-horizontal
+      link: https://alternativeto.net/software/koppter/
+      name: koppter on AlternativeTo
 extra_css:
   - stylesheets/fonts.css
   - stylesheets/header.css
@@ -54,9 +59,9 @@ nav:
       - watch.md
       - integrations.md
       - skills.md
-  - Method:
-      - getting-things-done.md
-      - organizing.md
+      - Method:
+          - getting-things-done.md
+          - organizing.md
   - Project:
       - Requirements: requirements/README.md
       - Decisions: decisions/README.md
