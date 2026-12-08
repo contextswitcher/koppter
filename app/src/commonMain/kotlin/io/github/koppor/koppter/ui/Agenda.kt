@@ -88,6 +88,11 @@ import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.layout.layout
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -277,6 +282,14 @@ internal val MIN_HOUR_HEIGHT = 20.dp
 
 private const val MAX_ZOOM = 6f
 
+/** Shrinks and grows the hours of a calendar; [zoom] 1 fits the day into the height, as a full day then leaves too little room for the text of short blocks. */
+// [impl->dsn~today-zoom~1]
+@Composable
+internal fun ZoomButtons(zoom: Float, onZoom: (Float) -> Unit, tag: String) {
+    TextButton(onClick = { onZoom(maxOf(1f, zoom / 1.5f)) }, enabled = zoom > 1f, modifier = Modifier.testTag("$tag-zoom-out")) { Text("Zoom out", softWrap = false) }
+    TextButton(onClick = { onZoom(minOf(MAX_ZOOM, zoom * 1.5f)) }, enabled = zoom < MAX_ZOOM, modifier = Modifier.testTag("$tag-zoom-in")) { Text("Zoom in", softWrap = false) }
+}
+
 /**
  * The appointments of Outlook and the events of the calendars with busy times that the calendar views show next to the blocks of the plan, and what the user does with one.
  *
@@ -366,6 +379,7 @@ class WeekState {
     // Created in the first composition, when the width of a day is known; null scrolls to today again.
     var horizontal: ScrollState? = null
     val vertical = ScrollState(0)
+    var zoom by mutableStateOf(1f)
 }
 
 /** The blocks of the plan of one week as a calendar: one column per day, the time running down; with [appointments], those of Outlook next to them. */
@@ -393,7 +407,8 @@ fun Week(
     val lastHour = maxOf(18, spans.maxOfOrNull { (it.end + 59) / 60 } ?: 18)
 
     Column(Modifier.padding(8.dp).testTag("week")) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // On a phone, the buttons after the title wrap to a second row rather than squeeze it.
+        FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { state.monday = monday.minus(DatePeriod(days = 7)) }, modifier = Modifier.testTag("week-previous")) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Previous week")
             }
@@ -401,16 +416,25 @@ fun Week(
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Next week")
             }
             // On a phone, the title takes a second line, not the buttons beside it.
-            Text("Week ${CalendarTxt.week(monday)} · $monday to ${days.last()}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f, fill = false).testTag("week-title"))
+            Text("Week ${CalendarTxt.week(monday)} · $monday to ${days.last()}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("week-title"))
             if (monday != thisWeek) TextButton(onClick = { state.monday = null; state.horizontal = null }, modifier = Modifier.testTag("week-today")) { Text("This week", softWrap = false) }
             if (!appointments?.calendars.isNullOrEmpty()) CalendarsButton(appointments)
+            // [impl->dsn~week-zoom~1]
+            ZoomButtons(state.zoom, { state.zoom = it }, "week")
         }
         if (blocks == null) Text(NO_PLAN, Modifier.padding(8.dp))
+        // The hours in view stay in view: the scroll grows and shrinks with them, once the zoomed week is laid out.
+        var laidOutZoom by remember { mutableStateOf(state.zoom) }
+        LaunchedEffect(state.zoom) {
+            withFrameNanos {}
+            state.vertical.scrollTo((state.vertical.value * state.zoom / laidOutZoom).roundToInt())
+            laidOutZoom = state.zoom
+        }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             // On a phone, the days keep a readable width and the week scrolls sideways.
             val dayWidth = maxOf(110.dp, (maxWidth - 44.dp) / 7)
             // The hours share the height that is left, so that the week is seen at once; only in a very low window the week scrolls.
-            val hourHeight = maxOf(MIN_HOUR_HEIGHT, (maxHeight - 28.dp - LocalFloatingButtonsRoom.current) / (lastHour - firstHour))
+            val hourHeight = maxOf(MIN_HOUR_HEIGHT, (maxHeight - 28.dp - LocalFloatingButtonsRoom.current) / (lastHour - firstHour)) * state.zoom
             // Today stands second, after yesterday, or first where two days do not fit; the scroll state clamps it to the end of the week.
             val horizontal = state.horizontal ?: with(LocalDensity.current) {
                 val index = today.dayOfWeek.isoDayNumber - 1
@@ -433,7 +457,7 @@ fun Week(
                                 color = if (day == today) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.height(28.dp).padding(start = 4.dp),
                             )
-                            DayColumn(ofWeek.filter { it.date == day }, firstHour, lastHour, hourHeight, entryOf, suffixOf, onOpen, highlight = day == today, appointments = appointments, day = day, matches = matches)
+                            DayColumn(ofWeek.filter { it.date == day }, firstHour, lastHour, hourHeight, entryOf, suffixOf, onOpen, highlight = day == today, appointments = appointments, day = day, scroll = state.vertical, top = 28.dp, matches = matches)
                         }
                     }
                 }
@@ -541,6 +565,8 @@ internal fun DayColumn(
     titleFirst: Boolean = false,
     /** What scrolls the column from its top on: the text of a block then stays in view while the start of the block is scrolled out of it. */
     scroll: ScrollState? = null,
+    /** Where the column starts within what [scroll] moves, below the name of the day in the week. */
+    top: androidx.compose.ui.unit.Dp = 0.dp,
     /** Whether a block matches the filter; one that does not is kept in gray, so that the day still shows its time as taken. */
     matches: (TextBlock) -> Boolean = { true },
 ) {
@@ -601,9 +627,9 @@ internal fun DayColumn(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp).then(
                         if (scroll == null) Modifier else Modifier.offset {
-                            val top = (hourHeight * (block.span.start - firstHour * 60) / 60).roundToPx()
+                            val blockTop = (hourHeight * (block.span.start - firstHour * 60) / 60).roundToPx()
                             val room = (hourHeight * block.span.length / 60 - MIN_HOUR_HEIGHT).roundToPx()
-                            IntOffset(0, (scroll.value - top).coerceIn(0, maxOf(0, room)))
+                            IntOffset(0, (scroll.value - top.roundToPx() - blockTop).coerceIn(0, maxOf(0, room)))
                         },
                     ),
                 )
@@ -611,7 +637,55 @@ internal fun DayColumn(
         }
         // In front of the blocks and half beyond their left edge, clear of the text, so that the minute is seen also within a block.
         now?.let { Box(Modifier.offset(x = (-5).dp, y = it - 3.dp).size(8.dp).background(MaterialTheme.colorScheme.primary, CircleShape).testTag("today-now-dot")) }
+        // [impl->dsn~calendar-hidden~1]
+        if (scroll != null) HiddenHints(ofDay.map { it.second } + events.map { it.block.span } + blocks.map { it.span }, firstHour, hourHeight, scroll, top)
     }
+}
+
+/**
+ * Over the edges of a scrolled day, the number of its entries that lie beyond them; a tap scrolls to the nearest one.
+ * An entry counts as hidden when it reaches beyond the edge and not a line of it is in view; on a phone, the lower hint stands above the floating buttons, while an entry behind them is seen.
+ */
+@Composable
+private fun HiddenHints(spans: List<Span>, firstHour: Int, hourHeight: androidx.compose.ui.unit.Dp, scroll: ScrollState, top: androidx.compose.ui.unit.Dp) {
+    val density = LocalDensity.current
+    val buttons = LocalFloatingButtonsRoom.current
+    val scope = rememberCoroutineScope()
+    fun px(minute: Int) = with(density) { (hourHeight * (minute - firstHour * 60) / 60).roundToPx() }
+    // Within the column; read in a derived state, so that a scroll recomposes only when the hidden entries change.
+    fun shown() = with(density) {
+        val from = scroll.value - top.roundToPx()
+        from..from + scroll.viewportSize
+    }
+    val line = with(density) { MIN_HOUR_HEIGHT.roundToPx() }
+    val above by remember(spans, hourHeight) { derivedStateOf { shown().first.let { edge -> spans.filter { px(it.start) < edge && px(it.end) < edge + line } } } }
+    val below by remember(spans, hourHeight) { derivedStateOf { shown().last.let { edge -> spans.filter { px(it.end) > edge && px(it.start) > edge - line } } } }
+    @Composable
+    fun hint(hidden: List<Span>, edge: Boolean, target: () -> Int) {
+        if (hidden.isEmpty()) return
+        Surface(
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            shape = MaterialTheme.shapes.small,
+            // At the end, small: the text of a block that runs across the edge stays in view beside it.
+            modifier = Modifier.padding(horizontal = 4.dp)
+                .layout { measurable, constraints ->
+                    val placeable = measurable.measure(constraints)
+                    layout(constraints.maxWidth, placeable.height) {
+                        val range = shown()
+                        placeable.place(constraints.maxWidth - placeable.width, if (edge) range.first else range.last - buttons.roundToPx() - placeable.height)
+                    }
+                }
+                .clickable { scope.launch { scroll.animateScrollTo(target()) } }
+                .testTag(if (edge) "calendar-hidden-above" else "calendar-hidden-below"),
+        ) {
+            Text("${hidden.size} hidden ${if (edge) "↑" else "↓"}", style = MaterialTheme.typography.labelSmall, softWrap = false, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+        }
+    }
+    val topPx = with(density) { top.roundToPx() }
+    // The nearest hidden entry comes in view with an hour before it, or at the top when it lies below.
+    hint(above, true) { maxOf(0, topPx + px(above.maxOf { it.start } - 60)) }
+    hint(below, false) { topPx + px(below.minOf { it.start }) }
 }
 
 /**
@@ -818,13 +892,8 @@ fun Today(
     // [impl->dsn~today-phone-day~1]
     // On a phone, the tasks and the calendar take turns; the tasks come first, as they are what is ticked off.
     var showsDay by rememberSaveable { mutableStateOf(false) }
-    // [impl->dsn~today-zoom~1]
-    // 1 fits the day into the height; a full day then leaves too little room for the text of short blocks.
     var zoom by rememberSaveable { mutableStateOf(1f) }
-    val zoomButtons = @Composable {
-        TextButton(onClick = { zoom = maxOf(1f, zoom / 1.5f) }, enabled = zoom > 1f, modifier = Modifier.testTag("today-zoom-out")) { Text("Zoom out", softWrap = false) }
-        TextButton(onClick = { zoom = minOf(MAX_ZOOM, zoom * 1.5f) }, enabled = zoom < MAX_ZOOM, modifier = Modifier.testTag("today-zoom-in")) { Text("Zoom in", softWrap = false) }
-    }
+    val zoomButtons = @Composable { ZoomButtons(zoom, { zoom = it }, "today") }
     Column(Modifier.padding(8.dp).testTag("today")) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             // The cards of the agenda need about 500 dp to keep their labels on one line beside the text.
@@ -859,23 +928,25 @@ fun Today(
                     }
                 }
                 BoxWithConstraints(Modifier.fillMaxSize()) {
-                    val height = maxHeight
                     val day = @Composable { modifier: Modifier ->
-                        // The hours stay those of the blocks also while they are hidden, so that the switch does not change the scale.
-                        val spans = ofDay.map { it.span } + appointmentSpans
-                        val firstHour = minOf(8, spans.minOfOrNull { it.start / 60 } ?: 8, nowMinute / 60)
-                        val lastHour = maxOf(18, spans.maxOfOrNull { (it.end + 59) / 60 } ?: 18, nowMinute / 60 + 1)
-                        val hourHeight = maxOf(MIN_HOUR_HEIGHT, (height - 8.dp - LocalFloatingButtonsRoom.current) / (lastHour - firstHour)) * zoom
-                        // After a zoom, the hour before now comes into view, as the top of the day would push it out.
-                        val scroll = rememberScrollState()
-                        LaunchedEffect(hourHeight) { scroll.scrollTo(with(density) { (hourHeight * (nowMinute / 60 - 1 - firstHour).coerceAtLeast(0)).roundToPx() }) }
-                        Row(modifier.padding(top = 8.dp).verticalScroll(scroll).padding(bottom = LocalFloatingButtonsRoom.current).testTag("today-day")) {
-                            Column(Modifier.width(44.dp)) {
-                                for (hour in firstHour until lastHour) {
-                                    Text("${hour.toString().padStart(2, '0')}:00", Modifier.height(hourHeight), style = MaterialTheme.typography.labelSmall)
+                        // Its own height: on a phone, the name of the day above it takes a row of what the view has.
+                        BoxWithConstraints(modifier) {
+                            // The hours stay those of the blocks also while they are hidden, so that the switch does not change the scale.
+                            val spans = ofDay.map { it.span } + appointmentSpans
+                            val firstHour = minOf(8, spans.minOfOrNull { it.start / 60 } ?: 8, nowMinute / 60)
+                            val lastHour = maxOf(18, spans.maxOfOrNull { (it.end + 59) / 60 } ?: 18, nowMinute / 60 + 1)
+                            val hourHeight = maxOf(MIN_HOUR_HEIGHT, (maxHeight - 8.dp - LocalFloatingButtonsRoom.current) / (lastHour - firstHour)) * zoom
+                            // After a zoom, the hour before now comes into view, as the top of the day would push it out.
+                            val scroll = rememberScrollState()
+                            LaunchedEffect(hourHeight) { scroll.scrollTo(with(density) { (hourHeight * (nowMinute / 60 - 1 - firstHour).coerceAtLeast(0)).roundToPx() }) }
+                            Row(Modifier.padding(top = 8.dp).verticalScroll(scroll).padding(bottom = LocalFloatingButtonsRoom.current).testTag("today-day")) {
+                                Column(Modifier.width(44.dp)) {
+                                    for (hour in firstHour until lastHour) {
+                                        Text("${hour.toString().padStart(2, '0')}:00", Modifier.height(hourHeight), style = MaterialTheme.typography.labelSmall)
+                                    }
                                 }
+                                DayColumn(ofDay, firstHour, lastHour, hourHeight, entryOf, suffixOf, onOpen, highlight = true, nowMinute = nowMinute, appointments = appointments, day = today, scroll = scroll, matches = matches)
                             }
-                            DayColumn(ofDay, firstHour, lastHour, hourHeight, entryOf, suffixOf, onOpen, highlight = true, nowMinute = nowMinute, appointments = appointments, day = today, matches = matches)
                         }
                     }
                     // [impl->dsn~today-without-times~1]

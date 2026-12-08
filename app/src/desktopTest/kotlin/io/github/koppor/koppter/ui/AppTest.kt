@@ -2920,6 +2920,46 @@ class AppTest {
         assertEquals(fit, height())
     }
 
+    // [utest->dsn~week-zoom~1]
+    @Test
+    fun theWeekZoomsInAndOut() = runDesktopComposeUiTest(width = 1280, height = 720) {
+        storage.companions["calendar.txt"] = "2026-11-12 w46 Thu  10:00-10:30 Thank Mom @phone\n"
+        val controller = TodoController(Settings(view = "WEEK"), { storage }, today = { LocalDate(2026, 11, 12) })
+        setContent { App(controller, "todo.txt") }
+        val height = { onNodeWithTag("week-block").fetchSemanticsNode().size.height }
+        val fit = height()
+
+        onNodeWithTag("week-zoom-out").assertIsNotEnabled()
+        onNodeWithTag("week-zoom-in").performClick()
+        assertTrue(height() > fit)
+        onNodeWithTag("week-zoom-out").performClick()
+        assertEquals(fit, height())
+    }
+
+    // [utest->dsn~calendar-hidden~1]
+    @Test
+    fun aZoomedDayNamesItsEntriesBeyondItsEdges() = runDesktopComposeUiTest(width = 412, height = 760) {
+        storage.companions["calendar.txt"] = """
+            2026-11-12 w46 Thu  06:00-06:30 Thank Mom @phone
+            2026-11-12 w46 Thu  12:00-12:30 Schedule pickup +GarageSale @phone
+            2026-11-12 w46 Thu  21:00-21:30 Water the plants @home
+            2026-11-12 w46 Thu  22:00-22:30 Renew the library card @city
+        """.trimIndent() + "\n"
+        val controller = TodoController(Settings(view = "TODAY"), { storage }, today = { LocalDate(2026, 11, 12) }, minuteOfDay = { 12 * 60 })
+        setContent { App(controller, "todo.txt") }
+        onNodeWithTag("today-calendar").performClick()
+        onNodeWithTag("calendar-hidden-above").assertDoesNotExist()
+        onNodeWithTag("calendar-hidden-below").assertDoesNotExist()
+
+        repeat(3) { onNodeWithTag("today-zoom-in").performClick() }
+        waitForIdle()
+        onNodeWithText("1 hidden ↑").assertExists()
+        onNodeWithText("2 hidden ↓").performClick()
+        waitForIdle()
+        onNodeWithText("2 hidden ↑").assertExists()
+        onNodeWithTag("calendar-hidden-below").assertDoesNotExist()
+    }
+
     // [utest->dsn~calendar-plan-switch~1]
     @Test
     fun theCalendarsShowTheAppointmentsAloneWhenThePlannedTasksAreSwitchedOff() = runComposeUiTest {

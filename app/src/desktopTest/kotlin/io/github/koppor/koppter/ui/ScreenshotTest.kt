@@ -519,6 +519,10 @@ class ScreenshotTest {
             if (size == "phone") onNodeWithTag("today-calendar").performClick()
             waitUntil { onAllNodesWithTag("calendar-appointment", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         }
+        screen("week-zoomed") {
+            onNodeWithTag("week-switch").performClick()
+            repeat(2) { onNodeWithTag("week-zoom-in").performClick() }
+        }
         screen("today-zoomed") {
             onNodeWithTag("today-switch").performClick()
             if (size == "phone") onNodeWithTag("today-calendar").performClick()

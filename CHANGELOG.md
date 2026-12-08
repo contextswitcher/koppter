@@ -9,7 +9,8 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ### Added
 
-- *Zoom in* and *Zoom out* zoom the calendar of *Today* in and out, so that the text of short blocks becomes readable on a phone.
+- *Zoom in* and *Zoom out* zoom the calendars of *Today* and *Week* in and out, so that the text of short blocks becomes readable on a phone.
+- A scrolled day of a calendar names the number of entries above and below the part in view, such as *1 hidden ↑*; a tap scrolls to the nearest one.
 
 ## [2026-12-06]
 

@@ -125,6 +125,8 @@ On a phone, it opens with today in view, after yesterday, and comes back to the 
 *Today* shows the agenda of today beside the day as a calendar, with a line at the current time, and the sum of the time planned for today.
 On a narrow screen, *Tasks* and *Calendar* switch between the agenda and the calendar.
 *Zoom in* and *Zoom out* change the height of the hours of the calendar.
+*Week* has the same buttons.
+Where a day is scrolled, its edges name the number of entries beyond them, such as *1 hidden ↑*; a tap scrolls to the nearest one.
 
 ![Today beside its calendar](screenshots/today.png)
 

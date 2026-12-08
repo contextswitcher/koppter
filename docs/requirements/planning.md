@@ -1102,6 +1102,33 @@ Covers:
 
 Needs: impl, utest
 
+### Zoom of the week
+`dsn~week-zoom~1`
+
+*Zoom out* and *Zoom in* in the row of the title of `Week` change the height of its hours as in `Today`.
+The hours in view stay in view: the week scrolls along with the zoom.
+The zoom is kept while koppter runs, as the week shown is, and not in the settings.
+
+Covers:
+
+* `req~agenda~1`
+
+Needs: impl, utest
+
+### Hidden entries of a calendar
+`dsn~calendar-hidden~1`
+
+Where a day of `Week`, `Today` or the family calendar is scrolled, its upper and lower edge name the number of its entries beyond them, such as *1 hidden ↑*.
+An entry counts when not a line of its text is in view; the lower edge of a phone is the top of the floating buttons.
+An edge with no entry beyond it shows nothing.
+A tap scrolls to the nearest hidden entry, one below to the top of the view and one above with the hour before it.
+
+Covers:
+
+* `req~agenda~1`
+
+Needs: impl, utest
+
 ### Groups of today
 `dsn~today-groups~1`
 
