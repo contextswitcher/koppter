@@ -123,7 +123,8 @@ On a phone, it opens with today in view, after yesterday, and comes back to the 
 ![Plan of a week as a calendar](screenshots/week.png)
 
 *Today* shows the agenda of today beside the day as a calendar, with a line at the current time, and the sum of the time planned for today.
-On a narrow screen, it shows the agenda of today only.
+On a narrow screen, *Tasks* and *Calendar* switch between the agenda and the calendar.
+*Zoom in* and *Zoom out* change the height of the hours of the calendar.
 
 ![Today beside its calendar](screenshots/today.png)
 

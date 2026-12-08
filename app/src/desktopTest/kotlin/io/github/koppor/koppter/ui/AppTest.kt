@@ -2903,6 +2903,23 @@ class AppTest {
         onNodeWithTag("agenda").assertExists()
     }
 
+    // [utest->dsn~today-zoom~1]
+    @Test
+    fun theCalendarOfTodayZoomsInAndOut() = runDesktopComposeUiTest(width = 412, height = 760) {
+        storage.companions["calendar.txt"] = "2026-11-12 w46 Thu  10:00-11:00 Thank Mom @phone\n"
+        val controller = TodoController(Settings(view = "TODAY"), { storage }, today = { LocalDate(2026, 11, 12) }, minuteOfDay = { 9 * 60 })
+        setContent { App(controller, "todo.txt") }
+        onNodeWithTag("today-calendar").performClick()
+        val height = { onNodeWithText("10:00 Thank Mom").fetchSemanticsNode().size.height }
+        val fit = height()
+
+        onNodeWithTag("today-zoom-out").assertIsNotEnabled()
+        onNodeWithTag("today-zoom-in").performClick()
+        assertTrue(height() > fit)
+        onNodeWithTag("today-zoom-out").performClick()
+        assertEquals(fit, height())
+    }
+
     // [utest->dsn~calendar-plan-switch~1]
     @Test
     fun theCalendarsShowTheAppointmentsAloneWhenThePlannedTasksAreSwitchedOff() = runComposeUiTest {

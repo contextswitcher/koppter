@@ -275,6 +275,8 @@ private val MIN_CALENDAR_WIDTH = 260.dp
 /** A block of half an hour still shows the start of its text; a whole day fits on a phone that is held upright. */
 internal val MIN_HOUR_HEIGHT = 20.dp
 
+private const val MAX_ZOOM = 6f
+
 /**
  * The appointments of Outlook and the events of the calendars with busy times that the calendar views show next to the blocks of the plan, and what the user does with one.
  *
@@ -816,6 +818,13 @@ fun Today(
     // [impl->dsn~today-phone-day~1]
     // On a phone, the tasks and the calendar take turns; the tasks come first, as they are what is ticked off.
     var showsDay by rememberSaveable { mutableStateOf(false) }
+    // [impl->dsn~today-zoom~1]
+    // 1 fits the day into the height; a full day then leaves too little room for the text of short blocks.
+    var zoom by rememberSaveable { mutableStateOf(1f) }
+    val zoomButtons = @Composable {
+        TextButton(onClick = { zoom = maxOf(1f, zoom / 1.5f) }, enabled = zoom > 1f, modifier = Modifier.testTag("today-zoom-out")) { Text("Zoom out", softWrap = false) }
+        TextButton(onClick = { zoom = minOf(MAX_ZOOM, zoom * 1.5f) }, enabled = zoom < MAX_ZOOM, modifier = Modifier.testTag("today-zoom-in")) { Text("Zoom in", softWrap = false) }
+    }
     Column(Modifier.padding(8.dp).testTag("today")) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             // The cards of the agenda need about 500 dp to keep their labels on one line beside the text.
@@ -836,6 +845,7 @@ fun Today(
                         }
                     }
                     Box(Modifier.weight(1f))
+                    if (wide) zoomButtons()
                     if ((wide || showsDay) && !appointments?.calendars.isNullOrEmpty()) CalendarsButton(appointments)
                     // On a phone, the sum belongs to the tasks; beside the day, *Calendars* takes its room.
                     if (wide || !showsDay) {
@@ -855,8 +865,11 @@ fun Today(
                         val spans = ofDay.map { it.span } + appointmentSpans
                         val firstHour = minOf(8, spans.minOfOrNull { it.start / 60 } ?: 8, nowMinute / 60)
                         val lastHour = maxOf(18, spans.maxOfOrNull { (it.end + 59) / 60 } ?: 18, nowMinute / 60 + 1)
-                        val hourHeight = maxOf(MIN_HOUR_HEIGHT, (height - 8.dp - LocalFloatingButtonsRoom.current) / (lastHour - firstHour))
-                        Row(modifier.padding(top = 8.dp).verticalScroll(rememberScrollState()).padding(bottom = LocalFloatingButtonsRoom.current).testTag("today-day")) {
+                        val hourHeight = maxOf(MIN_HOUR_HEIGHT, (height - 8.dp - LocalFloatingButtonsRoom.current) / (lastHour - firstHour)) * zoom
+                        // After a zoom, the hour before now comes into view, as the top of the day would push it out.
+                        val scroll = rememberScrollState()
+                        LaunchedEffect(hourHeight) { scroll.scrollTo(with(density) { (hourHeight * (nowMinute / 60 - 1 - firstHour).coerceAtLeast(0)).roundToPx() }) }
+                        Row(modifier.padding(top = 8.dp).verticalScroll(scroll).padding(bottom = LocalFloatingButtonsRoom.current).testTag("today-day")) {
                             Column(Modifier.width(44.dp)) {
                                 for (hour in firstHour until lastHour) {
                                     Text("${hour.toString().padStart(2, '0')}:00", Modifier.height(hourHeight), style = MaterialTheme.typography.labelSmall)
@@ -871,7 +884,10 @@ fun Today(
                         if (showsDay) {
                             Column {
                                 // The agenda names the day in its heading; the calendar alone would not.
-                                Text(listOf("Today", CalendarTxt.dayText(today)).joinToString(" · "), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp, start = 4.dp))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(listOf("Today", CalendarTxt.dayText(today)).joinToString(" · "), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(start = 4.dp))
+                                    zoomButtons()
+                                }
                                 day(Modifier.fillMaxWidth())
                             }
                         } else {

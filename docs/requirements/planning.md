@@ -1088,6 +1088,20 @@ Covers:
 
 Needs: impl, utest
 
+### Zoom of the calendar of today
+`dsn~today-zoom~1`
+
+*Zoom out* and *Zoom in* beside the name of the day on a phone, and in the row above the agenda in a wide window, shrink and grow the hours of the calendar of `Today` by a factor of 1.5, from the height that fits the day into the view up to six times that.
+A full day fits a phone only with hours too low to read the text of a block of half an hour.
+After a change, the calendar scrolls to the hour before now.
+The zoom is not kept in the settings: a full day at a glance is what the view opens with.
+
+Covers:
+
+* `req~agenda~1`
+
+Needs: impl, utest
+
 ### Groups of today
 `dsn~today-groups~1`
 
