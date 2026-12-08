@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Calendar Versioning](https://calver.org/) with the scheme `YYYY-0M-0D`.
 
+## [Unreleased]
+
+### Changed
+
+- Divided by due date, the list and *Today* show the tasks due today above the overdue ones, so that many overdue tasks no longer push them out of view; the board keeps the order of the days.
+
 ## [2026-12-07]
 
 ### Added

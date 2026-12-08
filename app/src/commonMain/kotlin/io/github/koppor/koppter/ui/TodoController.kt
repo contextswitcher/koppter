@@ -59,6 +59,7 @@ import io.github.koppor.koppter.todotxt.BoardColumn
 import io.github.koppor.koppter.todotxt.GroupKey
 import io.github.koppor.koppter.todotxt.OVERVIEW_KEYS
 import io.github.koppor.koppter.todotxt.listParts
+import io.github.koppor.koppter.todotxt.todayFirst
 import io.github.koppor.koppter.todotxt.isWithin
 import io.github.koppor.koppter.todotxt.renameLabel
 import io.github.koppor.koppter.todotxt.PriorityNames
@@ -899,11 +900,15 @@ class TodoController(
     /** The visible tasks as the groups of the list: the overdue, the next and the completed ones if no attribute divides the list. */
     // [impl->dsn~list-groups~1]
     val listGroups: List<Group>
-        get() = listGroupKey?.let(::groupsBy) ?: listParts(visible, today())
+        get() = listGroupKey?.let { listGroupsBy(it, visible) } ?: listParts(visible, today())
 
     /** [entries] divided as the list is, for the tasks of `Today`; `null` while the list has no groups. */
     // [impl->dsn~today-groups~1]
-    fun listGroupsOf(entries: List<Entry>): List<Group>? = listGroupKey?.let { groupsBy(it, entries) }
+    fun listGroupsOf(entries: List<Entry>): List<Group>? = listGroupKey?.let { listGroupsBy(it, entries) }
+
+    // [impl->dsn~list-today-first~1]
+    private fun listGroupsBy(key: GroupKey, entries: List<Entry>): List<Group> =
+        groupsBy(key, entries).let { if (key == GroupKey.DUE) todayFirst(it, today()) else it }
 
     private fun groupsBy(key: GroupKey, entries: List<Entry> = visible): List<Group> {
         val groups = groupEntries(entries, key, today())

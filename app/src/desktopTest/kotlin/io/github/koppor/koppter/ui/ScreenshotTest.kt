@@ -560,6 +560,7 @@ class ScreenshotTest {
             onNodeWithTag("filter-contexts-search").performScrollTo().performTextInput("o")
         }
         screen("today-groups", settings = Settings(listGroup = "PROJECT")) { onNodeWithTag("today-switch").performClick() }
+        screen("list-due", settings = Settings(listGroup = "DUE")) {}
         screen("edit") {
             // First a click that changes nothing: a dialog opened by a touch as the first input is missing in the image.
             onNodeWithTag("list-switch").performClick()

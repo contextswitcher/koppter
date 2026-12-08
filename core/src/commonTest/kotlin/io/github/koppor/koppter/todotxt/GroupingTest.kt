@@ -88,6 +88,13 @@ class GroupingTest {
         )
     }
 
+    // [utest->dsn~list-today-first~1]
+    @Test
+    fun listShowsTodayBeforeOverdue() {
+        assertEquals(listOf("Today", "Overdue", "Next week", "No due date"), todayFirst(groupEntries(entries, GroupKey.DUE, today), today).map { it.title })
+        assertEquals(listOf("Overdue", "Done"), todayFirst(groupEntries(TodoFile.parse("x Return book due:2026-11-01\nPay fine due:2026-11-01").entries, GroupKey.DUE, today), today).map { it.title })
+    }
+
     // [utest->dsn~board-groups~1]
     @Test
     fun emptyGroupsAreLeftOut() {

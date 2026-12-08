@@ -35,6 +35,7 @@ The list and the columns of the board scroll while a task is held at their upper
 
 The switches below the views divide the list into groups: by priority, project, context, hashtag or due date range.
 The ranges of the due date are those of its menu: overdue, today, tomorrow, this weekend, in three days, next weekend, in two weeks, in a month and later.
+The list shows the tasks due today first and the overdue ones after them, so that a long backlog does not hide what is due today; the board keeps the order of the days.
 Each group stands below a heading with its title and the number of its tasks, a priority with its colored label, and a second click on the switch shows the list without groups again.
 Without groups, a text next to the switches names the [order of the list](#order-of-the-list).
 A task with two projects stands in the groups of both.

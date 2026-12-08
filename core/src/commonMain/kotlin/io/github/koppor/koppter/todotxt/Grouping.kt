@@ -77,6 +77,13 @@ fun groupEntries(entries: List<Entry>, key: GroupKey, today: LocalDate): List<Gr
     }.filter { it.entries.isNotEmpty() }
 }
 
+/**
+ * The [groups] by due date in the order of the list: *Today* before *Overdue*.
+ * Many overdue tasks would push the tasks that can still be done on time out of view; the board keeps the order of the days.
+ */
+// [impl->dsn~list-today-first~1]
+fun todayFirst(groups: List<Group>, today: LocalDate): List<Group> = groups.sortedByDescending { it.value == today.toString() }
+
 /** A column of the board that the user defined: the tasks that match the filter [expression]. */
 data class BoardColumn(val title: String, val expression: String)
 

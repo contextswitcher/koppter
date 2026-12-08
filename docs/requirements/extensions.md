@@ -477,6 +477,19 @@ Covers:
 
 Needs: impl, utest
 
+### Today before overdue in the list
+`dsn~list-today-first~1`
+
+The list and `Today`, divided by due date, show the group *Today* first and *Overdue* after it; the other groups keep their order.
+Overdue tasks pile up, and dozens of them would push the tasks that can still be done on time out of view.
+The board keeps *Overdue* as its first column: its columns read as the days from left to right.
+
+Covers:
+
+* `req~list-groups~1`
+
+Needs: impl, utest
+
 ### Board
 `dsn~board~1`
 
