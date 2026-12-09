@@ -118,6 +118,13 @@ class ConfigFileTest {
         assertEquals("", ConfigFile.newTask(ConfigFile.withNewTaskDefaults("", emptyList()), thursday).toLine())
     }
 
+    // [utest->dsn~declared-projects~1]
+    @Test
+    fun projectsNamedInTheConfigurationAreDeclared() {
+        val config = ConfigFile.withEntries(ConfigFile.withEntries("", ConfigFile.LINKS, listOf("+Fair" to "x", "@home" to "y")), ConfigFile.PROJECT_CONTEXTS, listOf("+Fair" to "@a", "+Garden>Bed" to "@b"))
+        assertEquals(listOf("Fair", "Garden>Bed"), ConfigFile.declaredProjects(config))
+    }
+
     // [utest->dsn~project-contexts~1]
     @Test
     fun aProjectBringsItsContextsAndThoseOfTheLevelsAboveIt() {

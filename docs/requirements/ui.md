@@ -665,6 +665,18 @@ Covers:
 
 Needs: impl, utest
 
+### Projects declared in the configuration
+
+`dsn~declared-projects~1`
+
+A project that `links`, `project-contexts` or `latex` of `koppter.yml` name is a known project without a task: `ConfigFile.declaredProjects` lists them, and `TodoController.projects` adds them to those of the tasks, so that the dialog of a task, the line that adds a task and the settings complete them.
+
+Covers:
+
+* `req~project-contexts~1`
+
+Needs: impl, utest
+
 ### Related names in the dialog of a task
 `dsn~edit-related-names~1`
 

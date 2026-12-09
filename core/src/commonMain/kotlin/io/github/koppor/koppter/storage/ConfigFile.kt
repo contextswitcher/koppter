@@ -172,6 +172,12 @@ object ConfigFile {
     fun contextsOf(entries: Map<String, String>, project: String): List<String> =
         project.withAncestors().flatMap { entries["+$it"].orEmpty().split(' ', ',') }.map { it.removePrefix("@") }.filter { it.isNotEmpty() }.distinct()
 
+    /** The projects that the configuration names, without sign: they exist before a task carries them. */
+    // [impl->dsn~declared-projects~1]
+    fun declaredProjects(config: String): List<String> =
+        listOf(LINKS, PROJECT_CONTEXTS, LATEX).flatMap { key -> entries(config, key).map { it.first } }
+            .filter { it.startsWith("+") }.map { it.removePrefix("+") }.filter { it.isNotEmpty() }.distinct()
+
     /** What the configuration keeps of a project, each value as the settings show it; empty for what it does not have. */
     data class ProjectProperties(val link: String = "", val contexts: String = "", val latex: String = "")
 

@@ -7,6 +7,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ## [Unreleased]
 
+### Added
+
+- A project named in the settings (links, contexts or LaTeX file) is offered for completion before any task carries it, so that it can be created there.
+
 ### Changed
 
 - Divided by due date, the list and *Today* show the tasks due today above the overdue ones, so that many overdue tasks no longer push them out of view; the board keeps the order of the days.

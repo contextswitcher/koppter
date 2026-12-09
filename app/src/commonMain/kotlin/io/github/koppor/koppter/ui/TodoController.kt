@@ -916,8 +916,8 @@ class TodoController(
         else groups.map { group -> group.value?.singleOrNull()?.let { group.copy(title = priorityNames.name(it)) } ?: group }
     }
 
-    /** The projects of the file and the projects above them, a project directly before those below it. */
-    val projects: List<String> get() = file.entries.flatMap { it.task.projects }.flatMap { it.withAncestors() }.distinct().sortedWith(hierarchyOrder)
+    /** The projects of the file, those that the configuration names and the projects above them, a project directly before those below it. */
+    val projects: List<String> get() = (file.entries.flatMap { it.task.projects } + ConfigFile.declaredProjects(config.orEmpty())).flatMap { it.withAncestors() }.distinct().sortedWith(hierarchyOrder)
     /** The contexts of the file and the contexts above them, a context directly before those below it. */
     val contexts: List<String> get() = file.entries.flatMap { it.task.contexts }.flatMap { it.withAncestors() }.distinct().sortedWith(hierarchyOrder)
     val hashtags: List<String> get() = file.entries.flatMap { it.task.hashtags }.distinct().sorted()
