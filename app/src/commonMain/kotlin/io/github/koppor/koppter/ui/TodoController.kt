@@ -1087,17 +1087,22 @@ class TodoController(
     fun report(message: String, cause: Throwable) = log(message, cause)
 
     /** The contexts that a task takes with the project. */
-    // [impl->dsn~project-contexts~1]
-    fun contextsOf(project: String): List<String> =
-        ConfigFile.contextsOf(ConfigFile.entries(config.orEmpty(), ConfigFile.PROJECT_CONTEXTS).toMap(), project)
+    // [impl->dsn~project-contexts~2]
+    fun contextsOf(project: String): List<String> = ConfigFile.contextsOf(ConfigFile.contextProjects(config.orEmpty()), project)
 
-    /** The contexts of the projects, one project per line as `+project = @context`; `null` if the storage keeps no configuration file. */
-    val projectContextsText: String? get() = config?.let { ConfigFile.toLines(ConfigFile.entries(it, ConfigFile.PROJECT_CONTEXTS)) }
+    /**
+     * The projects of the contexts, one context per line as `@context = +project +project`, with the signs that the completion of the field needs;
+     * `null` if the storage keeps no configuration file.
+     */
+    val projectContextsText: String?
+        get() = config?.let { config -> ConfigFile.contextProjects(config).joinToString("\n") { (context, projects) -> "@$context = " + projects.joinToString(" ") { "+$it" } } }
 
     fun updateProjectContexts(text: String) {
-        val contexts = ConfigFile.parseLines(text)
-        if (contexts == ConfigFile.entries(config.orEmpty(), ConfigFile.PROJECT_CONTEXTS)) return
-        writeConfig(ConfigFile.withEntries(config.orEmpty(), ConfigFile.PROJECT_CONTEXTS, contexts), "Edit contexts of projects")
+        val contexts = ConfigFile.parseLines(text).map { (context, projects) ->
+            context.removePrefix("@") to projects.split(' ', ',').map { it.removePrefix("+") }.filter { it.isNotEmpty() }
+        }
+        if (contexts == ConfigFile.contextProjects(config.orEmpty())) return
+        writeConfig(ConfigFile.withContextProjects(config.orEmpty(), contexts), "Edit projects of contexts")
     }
 
     /** What the configuration keeps of the project; `null` if the storage keeps no configuration file. */

@@ -1263,7 +1263,7 @@ class AppTest {
         assertEquals("Sweep the yard", storage.text.trim().lines().last())
     }
 
-    // [utest->dsn~project-contexts~1]
+    // [utest->dsn~project-contexts~2]
     @Test
     fun aProjectThatIsAddedInTheDialogBringsTheContextsOfTheSettings() = runComposeUiTest {
         storage.text += "Order the tables +Fair\n"
@@ -1272,9 +1272,9 @@ class AppTest {
 
         onNodeWithTag("open-settings").performClick()
         onNodeWithTag("settings-tab-tasks").performClick()
-        onNodeWithTag("settings-project-contexts").performScrollTo().performTextReplacement("+Fair = @errands")
+        onNodeWithTag("settings-project-contexts").performScrollTo().performTextReplacement("@errands = +Fair")
         onNodeWithTag("settings-save").performClick()
-        assertEquals(true, storage.companions.getValue("koppter.yml").contains("project-contexts:\n  \"+Fair\": \"@errands\""))
+        assertEquals(true, storage.companions.getValue("koppter.yml").contains("context-projects:\n  errands:\n    - Fair"))
 
         onNodeWithTag("new-task").performClick()
         onNodeWithTag("edit-context-errands").assertDoesNotExist()
@@ -1291,7 +1291,7 @@ class AppTest {
 
         onNodeWithTag("open-settings").performClick()
         onNodeWithTag("settings-tab-tasks").performClick()
-        onNodeWithTag("settings-project-contexts").performScrollTo().assertTextContains("+Fair = @errands")
+        onNodeWithTag("settings-project-contexts").performScrollTo().assertTextContains("@errands = +Fair")
     }
 
     // [utest->dsn~config-completion~1]
@@ -1303,12 +1303,12 @@ class AppTest {
 
         onNodeWithTag("open-settings").performClick()
         onNodeWithTag("settings-tab-tasks").performClick()
-        onNodeWithTag("settings-project-contexts").performScrollTo().performTextInput("+fa")
-        onNodeWithTag("settings-project-contexts-suggest-errands").assertDoesNotExist()
-        onNodeWithTag("settings-project-contexts-suggest-Fair").performScrollTo().performClick()
-        onNodeWithTag("settings-project-contexts").performTextInput(" = @err")
+        onNodeWithTag("settings-project-contexts").performScrollTo().performTextInput("@err")
+        onNodeWithTag("settings-project-contexts-suggest-Fair").assertDoesNotExist()
         onNodeWithTag("settings-project-contexts-suggest-errands").performScrollTo().performClick()
-        onNodeWithTag("settings-project-contexts").assertTextContains("+Fair = @errands")
+        onNodeWithTag("settings-project-contexts").performTextInput(" = +fa")
+        onNodeWithTag("settings-project-contexts-suggest-Fair").performScrollTo().performClick()
+        onNodeWithTag("settings-project-contexts").assertTextContains("@errands = +Fair")
     }
 
     // [utest->dsn~dialog-header~1]

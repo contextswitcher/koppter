@@ -121,20 +121,37 @@ class ConfigFileTest {
     // [utest->dsn~declared-projects~1]
     @Test
     fun projectsNamedInTheConfigurationAreDeclared() {
-        val config = ConfigFile.withEntries(ConfigFile.withEntries("", ConfigFile.LINKS, listOf("+Fair" to "x", "@home" to "y")), ConfigFile.PROJECT_CONTEXTS, listOf("+Fair" to "@a", "+Garden>Bed" to "@b"))
+        val config = ConfigFile.withContextProjects(ConfigFile.withEntries("", ConfigFile.LINKS, listOf("+Fair" to "x", "@home" to "y")), listOf("a" to listOf("Fair"), "b" to listOf("Garden>Bed")))
         assertEquals(listOf("Fair", "Garden>Bed"), ConfigFile.declaredProjects(config))
     }
 
-    // [utest->dsn~project-contexts~1]
+    // [utest->dsn~project-contexts~2]
     @Test
     fun aProjectBringsItsContextsAndThoseOfTheLevelsAboveIt() {
-        val config = ConfigFile.withEntries("", ConfigFile.PROJECT_CONTEXTS, ConfigFile.parseLines("+Fair = @errands\n+Fair>Booth = @weekend, tools @errands"))
-        assertEquals(true, config.contains("project-contexts:\n  \"+Fair\": \"@errands\""))
-        val entries = ConfigFile.entries(config, ConfigFile.PROJECT_CONTEXTS).toMap()
+        val config = "# kept\ncontext-projects:\n  errands:\n    - Fair\n    - Fair>Booth\n  weekend: [Fair>Booth]\n  \"tools\": Fair>Booth # one project\nlinks:\n  \"@home\": \"x\"\n"
+        val contexts = ConfigFile.contextProjects(config)
+        assertEquals(listOf("errands" to listOf("Fair", "Fair>Booth"), "weekend" to listOf("Fair>Booth"), "tools" to listOf("Fair>Booth")), contexts)
 
-        assertEquals(listOf("errands"), ConfigFile.contextsOf(entries, "Fair"))
-        assertEquals(listOf("errands", "weekend", "tools"), ConfigFile.contextsOf(entries, "Fair>Booth>Print"))
-        assertEquals(emptyList(), ConfigFile.contextsOf(entries, "Fairness"))
+        assertEquals(listOf("errands"), ConfigFile.contextsOf(contexts, "Fair"))
+        assertEquals(listOf("errands", "weekend", "tools"), ConfigFile.contextsOf(contexts, "Fair>Booth>Print"))
+        assertEquals(emptyList(), ConfigFile.contextsOf(contexts, "Fairness"))
+        // Written as the user would type it: plain names, quoted only where YAML would read them otherwise.
+        assertEquals(
+            "# kept\ncontext-projects:\n  errands:\n    - Fair\n    - Fair>Booth\n  \"@odd\":\n    - \"a: b\"\nlinks:\n  \"@home\": \"x\"\n",
+            ConfigFile.withContextProjects(config, listOf("errands" to listOf("Fair", "Fair>Booth"), "@odd" to listOf("a: b"), "empty" to emptyList())),
+        )
+        assertEquals(listOf("errands" to listOf("Fair", "Fair>Booth"), "@odd" to listOf("a: b")), ConfigFile.contextProjects(ConfigFile.withContextProjects(config, listOf("errands" to listOf("Fair", "Fair>Booth"), "@odd" to listOf("a: b")))))
+        // A malformed key gives no contexts.
+        assertEquals(emptyList(), ConfigFile.contextProjects("context-projects:\n  errands: [Fair\n"))
+    }
+
+    // [utest->dsn~project-contexts~2]
+    @Test
+    fun theDeprecatedKeyIsReadAndReplacedWhenTheContextsAreWritten() {
+        val config = "project-contexts:\n  \"+Fair\": \"@errands, town\"\ncontext-projects:\n  errands:\n    - Garden\n"
+        val contexts = ConfigFile.contextProjects(config)
+        assertEquals(listOf("errands" to listOf("Garden", "Fair"), "town" to listOf("Fair")), contexts)
+        assertEquals("context-projects:\n  errands:\n    - Garden\n    - Fair\n  town:\n    - Fair\n", ConfigFile.withContextProjects(config, contexts))
     }
 
     // [utest->dsn~label-rename~1]
@@ -148,10 +165,10 @@ class ConfigFileTest {
 
         val project = ConfigFile.renamed(config, '+', "Fair", "Market")
         assertEquals(listOf("+Market>Booth" to "https://example.org/booth", "@Fair" to "https://example.org/place"), ConfigFile.entries(project, ConfigFile.LINKS))
-        assertEquals(listOf("+Market" to "@errands, town", "+Fairness" to "@errands2"), ConfigFile.entries(project, ConfigFile.PROJECT_CONTEXTS))
+        assertEquals(listOf("errands" to listOf("Market"), "town" to listOf("Market"), "errands2" to listOf("Fairness")), ConfigFile.contextProjects(project))
 
         val context = ConfigFile.renamed(config, '@', "errands", "shopping")
-        assertEquals(listOf("+Fair" to "@shopping @town", "+Fairness" to "@errands2"), ConfigFile.entries(context, ConfigFile.PROJECT_CONTEXTS))
+        assertEquals(listOf("shopping" to listOf("Fair"), "town" to listOf("Fair"), "errands2" to listOf("Fairness")), ConfigFile.contextProjects(context))
         // A configuration without the label is not written anew.
         assertEquals(config, ConfigFile.renamed(config, '#', "Fair", "Market"))
         assertEquals("links:\n  +Fair: a # kept", ConfigFile.renamed("links:\n  +Fair: a # kept", '@', "Fair", "Market"))
@@ -203,6 +220,10 @@ class ConfigFileTest {
         val changed = ConfigFile.withProjectProperties(config, "Fair", ConfigFile.ProjectProperties("", "@booth", "~/paper/main.tex"))
         assertEquals(ConfigFile.ProjectProperties("", "@booth", "~/paper/main.tex"), ConfigFile.projectProperties(changed, "Fair"))
         assertEquals(listOf("@phone" to "tel:1"), ConfigFile.entries(changed, ConfigFile.LINKS))
+        assertEquals(listOf("booth" to listOf("Fair")), ConfigFile.contextProjects(changed))
+        // Another project keeps the context; one that is no longer named loses the project.
+        val other = ConfigFile.withProjectProperties(ConfigFile.withProjectProperties(changed, "Garden", ConfigFile.ProjectProperties(contexts = "@booth @home")), "Fair", ConfigFile.ProjectProperties(contexts = "home"))
+        assertEquals(listOf("booth" to listOf("Garden"), "home" to listOf("Garden", "Fair")), ConfigFile.contextProjects(other))
         assertEquals("+Market", ConfigFile.entries(ConfigFile.renamed(changed, '+', "Fair", "Market"), ConfigFile.LATEX).single().first)
         assertEquals(config, ConfigFile.withProjectProperties(config, "Fair", ConfigFile.projectProperties(config, "Fair")))
     }

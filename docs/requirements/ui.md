@@ -625,7 +625,7 @@ Needs: impl, utest
 `dsn~project-properties~1`
 
 The menu of a project label, at a task and in the filter panel, has *Edit…*, which opens a dialog with the link, the contexts of the tasks and the LaTeX document of the project.
-They are the entries of the project under the keys `links`, `project-contexts` and `latex` of `koppter.yml` (`ConfigFile.projectProperties`, `ConfigFile.withProjectProperties`); an empty field removes the entry.
+They are the entry of the project under the keys `links` and `latex` of `koppter.yml` and the contexts that list it under `context-projects` (`ConfigFile.projectProperties`, `ConfigFile.withProjectProperties`); an empty field removes the entry.
 Without a configuration file, as for a file chosen through the document picker of Android, the item is disabled.
 
 Covers:
@@ -652,16 +652,18 @@ Covers:
 Needs: impl, utest
 
 ### Contexts of projects
-`dsn~project-contexts~1`
+`dsn~project-contexts~2`
 
-The key `project-contexts` of `koppter.yml` maps a project, written with its sign as `+Fair`, to its contexts, separated by blanks or commas; the settings dialog edits it, one project per line as `+project = @context`.
-`ConfigFile.contextsOf` gives the contexts of a project: its own and those of each project above it.
+The key `context-projects` of `koppter.yml` maps a context to a YAML list of its projects, both without sign (`ConfigFile.contextProjects`, `ConfigFile.withContextProjects`); the settings dialog edits it, one context per line as `@context = +project +project`.
+The deprecated key `project-contexts`, which maps a project with its sign to its contexts in one string, is still read, and writing the contexts of projects moves its entries to `context-projects`.
+`ConfigFile.contextsOf` gives the contexts of a project: those that list it or a project above it.
 `EditDialog` adds them to the contexts of the task when a project is added to its projects, for a new task and an existing one.
 A project that the task already has adds nothing, so that a context that the user removes stays removed, and so does a project that is typed into the description.
 
 Covers:
 
 * `req~project-contexts~1`
+* `adr~context-projects-as-yaml-lists~1`
 
 Needs: impl, utest
 
@@ -669,7 +671,7 @@ Needs: impl, utest
 
 `dsn~declared-projects~1`
 
-A project that `links`, `project-contexts` or `latex` of `koppter.yml` name is a known project without a task: `ConfigFile.declaredProjects` lists them, and `TodoController.projects` adds them to those of the tasks, so that the dialog of a task, the line that adds a task and the settings complete them.
+A project that `links`, `context-projects`, `project-contexts` or `latex` of `koppter.yml` name is a known project without a task: `ConfigFile.declaredProjects` lists them, and `TodoController.projects` adds them to those of the tasks, so that the dialog of a task, the line that adds a task and the settings complete them.
 
 Covers:
 
@@ -697,7 +699,7 @@ Needs: impl, utest
 ### Completion of projects and contexts in the settings
 `dsn~config-completion~1`
 
-The fields *Contexts of projects*, *Links of projects and contexts* and *Share actions* offer the projects and contexts of the file as chips below the field while a word that starts with `+` or `@` is typed, as the dialog of a task does.
+The fields *Projects of contexts*, *Links of projects and contexts* and *Share actions* offer the projects and contexts of the file as chips below the field while a word that starts with `+` or `@` is typed, as the dialog of a task does.
 Any part of a name matches.
 A chip replaces the typed word with the name and its sign.
 

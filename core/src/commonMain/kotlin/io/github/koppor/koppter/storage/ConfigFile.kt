@@ -10,6 +10,10 @@ import io.github.koppor.koppter.todotxt.Task
 import io.github.koppor.koppter.todotxt.dueDays
 import io.github.koppor.koppter.todotxt.renameLabel
 import io.github.koppor.koppter.todotxt.withAncestors
+import com.charleskorn.kaml.Yaml
+import com.charleskorn.kaml.YamlList
+import com.charleskorn.kaml.YamlMap
+import com.charleskorn.kaml.YamlScalar
 import kotlinx.datetime.LocalDate
 
 /**
@@ -31,13 +35,14 @@ import kotlinx.datetime.LocalDate
  * The key `new-task` holds what a new task starts with, under `priority` and `due`.
  * The key `archive` holds under `days` how many days a completed task stays in the todo.txt file.
  * The key `alarm` holds under `priorities` the priorities whose blocks ring like an alarm clock on Android.
- * The key `project-contexts` maps a project, written with its sign, to the contexts that a task takes with it.
+ * The key `context-projects` maps a context to the list of projects whose tasks take it, both without sign;
+ * the deprecated key `project-contexts` maps a project, written with its sign, to such contexts, and is converted when they are written.
  * The key `latex` maps a project, written with its sign, to the main file of a LaTeX document, whose TODOs are shown as its tasks.
  * The keys `outlook-calendar` and `outlook-busy-calendars` map the name of a computer to the accounts of Outlook that it plans with, see [outlookAccounts];
  * `outlook-context` to the context that the items of its To-Do list get, and `outlook-plan-contexts` to the contexts whose blocks it writes to Outlook.
  */
 // ponytail: reads the subset of YAML that it writes (one line per column, plain or quoted scalars, the escapes \" and \\);
-// a YAML library when the file gets nested content.
+// only the nested key `context-projects` goes through a YAML library (decision 0066).
 // [impl->dsn~config-file~1]
 object ConfigFile {
     // ponytail: one name for every todo.txt file, so two todo.txt files in one directory share it; derive it from the file name if that matters.
@@ -54,6 +59,9 @@ object ConfigFile {
     const val SIDELINE = "sideline:"
     const val PRIORITIES = "priorities:"
     const val LINKS = "links:"
+    const val CONTEXT_PROJECTS = "context-projects:"
+
+    /** Deprecated by [CONTEXT_PROJECTS]: still read, and removed when the contexts of projects are written. */
     const val PROJECT_CONTEXTS = "project-contexts:"
     const val LATEX = "latex:"
     private const val OUTLOOK_CALENDAR = "outlook-calendar:"
@@ -164,18 +172,50 @@ object ConfigFile {
         label.drop(1).withAncestors().asReversed().firstNotNullOfOrNull { links[label.take(1) + it]?.ifBlank { null } }
 
     /**
-     * The contexts that a task takes with the project: those of the project and of each level above it, without their sign.
+     * The contexts that a task takes with the project: those that list the project or a level above it, without their sign.
      *
-     * @param entries the entries of the key `project-contexts`
+     * @param contextProjects as [contextProjects] gives them
      */
-    // [impl->dsn~project-contexts~1]
-    fun contextsOf(entries: Map<String, String>, project: String): List<String> =
-        project.withAncestors().flatMap { entries["+$it"].orEmpty().split(' ', ',') }.map { it.removePrefix("@") }.filter { it.isNotEmpty() }.distinct()
+    // [impl->dsn~project-contexts~2]
+    fun contextsOf(contextProjects: List<Pair<String, List<String>>>, project: String): List<String> =
+        project.withAncestors().flatMap { level -> contextProjects.filter { level in it.second }.map { it.first } }.distinct()
+
+    /**
+     * Each context with its projects, all without sign, in the order of the file; the entries of the deprecated key `project-contexts` follow.
+     * A context that has a single project instead of a list has that project.
+     */
+    // [impl->dsn~project-contexts~2]
+    fun contextProjects(config: String): List<Pair<String, List<String>>> {
+        val own = blockLines(config, CONTEXT_PROJECTS)?.let { lines ->
+            // A malformed key gives no contexts rather than a configuration that cannot be opened.
+            runCatching { Yaml.default.parseToYamlNode((listOf(CONTEXT_PROJECTS) + lines).joinToString("\n")) }.getOrNull()
+        }.let { (it as? YamlMap)?.entries?.values?.singleOrNull() as? YamlMap }?.entries.orEmpty().map { (context, projects) ->
+            context.content to when (projects) {
+                is YamlList -> projects.items.mapNotNull { (it as? YamlScalar)?.content }
+                is YamlScalar -> listOf(projects.content)
+                else -> emptyList()
+            }
+        }
+        val deprecated = entries(config, PROJECT_CONTEXTS).flatMap { (project, contexts) ->
+            contexts.split(' ', ',').filter { it.isNotEmpty() }.map { it.removePrefix("@") to listOf(project.removePrefix("+")) }
+        }
+        return merged(own + deprecated)
+    }
+
+    private fun merged(contextProjects: List<Pair<String, List<String>>>) =
+        contextProjects.groupBy({ it.first }, { it.second }).map { (context, projects) -> context to projects.flatten().distinct() }
+
+    /** The configuration with the contexts of projects under `context-projects`, and without the deprecated key `project-contexts`. */
+    // [impl->dsn~project-contexts~2]
+    fun withContextProjects(config: String, contextProjects: List<Pair<String, List<String>>>): String {
+        val lines = merged(contextProjects).filter { it.second.isNotEmpty() }.flatMap { (context, projects) -> listOf("  ${scalar(context)}:") + projects.map { "    - ${scalar(it)}" } }
+        return withBlockLines(withBlock(config, PROJECT_CONTEXTS, emptyList()), CONTEXT_PROJECTS, lines)
+    }
 
     /** The projects that the configuration names, without sign: they exist before a task carries them. */
     // [impl->dsn~declared-projects~1]
     fun declaredProjects(config: String): List<String> =
-        listOf(LINKS, PROJECT_CONTEXTS, LATEX).flatMap { key -> entries(config, key).map { it.first } }
+        (entries(config, LINKS).map { it.first } + contextProjects(config).flatMap { it.second }.map { "+$it" } + entries(config, LATEX).map { it.first })
             .filter { it.startsWith("+") }.map { it.removePrefix("+") }.filter { it.isNotEmpty() }.distinct()
 
     /** What the configuration keeps of a project, each value as the settings show it; empty for what it does not have. */
@@ -184,13 +224,13 @@ object ConfigFile {
     // [impl->dsn~project-properties~1]
     fun projectProperties(config: String, project: String): ProjectProperties {
         fun of(key: String) = entries(config, key).firstOrNull { it.first == "+$project" }?.second.orEmpty()
-        return ProjectProperties(of(LINKS), of(PROJECT_CONTEXTS), of(LATEX))
+        return ProjectProperties(of(LINKS), contextProjects(config).filter { project in it.second }.joinToString(" ") { "@" + it.first }, of(LATEX))
     }
 
     /** The configuration with the properties of the project replaced; an empty value removes its entry, and the other entries keep their order. */
     // [impl->dsn~project-properties~1]
     fun withProjectProperties(config: String, project: String, properties: ProjectProperties): String =
-        listOf(LINKS to properties.link, PROJECT_CONTEXTS to properties.contexts, LATEX to properties.latex).fold(config) { text, (key, value) ->
+        listOf(LINKS to properties.link, LATEX to properties.latex).fold(config) { text, (key, value) ->
             val before = entries(text, key)
             val label = "+$project"
             val after = when {
@@ -199,6 +239,13 @@ object ConfigFile {
                 else -> before + (label to value.trim())
             }
             if (after == before) text else withEntries(text, key, after)
+        }.let { text ->
+            val wanted = properties.contexts.split(' ', ',').map { it.removePrefix("@") }.filter { it.isNotEmpty() }
+            val before = contextProjects(text)
+            val after = before.map { (context, projects) ->
+                context to if (context !in wanted) projects - project else if (project in projects) projects else projects + project
+            }.filter { it.second.isNotEmpty() } + wanted.filter { context -> before.none { it.first == context } }.map { it to listOf(project) }
+            if (after == before) text else withContextProjects(text, after)
         }
 
     /**
@@ -210,10 +257,11 @@ object ConfigFile {
         fun String.renamed() = renameLabel(this, sign, from, to)
         fun String.with(key: String, rename: (Pair<String, String>) -> Pair<String, String>) =
             entries(this, key).let { before -> before.map(rename).let { if (it == before) this else withEntries(this, key, it) } }
-        return config.with(LINKS) { (label, link) -> label.renamed() to link }.with(LATEX) { (label, path) -> label.renamed() to path }.with(PROJECT_CONTEXTS) { (project, contexts) ->
-            // The contexts with their sign and separated by blanks, which is how a task has them; as they were typed if none is renamed.
-            val written = contexts.split(' ', ',').filter { it.isNotEmpty() }.joinToString(" ") { "@" + it.removePrefix("@") }
-            project.renamed() to written.renamed().let { if (it == written) contexts else it }
+        fun String.renamed(of: Char) = if (of == sign) ("$sign$this").renamed().drop(1) else this
+        return config.with(LINKS) { (label, link) -> label.renamed() to link }.with(LATEX) { (label, path) -> label.renamed() to path }.let { text ->
+            val before = contextProjects(text)
+            val after = before.map { (context, projects) -> context.renamed('@') to projects.map { it.renamed('+') } }
+            if (after == before) text else withContextProjects(text, after)
         }
     }
 
@@ -251,18 +299,25 @@ object ConfigFile {
     fun toLines(entries: List<Pair<String, String>>): String = entries.joinToString("\n") { "${it.first} = ${it.second}" }
 
     /** The entries below the key; `null` if the configuration does not have the key. */
-    private fun block(config: String, key: String): List<Pair<String, String>>? {
+    private fun block(config: String, key: String): List<Pair<String, String>>? = blockLines(config, key)?.mapNotNull(::entry)
+
+    /** The lines below the key; `null` if the configuration does not have the key. */
+    private fun blockLines(config: String, key: String): List<String>? {
         val lines = config.lines()
         val start = lines.indexOfFirst { it.trimEnd() == key }
         if (start < 0) return null
-        return lines.drop(start + 1).takeWhile(::inBlock).mapNotNull(::entry)
+        return lines.drop(start + 1).takeWhile(::inBlock)
     }
 
     /** @param keepEmpty keeps the key if there are no entries, instead of removing it */
     private fun withBlock(config: String, key: String, entries: List<Pair<String, String>>, keepEmpty: Boolean = false): String {
         // A title is a key and therefore unique.
-        val block = entries.distinctBy { it.first }.map { "  ${quoted(it.first)}: ${quoted(it.second)}" }
-            .let { if (it.isEmpty() && !keepEmpty) it else listOf(key) + it }
+        return withBlockLines(config, key, entries.distinctBy { it.first }.map { "  ${quoted(it.first)}: ${quoted(it.second)}" }, keepEmpty)
+    }
+
+    /** @param body the lines below the key, indented */
+    private fun withBlockLines(config: String, key: String, body: List<String>, keepEmpty: Boolean = false): String {
+        val block = if (body.isEmpty() && !keepEmpty) body else listOf(key) + body
         val lines = config.lines()
         val start = lines.indexOfFirst { it.trimEnd() == key }
         if (start < 0) {
@@ -306,6 +361,10 @@ object ConfigFile {
             text.substring(0, end).trimEnd() to text.substring(end).trimStart()
         }
     }
+
+    /** Plain if YAML reads the name as it stands, so that the file stays as the user would type it; quoted otherwise. */
+    private fun scalar(name: String) = if (PLAIN.matches(name) && name != "null") name else quoted(name)
+    private val PLAIN = Regex("^[\\p{L}\\p{N}_][^\\s:#,\\[\\]{}\"']*$")
 
     // Always quoted, as a filter may start with a character that YAML reserves, such as `@`.
     private fun quoted(text: String) = "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"") + "\""

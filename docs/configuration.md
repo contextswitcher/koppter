@@ -36,19 +36,33 @@ due = next weekend
   A `todo.txt` file without the files next to it starts a new task empty.
 * A task that is shared to the application on Android has what its [share action](android.md#sharing-to-koppter-on-android) states instead.
 
-## Contexts of projects
+## Projects of contexts
 
-*Contexts of projects* in the settings takes one project per line as `+project = @context`:
+*Projects of contexts* in the settings takes one context per line as `@context = +project +project`:
 
 ```text
-+Fair = @errands
-+Garden = @home @weekend
+@errands = +Fair
+@home = +Garden
+@weekend = +Garden
+```
+
+`koppter.yml` keeps them under the key `context-projects`, each context with the list of its projects, both without their sign:
+
+```yaml
+context-projects:
+  errands:
+    - Fair
+  home:
+    - Garden
+  weekend:
+    - Garden
 ```
 
 * A project that is added to a task in its dialog, with a click on its name or typed into the field next to the names, adds these contexts to the task.
   A context added this way is removed like any other; it comes back only when the project is added again.
 * A project below another one, such as `+Fair>Booth`, brings the contexts of that one as well.
 * A project typed into the description brings no contexts.
+* The former key `project-contexts`, which maps `"+Fair": "@errands"`, is still read; saving the projects of contexts moves its entries to `context-projects`.
 * A project named here, or under *Links of projects and contexts*, is offered in the dialog of a task and in completions before a task carries it.
 * Among the names that the dialog offers, a project of a context that the task has is shown in the color of a context, and a context of one of its projects that the task lacks in the color of a project.
   A list that would hide such a name behind *More…* starts open.

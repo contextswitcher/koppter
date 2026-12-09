@@ -557,11 +557,11 @@ fun SettingsDialog(
                                     "settings-new-task",
                                 )
                             }
-                            // [impl->dsn~project-contexts~1]
+                            // [impl->dsn~project-contexts~2]
                             contexts?.let { text ->
                                 ConfigField(
-                                    "Contexts of projects", text, { contexts = it }, "+Fair = @errands\n+Garden = @home @weekend",
-                                    "One project per line as +project = @context. A project that is added to a task in its dialog brings these contexts along.",
+                                    "Projects of contexts", text, { contexts = it }, "@errands = +Fair\n@home = +Garden +Fair>Booth",
+                                    "One context per line as @context = +project +project. A project that is added to a task in its dialog brings the contexts that list it along.",
                                     "settings-project-contexts",
                                     completions = mapOf('+' to knownProjects, '@' to knownContexts),
                                 )

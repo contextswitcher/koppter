@@ -14,6 +14,11 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 ### Changed
 
 - Divided by due date, the list and *Today* show the tasks due today above the overdue ones, so that many overdue tasks no longer push them out of view; the board keeps the order of the days.
+- `koppter.yml` keeps the contexts of projects under the key `context-projects`, each context with a list of its projects and without the signs `@` and `+`; *Projects of contexts* in the settings takes one context per line as `@context = +project +project`.
+
+### Deprecated
+
+- The key `project-contexts` of `koppter.yml` is still read; saving the contexts of projects replaces it by `context-projects`.
 
 ## [2026-12-07]
 

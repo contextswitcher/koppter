@@ -470,7 +470,7 @@ fun EditDialog(
                         // [impl->dsn~search-all-names~1]
                         // One search for the three lists: projects, contexts and hashtags are easily mixed up, and a known name of another kind should be found before a new one is created.
                         var nameSearch by remember { mutableStateOf("" to "") }
-                        // [impl->dsn~project-contexts~1]
+                        // [impl->dsn~project-contexts~2]
                         // Only when the project is added, so that a context that the user removes stays removed.
                         NameList("Project", "+", projects, knownProjects, { chosen ->
                             contexts = (contexts + (chosen - projects).flatMap(contextsOf)).distinct()

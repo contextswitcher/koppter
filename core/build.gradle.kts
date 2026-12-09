@@ -14,6 +14,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(libs.kotlinx.datetime)
+            implementation(libs.kaml)
         }
         jvmMain.dependencies {
             implementation(libs.jgit)
