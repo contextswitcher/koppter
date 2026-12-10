@@ -274,6 +274,32 @@ What koppter does not have and Remember The Milk has is, in the order of its use
 Tasks below a task and saved searches are named by the comparisons with [Super Productivity](#super-productivity) and [tuxedo](#tuxedo) as well.
 None of these is planned yet.
 
+## Dæly
+
+[Dæly](https://daely-shop.com/) is a family calendar on a touch screen of 15.6 inches for the wall, made by Clarity Computer Solutions in Graz, with a companion app for iOS and Android.
+It is the commercial counterpart of the [family view](family-calendar.md) of koppter: a screen in the hallway with the appointments and the tasks of each member, and points for the tasks of children.
+The comparison follows the start page and the FAQ of its shop and its page in the App Store of Austria of December 2026: the column for Dæly states what these pages say, and Dæly itself has not been tried for this document.
+
+| Aspect | Dæly, according to its pages | koppter |
+| --- | --- | --- |
+| Platforms | A device of its own with a touch screen, on the wall or on a stand, powered by a socket; an app for iOS and Android that manages it | Android, Wear OS, and Windows, Linux and macOS desktops, such as a tablet in the hallway; no device of its own |
+| Price | The device is bought once, without a subscription; 120 days of return | Free and open source |
+| Data | Servers of the vendor in Germany; synchronized calendars are not stored there | The `todo.txt` file and the files next to it, a directory per member |
+| Work without a connection | Saved appointments and tasks stay visible; synchronization and entries from the app need a wireless network | Yes |
+| Calendars | Google, Apple, Outlook and others, read and written, in real time; appointments are created and edited on the device and in the app | Calendars published as iCalendar files, read; a member's events become `Absent` blocks, with titles if wanted; no appointment is created |
+| Members | A color, a name and a photo per person; an event of several people in several colors | A column per member with the day as a calendar and the tasks below it |
+| Tasks | Chores and routines given to members, recurring, ticked off on the device; a general task list | The tasks of each member's `todo.txt`; a task of several members is done for all when one ticks it off |
+| Rewards | Points for tasks, redeemed for rewards the family sets | Stars per task (`stars:`) and a ranking for the day, the week, the month, the quarter or the year; no rewards to redeem |
+| Planning | None found on its pages | The open tasks of a member are planned into the times set for them, around the other blocks of the day |
+| Meals and lists | A meal planner with recipes, linked to the shopping list; any number of lists, such as for shopping and packing; hidden gift lists | None |
+| Reminders | Alarms and reminders on the device with sound, and notifications on the phone | Notifications on Android and on a watch when a block starts |
+| Other | A timetable for school, public holidays per German state, a child lock, a photo frame in standby, widgets for the phone | Public holidays of a German state as dates of a time map; a widget on Android |
+
+Dæly is a device for the household that shows what is in the online calendars of the family and keeps its chores, meals and lists; koppter keeps the tasks of the members in text files and plans them into the free times of each.
+What koppter does not have and Dæly has is, in the order of its use to a family that has koppter already: appointments created in the view and written into the online calendars, a shopping list and other lists, a meal planner, rewards for the stars, reminders on the screen of the family, a photo in standby, and a child lock.
+Reminders are named by the comparison with [Remember The Milk](#remember-the-milk) as well.
+None of these is planned yet.
+
 ## Planning applications
 
 These applications put tasks into a calendar.
