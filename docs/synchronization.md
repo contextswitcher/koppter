@@ -7,6 +7,10 @@ Changes of two devices are merged without a conflict to resolve: `todo.txt`, `ic
 A note or `koppter.yml` that two devices changed at the same place stops the synchronization, which then names the file.
 This holds for the synchronization of the application; a `git pull` on the command line merges as git does.
 
+After such a conflict, the device pushes its changes to the branch `koppter-<device>` and names that branch in the message of the failed synchronization.
+Merge the branch into the main branch on a computer with git, and push.
+The next synchronization of the device then takes over the result and deletes the branch on the server.
+
 ## Cloning a repository
 
 A repository that is not cloned yet is given by its address, such as `git@github.com:user/todo.git`, in the field for the file in the settings: the application clones it into its own directory and uses the `todo.txt` file of the clone.

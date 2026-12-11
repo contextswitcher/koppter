@@ -382,4 +382,41 @@ class GitStorageTest {
         phone.synchronizeNow()
         assertEquals(lines.sorted(), phone.read().lines().filter { it.isNotEmpty() }.sorted())
     }
+
+    // [utest->dsn~rescue-branch~1]
+    @Test
+    fun changesThatCannotBeMergedGoToABranchOfTheDeviceUntilItIsMerged() {
+        val (_, desktop) = twoDevices(mapOf("koppter.yml" to "a: 1\n"))
+        val file = root.resolve("phone/todo.txt")
+        val phone = GitStorage(file, assertNotNull(GitStorage.repositoryOf(file)), device = "Ada's Phone")
+        fun branches() = Git.open(remote.toFile()).use { git -> git.branchList().call().map { it.name } }
+
+        desktop.writeCompanion("koppter.yml", "a: desktop\n")
+        desktop.write("Call Mom\nFrom the desktop\n", "Add task")
+        desktop.synchronizeNow()
+        phone.writeCompanion("koppter.yml", "a: phone\n")
+        phone.write("Call Mom\nFrom the phone\n", "Add task")
+        // The second one finds the branch there.
+        repeat(2) {
+            assertContains(assertFailsWith<IllegalStateException> { phone.synchronizeNow() }.message!!, "koppter-Ada-s-Phone")
+            assertEquals(listOf("refs/heads/koppter-Ada-s-Phone", "refs/heads/main"), branches())
+        }
+
+        Git.open(root.resolve("desktop").toFile()).use { git ->
+            git.fetch().call()
+            git.merge().include(git.repository.resolve("refs/remotes/origin/koppter-Ada-s-Phone")).setCommit(false).call()
+            root.resolve("desktop/koppter.yml").toFile().writeText("a: both\n")
+            root.resolve("desktop/todo.txt").toFile().writeText("Call Mom\nFrom the desktop\nFrom the phone\n")
+            git.add().addFilepattern(".").call()
+            git.commit().setMessage("Merge the phone").call()
+        }
+        desktop.synchronizeNow()
+        // Another device leaves the branch alone.
+        assertEquals(2, branches().size)
+
+        phone.synchronizeNow()
+        assertEquals("a: both\n", phone.readCompanion("koppter.yml"))
+        assertEquals("Call Mom\nFrom the desktop\nFrom the phone\n", phone.read())
+        assertEquals(listOf("refs/heads/main"), branches())
+    }
 }

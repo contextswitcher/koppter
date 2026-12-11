@@ -220,6 +220,19 @@ Covers:
 
 Needs: impl, utest
 
+### Rescue branch
+`dsn~rescue-branch~1`
+
+When the remote changes cannot be merged, the synchronization pushes the commits to the branch `koppter-<device>` of the remote, named after the host or the Android device, and fails with a message that names the branch.
+The local branch stays the current one, so that each synchronization tries the merge again; it succeeds once the rescue branch was merged into the remote branch elsewhere.
+A synchronization that succeeds deletes the rescue branch of its own device on the remote if its commits are contained in the pushed branch.
+
+Covers:
+
+* `req~git-sync~1`
+
+Needs: impl, utest
+
 ### Line merge
 `dsn~line-merge~1`
 

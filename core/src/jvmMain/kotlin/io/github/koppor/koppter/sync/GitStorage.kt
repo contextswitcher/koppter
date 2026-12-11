@@ -31,6 +31,7 @@ import org.eclipse.jgit.revwalk.RevCommit
 import org.eclipse.jgit.revwalk.RevWalk
 import org.eclipse.jgit.revwalk.filter.RevFilter
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder
+import org.eclipse.jgit.transport.RefSpec
 import org.eclipse.jgit.transport.RemoteRefUpdate
 import org.eclipse.jgit.transport.SshSessionFactory
 import org.eclipse.jgit.transport.SshTransport
@@ -58,6 +59,8 @@ class GitStorage(
     private val committerName: String = "",
     /** Blank for the email address of the git configuration. */
     private val committerEmail: String = "",
+    /** `null` for the name of the host. */
+    private val device: String? = null,
 ) : SyncingStorage, CompanionFiles {
     private val git = Git(repository)
     private val files = FileStorage(file)
@@ -72,6 +75,9 @@ class GitStorage(
     private val shared = SHARED.computeIfAbsent(repository.directory.canonicalFile) { Shared() }
     private val lock = shared.lock
     private val background = shared.background
+
+    /** The branch on the remote that takes the commits of this device while they cannot be merged. Lazy, as the main thread must not look up the host. */
+    private val rescueBranch by lazy { "koppter-" + (device ?: deviceName()).replace(Regex("[^A-Za-z0-9]+"), "-").trim('-').ifEmpty { "device" } }
 
     /** Companion files written since the last commit, as paths in the repository. */
     private val companions = mutableSetOf<String>()
@@ -151,22 +157,55 @@ class GitStorage(
         // Twice: another device may push between our fetch and our push.
         repeat(2) {
             // The remote-tracking branch is not asked: a lock that a stopped process left behind keeps it from moving, and the fetch does not fail then.
-            val theirs = git.fetch().setRemote(remote).withSsh().call().getAdvertisedRef("refs/heads/${repository.branch}")?.objectId
-            synchronized(lock) {
-                // A merge refuses a working tree with a change, and the file may have changed since the commit above.
-                commitPending()
-                if (theirs != null) mergeRemote(theirs)
+            val fetched = git.fetch().setRemote(remote).withSsh().call()
+            val theirs = fetched.getAdvertisedRef("refs/heads/${repository.branch}")?.objectId
+            try {
+                synchronized(lock) {
+                    // A merge refuses a working tree with a change, and the file may have changed since the commit above.
+                    commitPending()
+                    if (theirs != null) mergeRemote(theirs)
+                }
+            } catch (e: Exception) {
+                throw IllegalStateException("${e.message ?: e}. ${rescue(remote)}", e)
             }
             if (repository.resolve("HEAD") == null) return
             val rejected = git.push().setRemote(remote).withSsh().call()
                 .flatMap { it.remoteUpdates }
                 .filterNot { it.status == RemoteRefUpdate.Status.OK || it.status == RemoteRefUpdate.Status.UP_TO_DATE }
-            if (rejected.isEmpty()) return
+            if (rejected.isEmpty()) {
+                fetched.getAdvertisedRef("refs/heads/$rescueBranch")?.let { dropRescueBranch(remote, it.objectId) }
+                return
+            }
             if (rejected.any { it.status != RemoteRefUpdate.Status.REJECTED_NONFASTFORWARD }) {
                 error("Push rejected: " + rejected.joinToString { it.message ?: it.status.toString() })
             }
         }
         error("Push rejected twice: the remote repository keeps changing")
+    }
+
+    /**
+     * Pushes the commits that cannot be merged to a branch of this device, and tells the result.
+     * The local branch stays: each synchronization tries the merge again, which succeeds once the other branch was merged elsewhere.
+     */
+    // [impl->dsn~rescue-branch~1]
+    private fun rescue(remote: String): String {
+        val problem = try {
+            git.push().setRemote(remote).setRefSpecs(RefSpec("HEAD:refs/heads/$rescueBranch")).withSsh().call()
+                .flatMap { it.remoteUpdates }
+                .firstOrNull { it.status != RemoteRefUpdate.Status.OK && it.status != RemoteRefUpdate.Status.UP_TO_DATE }
+                ?.let { it.message ?: it.status.toString() }
+        } catch (e: Exception) {
+            e.message ?: e.toString()
+        }
+        return if (problem == null) "The changes of this device are on the branch $rescueBranch: merge it into ${repository.branch} on a computer" else "Not pushed to the branch $rescueBranch either: $problem"
+    }
+
+    /** Deletes the branch of [rescue] on the remote if the current branch, which was pushed, contains its commits. */
+    // [impl->dsn~rescue-branch~1]
+    private fun dropRescueBranch(remote: String, commit: ObjectId) {
+        if (repository.branch == rescueBranch) return
+        val merged = RevWalk(repository).use { walk -> walk.isMergedInto(walk.parseCommit(commit), walk.parseCommit(repository.resolve("HEAD"))) }
+        if (merged) git.push().setRemote(remote).setRefSpecs(RefSpec(":refs/heads/$rescueBranch")).withSsh().call()
     }
 
     // [impl->dsn~git-sync~1]
@@ -336,6 +375,11 @@ class GitStorage(
     }
 
     companion object {
+        /** The name of the host; on Android, whose host has none, the name of the device, which is that of the committer. */
+        private fun deviceName(): String = System.getenv("COMPUTERNAME")
+            ?: runCatching { java.net.InetAddress.getLocalHost().hostName }.getOrNull()?.takeUnless { it.startsWith("localhost") }
+            ?: defaultCommitterName
+
         private val COMPANIONS = setOf(TODO_FILE, ICE_RECUR_FILE, DONE_FILE, TEMPLATES_FILE, TimeLog.NAME, SidelinedEvents.NAME, CalendarTxt.NAME, Ics.NAME, ConfigFile.NAME)
 
         /** By the directory of the repository; an entry stays for the life of the application, which opens few repositories. */
