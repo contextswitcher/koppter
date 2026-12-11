@@ -4131,6 +4131,22 @@ class AppTest {
         onNodeWithTag("edit-dialog").assertDoesNotExist()
     }
 
+    // [utest->dsn~task-link-url~1]
+    @Test
+    fun aLinkByAddressOpensTheTaskWhoseNoteHoldsIt() = runComposeUiTest {
+        storage.text = "Read the paper note:a1.md\nPost signs +GarageSale\n"
+        storage.companions["notes/a1.md"] = "See https://example.org/paper"
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
+        setContent { App(controller, "todo.txt") }
+
+        runOnUiThread { controller.openLink("koppter://task?url=https%3A%2F%2Fexample.org%2Fpaper%2F") }
+        onNodeWithTag("edit-description").assertTextContains("Read the paper", substring = true)
+        onNodeWithTag("edit-cancel").performClick()
+
+        runOnUiThread { controller.openLink("koppter://task?url=https%3A%2F%2Fexample.org%2Fother") }
+        assertEquals("No task refers to this page any more: https://example.org/other", controller.error)
+    }
+
     // [utest->dsn~task-link~1]
     @Test
     fun aLinkToAnArchivedOrMissingTaskSaysWhy() {

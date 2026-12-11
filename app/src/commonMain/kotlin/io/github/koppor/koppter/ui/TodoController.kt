@@ -282,12 +282,17 @@ class TodoController(
      * A task that is only in `done.txt` cannot be opened, which the message says.
      */
     // [impl->dsn~task-link~1]
+    // [impl->dsn~task-link-url~1]
     private fun openTask(link: TaskLink) {
-        val found = link.find(file.entries) { it.task }
+        val files = storage as? CompanionFiles
+        val note = { task: Task ->
+            task.tag(Task.NOTE)?.let { name -> runCatching { files?.readCompanion("$NOTES_DIRECTORY/$name") }.getOrNull() }
+        }
+        val found = link.find(file.entries, note) { it.task }
         when {
             found.size == 1 -> taskRequested = found.single()
             found.isNotEmpty() -> {
-                filter = Filter(text = link.oneNote, completion = Completion.ALL, hideFuture = false)
+                filter = Filter(text = link.key, completion = Completion.ALL, hideFuture = false)
                 topOnly = false
                 nextOnly = false
                 view = View.LIST
@@ -298,8 +303,11 @@ class TodoController(
                 } catch (_: Exception) {
                     emptyList()
                 }
-                error = if (link.find(archived) { it }.isNotEmpty()) "The task is completed and archived in done.txt: ${link.text}"
-                else "No task refers to this page of OneNote any more, so its link goes at the next synchronization: ${link.text}"
+                error = when {
+                    link.find(archived, note) { it }.isNotEmpty() -> "The task is completed and archived in done.txt: ${link.text.ifEmpty { link.key }}"
+                    link.url.isNotEmpty() -> "No task refers to this page any more: ${link.text.ifEmpty { link.url }}"
+                    else -> "No task refers to this page of OneNote any more, so its link goes at the next synchronization: ${link.text}"
+                }
             }
         }
     }

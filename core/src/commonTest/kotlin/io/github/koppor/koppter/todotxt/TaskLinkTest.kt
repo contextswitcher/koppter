@@ -43,6 +43,23 @@ class TaskLinkTest {
         assertEquals(emptyList(), TaskLink("00000000-0000-0000-0000-000000000000", "Call the dentist").find(tasks) { it })
     }
 
+    // [utest->dsn~task-link-url~1]
+    @Test
+    fun aLinkByAddressNamesTheTasksThatHoldItInTheLineOrTheNote() {
+        assertEquals(TaskLink("", "Review", "https://github.com/o/r/pull/1"), taskLinkOf("koppter://task?url=https%3A%2F%2Fgithub.com%2Fo%2Fr%2Fpull%2F1&text=Review"))
+        assertEquals(TaskLink("x", ""), taskLinkOf("koppter://task?onenote=x&url=https%3A%2F%2Fexample.org"))
+        val tasks = listOf(
+            Task.parse("Review the PR https://github.com/o/r/pull/1/ +work"),
+            Task.parse("Read the paper note:a1.md"),
+            Task.parse("Review the PR https://github.com/o/r/pull/10"),
+        )
+        val notes = mapOf("a1.md" to "See [the PR](https://github.com/o/r/pull/1).")
+        val link = TaskLink("", "", "https://github.com/o/r/pull/1")
+        assertEquals(tasks.take(2), link.find(tasks, { notes[it.tag(Task.NOTE)] }) { it })
+        assertEquals(listOf(tasks[0]), link.find(tasks) { it })
+        assertEquals(listOf(tasks[1]), link.copy(text = "Read the paper").find(tasks, { notes[it.tag(Task.NOTE)] }) { it })
+    }
+
     // [utest->dsn~onenote-backlinks~1]
     @Test
     fun everyTaskWithAPageAndEveryArchivedOneGivesABacklink() {

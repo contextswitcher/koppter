@@ -820,6 +820,20 @@ Covers:
 
 Needs: impl, utest
 
+### Link to one task by its address of the web
+`dsn~task-link-url~1`
+
+`taskLinkOf` also reads `koppter://task?url=<address>&text=<description>`, with the values encoded as by `linkTo`; a link with `onenote=` is read as `dsn~task-link~1` describes.
+`TaskLink.refersTo` takes, for a link by address, the tasks whose line or whose note (`note:` in `notes/`) holds the address among its `webAddresses`; a slash at the end of either does not count.
+`TodoController.openLink` then behaves as for a link to a page of OneNote: the dialog for a single task, the list with the address as the text of the filter for several, and for none the message whether the task is archived in `done.txt` or no task refers to the page.
+AnchorHub writes the link in the popup of its browser extension, with the address as the task or its note writes it.
+
+Covers:
+
+* `req~app-links~1`
+
+Needs: impl, utest
+
 ### Links back on the pages of OneNote
 `dsn~onenote-backlinks~1`
 

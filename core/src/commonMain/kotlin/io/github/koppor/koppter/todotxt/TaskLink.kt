@@ -1,20 +1,31 @@
 package io.github.koppor.koppter.todotxt
 
 /**
- * The link to one task that refers to a page of OneNote: [oneNote] is the key of the page (see [oneNoteKey]),
- * [text] the description of the task when the link was made.
+ * The link to one task that refers to a page of OneNote or to a page of the web:
+ * [oneNote] is the key of the page of OneNote (see [oneNoteKey]), or empty for a link by [url],
+ * the address that the line of the task or its note holds; [text] is the description of the task when the link was made.
  */
-data class TaskLink(val oneNote: String, val text: String) {
-    /** Whether the task has a tag `onenote:` for the page of this link. */
-    fun refersTo(task: Task): Boolean = task.oneNoteLinks().any { oneNoteKey(it).equals(oneNote, ignoreCase = true) }
+data class TaskLink(val oneNote: String, val text: String, val url: String = "") {
+    /** The value that a filter shows the tasks of the link's page with. */
+    val key: String get() = url.ifEmpty { oneNote }
+
+    /** Whether the task has a tag `onenote:` for the page of this link, or holds its address in its line or in [note], the text of its note. */
+    // [impl->dsn~task-link-url~1]
+    fun refersTo(task: Task, note: () -> String? = { null }): Boolean =
+        if (url.isEmpty()) task.oneNoteLinks().any { oneNoteKey(it).equals(oneNote, ignoreCase = true) }
+        else holdsUrl(task.toLine()) || note()?.let(::holdsUrl) == true
+
+    // A trailing slash is the same page; AnchorHub sends the address as the task or its note writes it.
+    private fun holdsUrl(text: String) = webAddresses(text).any { text.substring(it).trimEnd('/') == url.trimEnd('/') }
 
     /**
      * The items whose task the link names: of those that refer to its page, the ones with its text,
      * or all of them when none has the text, as the task may have been edited since the link was made.
+     * [note] gives the text of the note of a task, which a link by address also searches.
      */
     // [impl->dsn~task-link~1]
-    fun <T> find(items: List<T>, task: (T) -> Task): List<T> {
-        val candidates = items.filter { refersTo(task(it)) }
+    fun <T> find(items: List<T>, note: (Task) -> String? = { null }, task: (T) -> Task): List<T> {
+        val candidates = items.filter { item -> task(item).let { refersTo(it) { note(it) } } }
         return candidates.filter { task(it).description == text }.ifEmpty { candidates }
     }
 }
@@ -26,6 +37,7 @@ private val PAGE_ID = Regex("[?&]page-id=(?:\\{|%7B)([0-9A-Fa-f-]+)(?:\\}|%7D)",
 
 private const val LINK_ONENOTE = "onenote"
 private const val LINK_TEXT = "text"
+private const val LINK_URL = "url"
 
 /**
  * The key of the page that a link of OneNote leads to: the GUID of its `page-id`, which stays when the page or its section is renamed or moved,
@@ -42,13 +54,18 @@ fun Task.oneNoteLinks(): List<String> = tags.filter { it.first == Task.ONENOTE &
 fun taskLink(task: Task, oneNote: String): String =
     "koppter://task?$LINK_ONENOTE=${encoded(oneNoteKey(oneNote))}&$LINK_TEXT=${encoded(task.description)}"
 
-/** The link to a task that a text is, such as `koppter://task?onenote=…&text=…`; `null` if it is none or names no page. */
+/**
+ * The link to a task that a text is, such as `koppter://task?onenote=…&text=…` or `koppter://task?url=…`;
+ * `null` if it is none or names no page.
+ */
 // [impl->dsn~task-link~1]
+// [impl->dsn~task-link-url~1]
 fun taskLinkOf(link: String): TaskLink? {
     val query = TASK_LINK.matchEntire(link.trim())?.groupValues?.get(1) ?: return null
     val values = linkValues(query)
-    val page = values.lastOrNull { it.first == LINK_ONENOTE }?.second ?: return null
-    return TaskLink(page, values.lastOrNull { it.first == LINK_TEXT }?.second.orEmpty())
+    val text = values.lastOrNull { it.first == LINK_TEXT }?.second.orEmpty()
+    values.lastOrNull { it.first == LINK_ONENOTE }?.second?.let { return TaskLink(it, text) }
+    return values.lastOrNull { it.first == LINK_URL }?.second?.let { TaskLink("", text, it) }
 }
 
 /** A link on a page of OneNote back to a task that refers to the page: [note] is the link of OneNote with its scheme, [url] that of [taskLink]. */

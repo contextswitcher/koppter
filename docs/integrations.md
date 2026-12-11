@@ -51,6 +51,17 @@ koppter://task?onenote=666AC41B-1C96-448D-AF38-3DEF10279206&text=Call%20the%20de
 * The todo.txt file gets no tag for it.
 * An AnchorHub without the command is noted in the log, and the pages get no links.
 
+## Links from a page of the web
+
+The popup of AnchorHub in the browser lists the tasks whose line or note holds the address of the page, each with a link to the task:
+
+```text
+koppter://task?url=https%3A%2F%2Fgithub.com%2Fowner%2Frepo%2Fpull%2F1&text=Review%20the%20PR
+```
+
+* The link opens the edit dialog of the task whose line or note holds the address; a slash at its end does not count.
+* When several tasks hold it and none has the text, the list shows them, with the address as the text of the filter.
+
 ## Filter shared with ContextSwitcher
 
 On the desktop, koppter and [ContextSwitcher](https://github.com/contextswitcher/contextswitcher) can share the projects and contexts of their filters.
