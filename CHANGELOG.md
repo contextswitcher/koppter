@@ -11,6 +11,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 - In the filter panel, text typed into the field *Search…* of the projects, the contexts or the hashtags narrows all three kinds at once, as in the dialog of a task; the button *Search there too* is gone.
 
+### Fixed
+
+- The window with the news of the changelog that `just run-loop` opens has the icon of koppter.
+
 ## [2026-12-08]
 
 ### Added
