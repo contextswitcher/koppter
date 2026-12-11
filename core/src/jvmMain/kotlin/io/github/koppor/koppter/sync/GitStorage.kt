@@ -6,7 +6,9 @@ import io.github.koppor.koppter.plan.SidelinedEvents
 import io.github.koppor.koppter.plan.TimeLog
 import io.github.koppor.koppter.plan.Ics
 import io.github.koppor.koppter.storage.CompanionFiles
+import io.github.koppor.koppter.storage.ConfigFile
 import io.github.koppor.koppter.storage.FileStorage
+import io.github.koppor.koppter.storage.NOTES_DIRECTORY
 import io.github.koppor.koppter.storage.SyncState
 import io.github.koppor.koppter.storage.SyncStatus
 import io.github.koppor.koppter.storage.SyncingStorage
@@ -16,6 +18,7 @@ import io.github.koppor.koppter.todotxt.TEMPLATES_FILE
 import kotlinx.datetime.LocalDate
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.api.MergeCommand
+import org.eclipse.jgit.api.MergeResult
 import org.eclipse.jgit.api.TransportCommand
 import org.eclipse.jgit.lib.Constants.GIT_AUTHOR_EMAIL_KEY
 import org.eclipse.jgit.lib.Constants.GIT_COMMITTER_EMAIL_KEY
@@ -141,17 +144,18 @@ class GitStorage(
     // [impl->dsn~git-sync~1]
     private fun synchronize() {
         // A change made by another program has no description of its own.
-        synchronized(lock) { commit("Update $path") }
+        synchronized(lock) { commitPending() }
         if (repository.remoteNames.isEmpty()) return
         val remote = if (Constants.ORIGIN in repository.remoteNames) Constants.ORIGIN else repository.remoteNames.first()
 
         // Twice: another device may push between our fetch and our push.
         repeat(2) {
-            git.fetch().setRemote(remote).withSsh().call()
+            // The remote-tracking branch is not asked: a lock that a stopped process left behind keeps it from moving, and the fetch does not fail then.
+            val theirs = git.fetch().setRemote(remote).withSsh().call().getAdvertisedRef("refs/heads/${repository.branch}")?.objectId
             synchronized(lock) {
                 // A merge refuses a working tree with a change, and the file may have changed since the commit above.
-                commit("Update $path")
-                mergeRemote(remote)
+                commitPending()
+                if (theirs != null) mergeRemote(theirs)
             }
             if (repository.resolve("HEAD") == null) return
             val rejected = git.push().setRemote(remote).withSsh().call()
@@ -166,8 +170,7 @@ class GitStorage(
     }
 
     // [impl->dsn~git-sync~1]
-    private fun mergeRemote(remote: String) {
-        val theirs = repository.resolve("refs/remotes/$remote/${repository.branch}") ?: return
+    private fun mergeRemote(theirs: ObjectId) {
         val ours = repository.resolve("HEAD")
         if (ours == null) {
             // A fresh repository without commits takes over the remote branch.
@@ -214,6 +217,10 @@ class GitStorage(
         }
 
         val result = git.merge().include(theirs).setCommit(false).setFastForward(MergeCommand.FastForwardMode.NO_FF).call()
+        // A refused merge leaves no second parent, so a commit now would not contain the remote changes, and its push would be rejected.
+        if (result.mergeStatus !in setOf(MergeResult.MergeStatus.MERGED_NOT_COMMITTED, MergeResult.MergeStatus.CONFLICTING)) {
+            error("Remote changes not merged (${result.mergeStatus}): " + result.failingPaths.orEmpty().entries.joinToString { "${it.key}: ${it.value}" })
+        }
         val conflicts = result.conflicts?.keys.orEmpty() - merged.keys
         if (conflicts.isNotEmpty()) {
             git.reset().setMode(org.eclipse.jgit.api.ResetCommand.ResetType.HARD).call()
@@ -232,6 +239,25 @@ class GitStorage(
     /** When the file was changed last in the history of the commit, as seconds; 0 if it never was. */
     private fun lastChange(commit: ObjectId, file: String): Int =
         git.log().add(commit).addPath(file).setMaxCount(1).call().firstOrNull()?.commitTime ?: 0
+
+    /**
+     * Commits the changes made by other programs, and those of an earlier run or of another storage of the repository that were not committed.
+     * Only [companions] of this storage are known, so the tracked files are looked through for changes that would block a merge.
+     */
+    private fun commitPending() {
+        git.status().call().modified.filterTo(companions, ::isCompanion)
+        commit("Update $path")
+    }
+
+    /** Whether the file is the todo.txt file of a list in the repository or one next to it that the application writes. */
+    private fun isCompanion(file: String): Boolean {
+        val parts = file.split('/')
+        val depth = parts.dropLast(1).let { if (it.lastOrNull() == NOTES_DIRECTORY) it.size - 1 else it.size }
+        val directory = parts.take(depth).joinToString("") { "$it/" }
+        val name = parts.drop(depth).joinToString("/")
+        return (name in COMPANIONS || OutlookCalendar.isMirror(name) || name.startsWith("$NOTES_DIRECTORY/")) &&
+            (directory == sibling("") || repository.workTree.resolve(directory + TODO_FILE).isFile)
+    }
 
     /** Commits the todo.txt file, the templates and the companion files written since the last commit, and nothing else. */
     private fun commit(message: String) {
@@ -310,6 +336,8 @@ class GitStorage(
     }
 
     companion object {
+        private val COMPANIONS = setOf(TODO_FILE, ICE_RECUR_FILE, DONE_FILE, TEMPLATES_FILE, TimeLog.NAME, SidelinedEvents.NAME, CalendarTxt.NAME, Ics.NAME, ConfigFile.NAME)
+
         /** By the directory of the repository; an entry stays for the life of the application, which opens few repositories. */
         private val SHARED = java.util.concurrent.ConcurrentHashMap<java.io.File, Shared>()
 

@@ -8,7 +8,9 @@ import java.nio.file.Path
 import kotlin.io.path.appendText
 import kotlin.io.path.readText
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
@@ -318,5 +320,66 @@ class GitStorageTest {
 
         assertNull(desktop.readCompanion("notes/abc.md"))
         assertEquals("Buy milk\n", desktop.read())
+    }
+
+    /** The application was stopped between the write of a file next to todo.txt and the commit of it. */
+    // [utest->dsn~git-sync~1]
+    @Test
+    fun aCompanionFileLeftUncommittedByAnEarlierRunDoesNotBlockTheSynchronization() {
+        val (phone, desktop) = twoDevices(mapOf("koppter.yml" to "a: 1\nb: 1\nc: 1\nd: 1\ne: 1\n"))
+        desktop.writeCompanion("koppter.yml", "a: 2\nb: 1\nc: 1\nd: 1\ne: 1\n")
+        desktop.write("Call Mom\nFrom the desktop\n", "Add task")
+        desktop.synchronizeNow()
+
+        phone.writeCompanion("koppter.yml", "a: 1\nb: 1\nc: 1\nd: 1\ne: 2\n")
+        val restarted = storage(root.resolve("phone"))
+        restarted.write("Call Mom\nFrom the phone\n", "Add task")
+        restarted.synchronizeNow()
+        desktop.synchronizeNow()
+        assertEquals(restarted.read(), desktop.read())
+        assertEquals("a: 2\nb: 1\nc: 1\nd: 1\ne: 2\n", desktop.readCompanion("koppter.yml"))
+    }
+
+    /** The application was stopped while it moved the remote-tracking branch. */
+    // [utest->dsn~git-sync~1]
+    @Test
+    fun aLeftoverLockOfTheRemoteTrackingBranchDoesNotBlockTheSynchronization() {
+        val (phone, desktop) = twoDevices(emptyMap())
+        desktop.write("Call Mom\nFrom the desktop\n", "Add task")
+        desktop.synchronizeNow()
+        Files.createFile(root.resolve("phone/.git/refs/remotes/origin/main.lock"))
+        phone.write("Call Mom\nFrom the phone\n", "Add task")
+        phone.synchronizeNow()
+        desktop.synchronizeNow()
+        assertEquals(phone.read(), desktop.read())
+        assertEquals(setOf("Call Mom", "From the desktop", "From the phone"), phone.read().lines().filter { it.isNotEmpty() }.toSet())
+    }
+
+    /** A file that is not one of the application is not committed, and no commit pretends that the remote changes were merged. */
+    // [utest->dsn~git-sync~1]
+    @Test
+    fun aRefusedMergeFailsWithTheFileThatBlocksIt() {
+        val (phone, desktop) = twoDevices(mapOf("other.txt" to "a\n"))
+        desktop.writeCompanion("other.txt", "b\n")
+        desktop.write("Call Mom\nFrom the desktop\n", "Add task")
+        desktop.synchronizeNow()
+        root.resolve("phone/other.txt").toFile().writeText("c\n")
+        phone.write("Call Mom\nFrom the phone\n", "Add task")
+        assertContains(assertFailsWith<IllegalStateException> { phone.synchronizeNow() }.message!!, "other.txt")
+        assertEquals("Add task", messages("phone").first())
+        assertEquals("c\n", root.resolve("phone/other.txt").toFile().readText())
+    }
+
+    /** Earlier versions committed a refused merge without its second parent, with the lines of the remote in it. */
+    // [utest->dsn~git-sync~1]
+    @Test
+    fun aDeviceWithMergesThatLackTheirSecondParentRecovers() {
+        val (phone, desktop) = twoDevices(emptyMap())
+        desktop.write("Call Mom\nBuy milk\nFrom the desktop\n", "Add task")
+        desktop.synchronizeNow()
+        val lines = setOf("Call Mom", "Buy milk", "From the desktop", "From the phone")
+        phone.write(mergeLines(listOf("Call Mom", "Buy milk"), listOf("Call Mom", "Buy milk", "From the phone"), listOf("Call Mom", "Buy milk", "From the desktop")).joinToString("\n", postfix = "\n"), "Merge remote changes")
+        phone.synchronizeNow()
+        assertEquals(lines.sorted(), phone.read().lines().filter { it.isNotEmpty() }.sorted())
     }
 }

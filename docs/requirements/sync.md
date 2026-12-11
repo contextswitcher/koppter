@@ -204,6 +204,9 @@ Needs: impl, utest
 
 A synchronization commits pending changes of the file made by other programs, fetches, merges the remote branch of the current branch, and pushes.
 Changes made during the fetch are committed before the merge, which refuses a working tree with a change.
+So are changes of tracked files next to a todo.txt file that an earlier run of the application left uncommitted.
+A merge that is refused because of any other changed file fails the synchronization and names the file.
+The remote branch is the one that the fetch reports, so that a leftover lock of the remote-tracking branch does not block the synchronization.
 A branch that is behind is fast-forwarded.
 For diverged branches, a file that both sides changed is merged as `dsn~merge-of-companions~1` says if it is the todo.txt file, `ice_recur.txt` or a file of the plan.
 A file that one side changed is taken from that side as it is, so that an order of the lines that one device changed is kept.

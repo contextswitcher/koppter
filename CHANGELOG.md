@@ -20,6 +20,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 ### Fixed
 
 - The window with the news of the changelog that `just run-loop` opens has the icon of koppter.
+- The synchronization no longer fails permanently with *Push rejected twice* after the application was stopped in the middle of a change or a synchronization.
 
 ## [2026-12-08]
 
