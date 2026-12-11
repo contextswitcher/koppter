@@ -1497,7 +1497,7 @@ Needs: impl, utest
 A running application cannot replace its own classes, so the update is a restart.
 `just run-loop`, also `just loop`, runs `scripts/run-loop.sh` or, on Windows, `scripts/run-loop.cmd`: in the checkout, it pulls, builds the application with its runtime (`:app:createDistributable`) and starts it, with the commit it built in the environment variable `KOPPTER_RUN_LOOP`.
 A pull that fails, such as without a network, does not stop the start.
-After the pull, if [jbang](https://www.jbang.dev/) is installed, the script runs [changelog-news](https://github.com/koppor/changelog-news), which shows the entries of `CHANGELOG.md` not seen in this checkout yet; *Cancel* there ends the script without a start.
+After the pull, if [jbang](https://www.jbang.dev/) is installed, the script runs [changelog-news](https://github.com/koppor/changelog-news), which shows the entries of `CHANGELOG.md` not seen in this checkout yet, in a window with the icon of koppter; *Cancel* there ends the script without a start.
 After *Restart to update*, the application has shown the news already, so the script only prints them, which marks them as seen.
 When the application ends with the exit code 55, the script does the same again; every other exit code ends it, so that closing the window stays a quit.
 The script prints `Running koppter...` before each start and `koppter finished` when it ends, as the window may open on another desktop.

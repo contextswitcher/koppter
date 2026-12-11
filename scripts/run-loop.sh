@@ -16,7 +16,7 @@ while :; do
         else
             # Only its exit code 1 is "Cancel"; a failure of jbang itself, such as an untrusted source, starts koppter.
             news=0
-            jbang changelog-news@koppor/changelog-news || news=$?
+            jbang changelog-news@koppor/changelog-news --icon app/src/desktopMain/resources/koppter.png || news=$?
             if [ "$news" -eq 1 ]; then
                 echo "koppter not started"
                 exit 0

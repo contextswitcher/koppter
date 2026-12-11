@@ -13,7 +13,7 @@ where jbang >nul 2>&1 || goto build
 if defined restarted (
     call jbang changelog-news@koppor/changelog-news --stdout
 ) else (
-    call jbang changelog-news@koppor/changelog-news
+    call jbang changelog-news@koppor/changelog-news --icon app/src/desktopMain/resources/koppter.png
 )
 rem Only its exit code 1 is "Cancel"; a failure of jbang itself, such as an untrusted source, starts koppter.
 if not defined restarted if %errorlevel% equ 1 (
