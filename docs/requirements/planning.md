@@ -76,7 +76,7 @@ Needs: dsn
 ### Limits
 `req~plan-limits~1`
 
-The user limits the time that is planned for the tasks of a project or a context: not more than a time per day or per week, and at least a time per week, which is then planned before tasks with a higher priority.
+The user limits the time that is planned for the tasks of a project or a context: not more than a time per day, week, month or quarter, and at least a time per week, month or quarter, which is then planned before tasks with a higher priority.
 The user states the shortest part a task of a project or a context is cut into; without that, it is an hour.
 
 Covers:
@@ -505,9 +505,9 @@ Needs: impl, utest
 
 A limit is a line of `koppter.yml` under the key `limits`: `default`, `+project` or `@context`, which includes the contexts below it, to rules separated by commas.
 `block 1h` states the shortest part: `PlanConfig.blockOf` gives the longest of the projects and contexts of a task, else the one of `default`, else an hour.
-`max 2h/day` and `max 5h/week` state a budget: the planner counts the minutes it plans for the tasks of the key per day and per week from Monday and gives a task on a day what all its limits still allow.
-`min 1h/week` states a minimum: before the tasks get their times in their order, the tasks of the key get that time in each week, the highest in the order first.
-So that the minimum does not spread the tasks over more weeks than they need, `plan` first plans without minimums and reserves the minimum only up to the last day of the tasks of the key in that plan, or up to their barrier if one of them does not fit.
+`max 2h/day` states a budget, with `week`, `month` and `quarter` as the other periods: the planner counts the minutes it plans for the tasks of the key per period of the calendar, a week from Monday, and gives a task on a day what all its limits still allow.
+`min 1h/week` states a minimum, also per `month` or `quarter`: before the tasks get their times in their order, the tasks of the key get that time in each period, the highest in the order first, and shorter periods before longer ones.
+So that the minimum does not spread the tasks over more periods than they need, `plan` first plans without minimums and reserves the minimum only up to the last day of the tasks of the key in that plan, or up to their barrier if one of them does not fit.
 A rule that is not understood is reported.
 
 Covers:
@@ -920,7 +920,7 @@ Needs: impl, utest
 `dsn~plan-dialog~1`
 
 `PlanDialog`, opened with the button *Plan* of the top bar, edits the time maps, the time maps of contexts, the barriers and the limits as lines of the form `name = value`.
-Each field shows what the configuration holds; all of them may stay empty, which their labels say, in the small style so that the label of an empty field does not read as its content.
+Each field has its title above it and shows what the configuration holds; all of them may stay empty, and an empty one shows an example in pale letters.
 *Save and plan* makes `TodoController.plan` save them, plan from the current time rounded up to a quarter of an hour, and write `calendar.txt` and `calendar.ics` as one change of the storage.
 The dialog then tells how many tasks were planned and until when, what of the configuration and of the dependencies was not understood, and the tasks that do not fit before their barrier.
 A switch above the tasks opens the dialog if the storage keeps files next to the todo.txt file.

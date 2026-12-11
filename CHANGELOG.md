@@ -7,8 +7,13 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ## [Unreleased]
 
+### Added
+
+- The limits of planning also count per month and per quarter: `max 10h/month`, `min 40h/quarter`.
+
 ### Changed
 
+- The fields of the dialog *Plan* have headings, and an empty field shows an example.
 - In the filter panel, text typed into the field *Search…* of the projects, the contexts or the hashtags narrows all three kinds at once, as in the dialog of a task; the button *Search there too* is gone.
 
 ### Fixed

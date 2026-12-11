@@ -2448,7 +2448,10 @@ class AppTest {
         start()
         onNodeWithTag("open-plan").performClick()
         onNodeWithTag("plan-map-General").assertTextContains("Mon-Fri 08:00-12:00 13:00-17:00")
-        onNodeWithText("Time maps (optional)").assertExists()
+        for (heading in listOf("Time maps", "Time maps of contexts", "Barriers", "Limits", "Sideline")) onNodeWithText(heading).assertExists()
+        // An empty field shows an example without the focus.
+        onNodeWithText("Birthday").assertExists()
+        onNodeWithText("@hobby = max 5h/week", substring = true).assertDoesNotExist()
         onNodeWithTag("plan-context-maps").assertTextContains("@home = General")
         onNodeWithTag("plan-barriers").assertTextContains("default = year")
         onNodeWithTag("plan-limits").assertTextContains("+GarageSale = block 45m")

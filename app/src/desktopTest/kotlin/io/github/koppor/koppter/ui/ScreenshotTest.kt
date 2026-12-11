@@ -630,6 +630,14 @@ class ScreenshotTest {
             onNodeWithTag("settings-plan-member-nobody").performScrollTo()
         }
         screen("plan") { onNodeWithTag("open-plan").performClick() }
+        // Without a configuration, the empty fields show their examples.
+        storage.companions.remove("koppter.yml").let { config ->
+            screen("plan-empty") {
+                onNodeWithTag("open-plan").performClick()
+                onNodeWithTag("plan-limits").performScrollTo()
+            }
+            config?.let { storage.companions["koppter.yml"] = it }
+        }
         // [utest->dsn~plan-outlook-note~1]
         storage.companions["koppter.yml"].let { config ->
             storage.companions["koppter.yml"] = config.orEmpty() + "\noutlook-calendar:\n  \"OFFICE-PC\": \"me@company.example\"\n"

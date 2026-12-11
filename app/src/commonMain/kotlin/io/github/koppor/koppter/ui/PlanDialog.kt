@@ -84,17 +84,25 @@ fun PlanDialog(
     val scope = rememberCoroutineScope()
 
     @Composable
-    fun field(label: String, value: String, onChange: (String) -> Unit, help: String, tag: String) {
-        OutlinedTextField(
-            value = value,
-            onValueChange = onChange,
-            // In the small style also while the field is empty: at the size of the content, the label reads as content.
-            label = { Text("$label (optional)", style = MaterialTheme.typography.bodySmall) },
-            supportingText = { Text(help) },
-            textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-            minLines = 2,
-            modifier = Modifier.fillMaxWidth().testTag(tag),
-        )
+    fun heading(title: String) = Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 4.dp))
+
+    @Composable
+    fun field(title: String, value: String, onChange: (String) -> Unit, example: String, help: String, tag: String) {
+        val style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
+        Column {
+            // The title stands above the field: as a label in it, it would hide the example until the field has the focus.
+            heading(title)
+            OutlinedTextField(
+                value = value,
+                onValueChange = onChange,
+                // As pale as the examples in the settings, so that they are not taken for lines that were typed.
+                placeholder = { Text(example, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) },
+                supportingText = { Text(if (value.isEmpty()) "$help The pale lines are an example." else help) },
+                textStyle = style,
+                minLines = maxOf(2, example.lines().size),
+                modifier = Modifier.fillMaxWidth().testTag(tag),
+            )
+        }
     }
 
     val state = listOf(timeMaps, contextMaps, barriers, limits, sideline, addresses)
@@ -149,28 +157,30 @@ fun PlanDialog(
                     }
                     // [impl->dsn~time-map-editor~1]
                     val maps = ConfigFile.parseLines(timeMaps)
-                    OutlinedCard(Modifier.fillMaxWidth().testTag("plan-time-maps")) {
-                        Column(Modifier.padding(vertical = 8.dp)) {
-                            Text("Time maps (optional)", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp))
-                            for ((key, value) in maps) MapRow(key, value) { editing = key }
-                            FlowRow(Modifier.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextButton(onClick = { editing = "" }, modifier = Modifier.testTag("plan-add-map")) { Text("Add time map") }
-                                // The holidays go to the first map, the general times; the maps restricted to it follow.
-                                // [impl->dsn~holidays~1]
-                                maps.firstOrNull()?.first?.substringBefore(' ')?.let { first ->
-                                    Box {
-                                        TextButton(onClick = { choosingState = true }, modifier = Modifier.testTag("plan-add-holidays")) { Text("Add holidays to $first") }
-                                        DropdownMenu(choosingState, onDismissRequest = { choosingState = false }) {
-                                            for ((code, state) in Holidays.STATES) {
-                                                DropdownMenuItem(
-                                                    text = { Text(state) },
-                                                    onClick = {
-                                                        val (key, value) = Holidays.entry(first, code, today)
-                                                        if (maps.none { it.first == key }) timeMaps = timeMaps.trimEnd() + "\n$key = $value"
-                                                        choosingState = false
-                                                    },
-                                                    modifier = Modifier.testTag("plan-holidays-$code"),
-                                                )
+                    Column {
+                        heading("Time maps")
+                        OutlinedCard(Modifier.fillMaxWidth().testTag("plan-time-maps")) {
+                            Column(Modifier.padding(vertical = 8.dp)) {
+                                for ((key, value) in maps) MapRow(key, value) { editing = key }
+                                FlowRow(Modifier.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    TextButton(onClick = { editing = "" }, modifier = Modifier.testTag("plan-add-map")) { Text("Add time map") }
+                                    // The holidays go to the first map, the general times; the maps restricted to it follow.
+                                    // [impl->dsn~holidays~1]
+                                    maps.firstOrNull()?.first?.substringBefore(' ')?.let { first ->
+                                        Box {
+                                            TextButton(onClick = { choosingState = true }, modifier = Modifier.testTag("plan-add-holidays")) { Text("Add holidays to $first") }
+                                            DropdownMenu(choosingState, onDismissRequest = { choosingState = false }) {
+                                                for ((code, state) in Holidays.STATES) {
+                                                    DropdownMenuItem(
+                                                        text = { Text(state) },
+                                                        onClick = {
+                                                            val (key, value) = Holidays.entry(first, code, today)
+                                                            if (maps.none { it.first == key }) timeMaps = timeMaps.trimEnd() + "\n$key = $value"
+                                                            choosingState = false
+                                                        },
+                                                        modifier = Modifier.testTag("plan-holidays-$code"),
+                                                    )
+                                                }
                                             }
                                         }
                                     }
@@ -213,27 +223,33 @@ fun PlanDialog(
                     }
                     field(
                         "Time maps of contexts", contextMaps, { contextMaps = it },
-                        "One context per line: @research = Morning-Focus. It holds for the contexts below it.",
+                        "@research = Morning-Focus\n@home = Evenings",
+                        "One context per line. Its time map holds for the contexts below it.",
                         "plan-context-maps",
                     )
                     field(
                         "Barriers", barriers, { barriers = it },
+                        "default = quarter\n+Thesis = 2027-03-31\n@research = year",
                         "The day behind which a task is not planned: week, month, quarter, year or a date. " +
-                            "One per line: default = quarter, +Thesis = 2027-03-31, @research = year. The earliest barrier of a task counts. Without one: quarter.",
+                            "One project or context per line, default for all others. The earliest barrier of a task counts. Without one: quarter.",
                         "plan-barriers",
                     )
                     // [impl->dsn~plan-limits~1]
                     field(
                         "Limits", limits, { limits = it },
-                        "How much is planned for a project or a context, rules separated by commas: @chores = max 5h/week, block 30m. " +
-                            "max with /day or /week: not more is planned. min with /week: this much is planned first in each week: @paper = min 1h/week. " +
-                            "block: a task is not cut into shorter parts; an hour unless stated, also as default = block 2h.",
+                        "@research>paper = min 5h/week\n@hobby = max 5h/week\n@opensource = max 10h/month\n+Thesis = min 40h/quarter, block 2h",
+                        "How much is planned for a project or a context and those below it, one per line, rules separated by commas.\n" +
+                            "max 5h/week: not more is planned; also /day, /month, /quarter.\n" +
+                            "min 5h/week: this much is planned first; also /month, /quarter.\n" +
+                            "block 2h: no task is cut into shorter parts; an hour unless stated.\n" +
+                            "default instead of a name: for all tasks.",
                         "plan-limits",
                     )
                     // [impl->dsn~busy-times~1]
                     addresses?.let {
                         field(
                             "Calendars with busy times", it, { text -> addresses = text },
+                            "https://calendar.example.org/work.ics",
                             "Addresses of iCalendar files, one per line, as Outlook and Google Calendar publish them for a calendar; a # at the start of a line or after a blank starts a comment. " +
                                 "Nothing is planned into the times of their events. Kept on this device only, as such an address is a secret.",
                             "plan-calendars",
@@ -242,6 +258,7 @@ fun PlanDialog(
                     // [impl->dsn~sideline~1]
                     field(
                         "Sideline", sideline, { sideline = it },
+                        "Birthday",
                         "Events of the calendars whose title contains one of these words, one per line, stay in the calendar, " +
                             "but tasks are planned into their time. A repeating event counts with all its occurrences.",
                         "plan-sideline",

@@ -416,6 +416,36 @@ class PlannerTest {
         assertEquals(emptyList(), plan.unplaced)
     }
 
+    // [utest->dsn~plan-limits~1]
+    @Test
+    fun aBudgetAndAMinimumHoldForAMonthAndAQuarter() {
+        val year = listOf("default" to "2027-12-31")
+        fun paper(todo: String, rule: String) =
+            plan(todo, PlanConfig(maps, barriers = year, limits = listOf("@paper" to rule))).lines().filter { it.endsWith("Outline the paper") }
+
+        val alone = "Outline the paper @paper dur:3h"
+        // The months and the quarters start with their first working day.
+        assertEquals(
+            listOf("2026-11-12 8:00 60 Outline the paper", "2026-12-01 8:00 60 Outline the paper", "2027-01-01 8:00 60 Outline the paper"),
+            paper(alone, "max 1h/month"),
+        )
+        assertEquals(
+            listOf("2026-11-12 8:00 60 Outline the paper", "2027-01-01 8:00 60 Outline the paper", "2027-04-01 8:00 60 Outline the paper"),
+            paper(alone, "max 1h/quarter"),
+        )
+
+        // More than the rest of November holds: without a minimum, the paper waits until December.
+        val behind = "(A) Write the report dur:120h\nOutline the paper @paper dur:3h"
+        assertEquals("2026-12-01", paper(behind, "block 1h").first().substringBefore(' '))
+        assertEquals("2026-11-12 8:00 60 Outline the paper", paper(behind, "min 1h/month")[0])
+        assertEquals("2026-12-01 8:00 60 Outline the paper", paper(behind, "min 1h/month")[1])
+        assertEquals("2026-11-12 8:00 120 Outline the paper", paper(behind, "min 2h/quarter")[0])
+        // The hours of the weeks count for those of the month.
+        assertEquals(paper(behind, "min 1h/week"), paper(behind, "min 2h/month, min 1h/week"))
+
+        assertEquals(listOf("@paper: \"min 1h/day\" is no limit", "@paper: \"max 1h/year\" is no limit"), PlanConfig(limits = listOf("@paper" to "min 1h/day, max 1h/year")).problems)
+    }
+
     // [utest->dsn~fixed-time~1]
     @Test
     fun aTaskWithATimeTakesThatTimeAlsoOnTheLaterDaysOfItsScheduleAndTheOthersArePlannedAroundIt() {

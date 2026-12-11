@@ -18,12 +18,30 @@ import kotlin.time.Duration.Companion.minutes
  * The times are minutes.
  *
  * @param block a task is not cut into parts shorter than this
- * @param maxDay not more than this is planned on a day
- * @param maxWeek not more than this is planned in a week, which starts on Monday
- * @param minWeek this much is planned in a week before the tasks get their times in the order of their priority
+ * @param max not more than this is planned in a period
+ * @param min this much is planned in a period before the tasks get their times in the order of their priority
  */
-class Limit(val key: String, val block: Int? = null, val maxDay: Int? = null, val maxWeek: Int? = null, val minWeek: Int? = null) {
+class Limit(val key: String, val block: Int? = null, val max: Map<Period, Int> = emptyMap(), val min: Map<Period, Int> = emptyMap()) {
     fun names(task: Task): Boolean = key == PlanConfig.DEFAULT || key.names(task)
+}
+
+/** The calendar periods that a limit counts in, from short to long; a week starts on Monday. */
+enum class Period(private val length: DatePeriod) {
+    DAY(DatePeriod(days = 1)), WEEK(DatePeriod(days = 7)), MONTH(DatePeriod(months = 1)), QUARTER(DatePeriod(months = 3));
+
+    /** The first day of the period that the date is in. */
+    fun start(date: LocalDate): LocalDate = when (this) {
+        DAY -> date
+        WEEK -> date.minus(DatePeriod(days = date.dayOfWeek.isoDayNumber - 1))
+        MONTH -> LocalDate(date.year, date.month.ordinal + 1, 1)
+        QUARTER -> LocalDate(date.year, date.month.ordinal / 3 * 3 + 1, 1)
+    }
+
+    /** The first day of the period after the one that the date is in. */
+    fun next(date: LocalDate): LocalDate = start(date).plus(length)
+
+    /** The last day of the period that the date is in. */
+    fun end(date: LocalDate): LocalDate = next(date).minus(DatePeriod(days = 1))
 }
 
 /** Whether the key, `+project` or `@context`, names a project or a context that one of the task is within. */
@@ -39,7 +57,7 @@ private fun String.names(task: Task): Boolean = when {
  *
  * @param contextMaps the time map of a context, which holds for the contexts below it unless they name their own
  * @param barriers the date behind which no task falls: `default`, `+project` or `@context` to `week`, `month`, `quarter`, `year` or a date
- * @param limits `default`, `+project` or `@context` to rules separated by commas: `block 1h`, `max 2h/day`, `max 5h/week`, `min 1h/week`
+ * @param limits `default`, `+project` or `@context` to rules separated by commas: `block 1h`, `max 2h/day`, `min 1h/week`; a period is `day` (only with `max`), `week`, `month` or `quarter`
  */
 // [impl->dsn~plan-configuration~1]
 class PlanConfig(
@@ -53,22 +71,21 @@ class PlanConfig(
     // [impl->dsn~plan-limits~1]
     private val limits: List<Limit> = limits.map { (key, text) ->
         var block: Int? = null
-        var maxDay: Int? = null
-        var maxWeek: Int? = null
-        var minWeek: Int? = null
+        val max = mutableMapOf<Period, Int>()
+        val min = mutableMapOf<Period, Int>()
         for (rule in text.split(',').map(String::trim).filter(String::isNotEmpty)) {
-            val (kind, time, period) = RULE.matchEntire(rule.lowercase())?.groupValues?.drop(1) ?: listOf("", "", "")
+            val (kind, time, per) = RULE.matchEntire(rule.lowercase())?.groupValues?.drop(1) ?: listOf("", "", "")
+            val period = Period.entries.firstOrNull { it.name.lowercase() == per }
             val minutes = Task.parseDuration(time)?.inWholeMinutes?.toInt()
             when {
                 minutes == null -> limitProblems += "$key: \"$rule\" is no limit"
-                kind == "block" && period.isEmpty() -> block = minutes
-                kind == "max" && period == "day" -> maxDay = minutes
-                kind == "max" && period == "week" -> maxWeek = minutes
-                kind == "min" && period == "week" -> minWeek = minutes
+                kind == "block" && period == null -> block = minutes
+                kind == "max" && period != null -> max[period] = minutes
+                kind == "min" && period != null && period != Period.DAY -> min[period] = minutes
                 else -> limitProblems += "$key: \"$rule\" is no limit"
             }
         }
-        Limit(key, block, maxDay, maxWeek, minWeek)
+        Limit(key, block, max, min)
     }
 
     /** What was not understood, as texts for the user. */
@@ -99,8 +116,8 @@ class PlanConfig(
     /** The limits that count the time of the task. */
     fun limitsOf(task: Task): List<Limit> = limits.filter { it.names(task) }
 
-    /** The limits that state a time to plan in each week. */
-    val minimums: List<Limit> get() = limits.filter { it.minWeek != null }
+    /** The limits that state a time to plan in each week, month or quarter. */
+    val minimums: List<Limit> get() = limits.filter { it.min.isNotEmpty() }
 
     companion object {
         const val DEFAULT = "default"
@@ -108,18 +125,16 @@ class PlanConfig(
         /** A task is not cut into parts shorter than this many minutes; a task that is shorter is not cut. */
         const val DEFAULT_BLOCK = 60
 
-        private val RULE = Regex("^(block|max|min)\\s+([^/\\s]+)(?:\\s*/\\s*(day|week))?$")
+        private val RULE = Regex("^(block|max|min)\\s+([^/\\s]+)(?:\\s*/\\s*(day|week|month|quarter))?$")
 
         /** The date a barrier names on the given day; `null` if the text names none. */
         fun barrierDate(spec: String, today: LocalDate): LocalDate? = when (spec.trim().lowercase()) {
-            "week" -> today.plus(DatePeriod(days = 7 - today.dayOfWeek.isoDayNumber))
-            "month" -> endOfMonth(today.year, today.month.ordinal + 1)
-            "quarter" -> endOfMonth(today.year, (today.month.ordinal / 3) * 3 + 3)
+            "week" -> Period.WEEK.end(today)
+            "month" -> Period.MONTH.end(today)
+            "quarter" -> Period.QUARTER.end(today)
             "year" -> LocalDate(today.year, 12, 31)
             else -> Task.parseDate(spec.trim())
         }
-
-        private fun endOfMonth(year: Int, month: Int) = LocalDate(year, month, 1).plus(DatePeriod(months = 1)).minus(DatePeriod(days = 1))
     }
 }
 
@@ -214,8 +229,6 @@ private fun withTravel(block: Block): List<Block> {
     ).filter { it.span.length > 0 }
 }
 
-private fun monday(date: LocalDate) = date.minus(DatePeriod(days = date.dayOfWeek.isoDayNumber - 1))
-
 private val MOMENTS = compareBy<Pair<LocalDate, Int>>({ it.first }, { it.second })
 
 /**
@@ -275,9 +288,10 @@ private class Planning(
     /** The tasks that are not to be planned yet: their threshold date lies behind their barrier, or they wait for such a task. */
     private val later = mutableSetOf<Entry>()
 
-    /** The minutes planned for the tasks of a limit on a day, and in the week that starts on the day. */
-    private val usedDay = mutableMapOf<Pair<String, LocalDate>, Int>()
-    private val usedWeek = mutableMapOf<Pair<String, LocalDate>, Int>()
+    /** The minutes planned for the tasks of a limit in the period that starts on the day. */
+    private val used = mutableMapOf<Triple<String, Period, LocalDate>, Int>()
+
+    private fun used(limit: Limit, period: Period, date: LocalDate) = used[Triple(limit.key, period, period.start(date))] ?: 0
 
     /** The blocks of what a schedule adds on a later day: no task of the list stands behind them yet. */
     private val upcoming = fixed.filter { it.entry !in left }
@@ -296,8 +310,9 @@ private class Planning(
 
     private fun use(block: Block, sign: Int) {
         for (limit in config.limitsOf(block.entry.task)) {
-            usedDay[limit.key to block.date] = (usedDay[limit.key to block.date] ?: 0) + sign * block.span.length
-            usedWeek[limit.key to monday(block.date)] = (usedWeek[limit.key to monday(block.date)] ?: 0) + sign * block.span.length
+            for (period in Period.entries) {
+                used[Triple(limit.key, period, period.start(block.date))] = used(limit, period, block.date) + sign * block.span.length
+            }
         }
     }
 
@@ -335,12 +350,7 @@ private class Planning(
                 val rest = left.getValue(entry)
                 if (missing <= 0 || rest == 0) break
                 val start = if (date == from.first) maxOf(free.start, from.second) else free.start
-                val allowed = limits.minOfOrNull { limit ->
-                    minOf(
-                        (limit.maxDay ?: Int.MAX_VALUE) - (usedDay[limit.key to date] ?: 0),
-                        (limit.maxWeek ?: Int.MAX_VALUE) - (usedWeek[limit.key to monday(date)] ?: 0),
-                    )
-                } ?: Int.MAX_VALUE
+                val allowed = limits.flatMap { limit -> limit.max.map { (period, minutes) -> minutes - used(limit, period, date) } }.minOrNull() ?: Int.MAX_VALUE
                 // A task with a way to it is not cut: each part would need the way.
                 val shortest = if (there + back > 0) rest else minOf(block, rest)
                 var length = minOf(free.end - start - there - back, maxOf(missing, shortest), rest, allowed)
@@ -360,23 +370,24 @@ private class Planning(
     }
 
     /**
-     * @param reserveUntil for the key of a limit with a time to plan in each week, the last day up to which that time is planned first
+     * @param reserveUntil for the key of a limit with a time to plan in each period, the last day up to which that time is planned first
      */
     fun run(reserveUntil: Map<String, LocalDate>): Plan {
         // [impl->dsn~plan-limits~1]
-        var week = monday(today)
-        while (reserveUntil.values.any { week <= it }) {
-            for (limit in config.minimums) {
-                val until = reserveUntil[limit.key] ?: continue
-                for (entry in dependencies.order) {
-                    val missing = limit.minWeek!! - (usedWeek[limit.key to week] ?: 0)
-                    if (missing <= 0) break
-                    if (!limit.names(entry.task) || left.getValue(entry) == 0) continue
-                    val start = start(entry) ?: continue
-                    put(entry, missing, if (start.first < week) week to 0 else start, minOf(week.plus(DatePeriod(days = 6)), until, config.barrierOf(entry.task, today)))
-                }
+        // The weeks before the months: what is planned for the minimum of a week counts for that of its month as well.
+        val reservations = config.minimums.flatMap { limit ->
+            val until = reserveUntil[limit.key] ?: return@flatMap emptyList()
+            limit.min.keys.flatMap { period -> generateSequence(period.start(today), period::next).takeWhile { it <= until }.map { Triple(limit, period, it) } }
+        }.sortedWith(compareBy({ it.second }, { it.third }))
+        for ((limit, period, first) in reservations) {
+            for (entry in dependencies.order) {
+                val missing = limit.min.getValue(period) - used(limit, period, first)
+                if (missing <= 0) break
+                if (!limit.names(entry.task) || left.getValue(entry) == 0) continue
+                val start = start(entry) ?: continue
+                val until = minOf(period.end(first), reserveUntil.getValue(limit.key), config.barrierOf(entry.task, today))
+                put(entry, missing, if (start.first < first) first to 0 else start, until)
             }
-            week = week.plus(DatePeriod(days = 7))
         }
         for (entry in dependencies.order) {
             val barrier = config.barrierOf(entry.task, today)
@@ -410,8 +421,8 @@ private class Planning(
  *
  * A task is not planned before its threshold date, and not behind its barrier: if its duration does not fit before, it is not planned at all.
  * A task whose threshold date lies behind its barrier is not due for planning: it is left out without being returned as not planned.
- * A task is cut into parts if a free time is too short for it or a limit of its project or context allows no more on a day or in a week.
- * A limit with a time for each week gets that time first, in the weeks up to the day on which its tasks would be done without it.
+ * A task is cut into parts if a free time is too short for it or a limit of its project or context allows no more on a day or in a week, a month or a quarter.
+ * A limit with a time for each week, month or quarter gets that time first, in the periods up to the day on which its tasks would be done without it.
  *
  * A task with a travel time gets that time before and after its block, and is not cut into parts.
  * A task with a time of the day is not moved: it takes that time, whatever the time maps and the calendars say, and the other tasks are planned around it.

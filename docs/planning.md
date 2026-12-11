@@ -28,8 +28,8 @@ The `todo.txt` file leads: the plan is computed from it, and planning does not c
 
   | Rule | Effect |
   | --- | --- |
-  | `@chores = max 90m/day, max 5h/week` | Budget: not more is planned on a day or in a week, which starts on Monday. |
-  | `@paper = min 1h/week` | Minimum: this much is planned in each week before the tasks with a higher priority get their times. |
+  | `@chores = max 90m/day, max 5h/week` | Budget: not more is planned on a day or in a week, which starts on Monday; also with `/month` and `/quarter`. |
+  | `@paper = min 1h/week` | Minimum: this much is planned in each week before the tasks with a higher priority get their times; also with `/month` and `/quarter`. |
   | `+Thesis = block 2h` | The shortest part its tasks are cut into; of several, the longest counts. |
   | `default = block 30m, max 6h/day` | For the tasks without a block of their own, and a budget for all tasks together. |
 
