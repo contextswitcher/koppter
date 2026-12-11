@@ -11,6 +11,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 - The limits of planning also count per month and per quarter: `max 10h/month`, `min 40h/quarter`.
 - When the synchronization cannot merge the changes of a device, it pushes them to a branch `koppter-<device>` of the repository, and deletes that branch after it was merged.
+- On NixOS, `nix-shell` provides what is needed to run the desktop application from the source.
 
 ### Changed
 

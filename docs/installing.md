@@ -34,3 +34,6 @@ On the first run, jbang asks whether to trust the source of changelog-news; with
 The application then looks every half hour whether the repository has newer commits and, if so, shows *Restart to update* in its top bar.
 A click ends it with the exit code 55, on which the loop pulls, builds and starts it again; closing the window ends the loop.
 Without just, `scripts/run-loop.sh` or `scripts\run-loop.cmd` does the same.
+
+On NixOS, `nix-shell` in the clone provides the JDK, just, jbang, and the libraries that the application needs to draw its window.
+With [direnv](https://direnv.net), `direnv allow` enters that shell automatically.
