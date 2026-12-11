@@ -504,7 +504,24 @@ class TodoController(
 
     /** The visible open tasks without context, which wait for one. */
     // [impl->dsn~inbox~1]
-    val inbox: List<Entry> get() = visible.filter { !it.task.completed && it.task.contexts.isEmpty() }
+    val inbox: List<Entry> get() = visibleIn(View.INBOX).filter { !it.task.completed && it.task.contexts.isEmpty() }
+
+    /** How many tasks [view] shows, whichever view is selected; a task that it shows several times counts once. */
+    // [impl->dsn~view-options~1]
+    fun count(view: View): Int {
+        val today = today()
+        fun planned(days: Set<LocalDate>) = shownBlocks.orEmpty().filter { it.date in days }.mapNotNull(::entryOf).toSet()
+        // ponytail: the week of today, not the week that the Week view was paged to.
+        val monday = today.minus(DatePeriod(days = today.dayOfWeek.isoDayNumber - 1))
+        return when (view) {
+            View.TODAY -> (planned(setOf(today)) + dueUnplanned).size
+            View.AGENDA -> (planned((0..6).map { today.plus(DatePeriod(days = it)) }.toSet()) + dueUnplanned).size
+            View.WEEK -> planned((0..6).map { monday.plus(DatePeriod(days = it)) }.toSet()).size
+            View.BOARD -> groups.flatMap { it.entries }.distinct().size
+            View.INBOX -> inbox.size
+            else -> visibleIn(view).size
+        }
+    }
 
     /**
      * How many tasks the text of the filter finds in the file, done and before their start date included, and how many of them the view shows;
@@ -516,17 +533,7 @@ class TodoController(
             if (filter.text.isBlank() || view == View.FAMILY) return null
             val today = today()
             val all = tasks.count { Filter(completion = Completion.ALL, text = filter.text, hideFuture = false).matches(it.task, today) }
-            fun planned(days: Set<LocalDate>) = shownBlocks.orEmpty().filter { it.date in days }.mapNotNull(::entryOf).toSet()
-            // ponytail: the week of today, not the week that the Week view was paged to.
-            val monday = today.minus(DatePeriod(days = today.dayOfWeek.isoDayNumber - 1))
-            val shown = when (view) {
-                View.TODAY -> (planned(setOf(today)) + dueUnplanned).size
-                View.AGENDA -> (planned((0..6).map { today.plus(DatePeriod(days = it)) }.toSet()) + dueUnplanned).size
-                View.WEEK -> planned((0..6).map { monday.plus(DatePeriod(days = it)) }.toSet()).size
-                View.INBOX -> inbox.size
-                else -> visible.size
-            }
-            return all to shown
+            return all to count(view)
         }
 
     /** Shows every task that has [text] in the list: also the completed ones, those before their start date, and not only the top or next ones. */
@@ -874,9 +881,11 @@ class TodoController(
     /** The tasks to show, filtered and in list order: the lines of the file and the items of Outlook that no line names. */
     // [impl->dsn~visible-tasks~1]
     // [impl->dsn~outlook-items~1]
-    /** The filter that [visible] applies: a search in the list or the inbox also finds the tasks before their start date, to add a note to one of them. */
-    private val searched: Filter
-        get() = if (filter.text.isNotBlank() && (view == View.LIST || view == View.INBOX)) filter.copy(hideFuture = false) else filter
+    val visible: List<Entry> get() = visibleIn(view)
+
+    /** The filter that [view] applies: a search in the list or the inbox also finds the tasks before their start date, to add a note to one of them. */
+    private fun searchedIn(view: View): Filter =
+        if (filter.text.isNotBlank() && (view == View.LIST || view == View.INBOX)) filter.copy(hideFuture = false) else filter
 
     /** The lines of the file and the items of Outlook and TODOs of LaTeX documents that no line names, unfiltered. */
     // [impl->dsn~outlook-items~1]
@@ -884,18 +893,20 @@ class TodoController(
     private val tasks: List<Entry>
         get() = Outlook.entries(outlookItems, file.entries, ofHost(ConfigFile.OUTLOOK_CONTEXT)).let { items -> file.entries + items + Latex.entries(latexTodos, file.entries, -1 - items.size) }
 
-    val visible: List<Entry>
-        get() = tasks.filter { searched.matches(it.task, today()) }.sortedWith(listOrder(today()))
+    private fun visibleIn(view: View): List<Entry> {
+        val searched = searchedIn(view)
+        return tasks.filter { searched.matches(it.task, today()) }.sortedWith(listOrder(today()))
             // [impl->dsn~next-actions~1]
             .let { if (nextOnly) nextActions(it, file.entries, today()) else it }
             // [impl->dsn~top-tasks~1]
             .let { if (topOnly) it.take(settings.topCount) else it }
+    }
 
-    /** The visible tasks as the columns of the board. */
+    /** The tasks of the board as its columns. */
     // [impl->dsn~board~1]
     // [impl->dsn~board-defined-columns~1]
     val groups: List<Group>
-        get() = groupKey?.let(::groupsBy) ?: groupByColumns(visible, boardColumns, today())
+        get() = visibleIn(View.BOARD).let { tasks -> groupKey?.let { groupsBy(it, tasks) } ?: groupByColumns(tasks, boardColumns, today()) }
 
     /** The visible tasks as the groups of the list: the overdue, the next and the completed ones if no attribute divides the list. */
     // [impl->dsn~list-groups~1]
@@ -910,7 +921,7 @@ class TodoController(
     private fun listGroupsBy(key: GroupKey, entries: List<Entry>): List<Group> =
         groupsBy(key, entries).let { if (key == GroupKey.DUE) todayFirst(it, today()) else it }
 
-    private fun groupsBy(key: GroupKey, entries: List<Entry> = visible): List<Group> {
+    private fun groupsBy(key: GroupKey, entries: List<Entry>): List<Group> {
         val groups = groupEntries(entries, key, today())
         return if (key != GroupKey.PRIORITY) groups
         else groups.map { group -> group.value?.singleOrNull()?.let { group.copy(title = priorityNames.name(it)) } ?: group }

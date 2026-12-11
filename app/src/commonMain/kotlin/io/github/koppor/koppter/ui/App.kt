@@ -17,7 +17,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -131,6 +130,9 @@ import kotlinx.datetime.LocalDateTime
 
 /** Width from which the filter panel stands beside the list instead of sliding over it. */
 private val WIDE = 840.dp
+
+/** The width from which the switches of the views share their line with the buttons of the top bar. */
+private val ONE_LINE = 940.dp
 
 /** The filter panel keeps the width of its search fields beside the titles of the criteria. */
 private val MIN_FILTER_WIDTH = 260.dp
@@ -913,21 +915,36 @@ controller::search,
 @Composable
 private fun ViewOptions(controller: TodoController, actions: (@Composable RowScope.() -> Unit)?) {
     Column(Modifier.padding(horizontal = 8.dp)) {
-        // The buttons of the top bar, in a wide window, go to a line of their own where all switches would not fit next to them.
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+        val switches: @Composable (Modifier) -> Unit = { modifier ->
             // Each row is one line that scrolls sideways: in a narrow window, wrapped rows would take the place of the tasks.
-            Row(Modifier.sidewaysScroll(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(modifier.sidewaysScroll(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (view in controller.views) {
+                    // The overview shows tiles and the family view the days of the members, which are no tasks to count.
+                    val count = if (view == View.OVERVIEW || view == View.FAMILY) null else controller.count(view).takeIf { it > 0 || !controller.filter.isDefault }
                     FilterChip(
                         colors = selectedChipColors(),
                         selected = controller.view == view,
                         onClick = { controller.view = view },
-                        label = { Text(if (view == View.INBOX && controller.inbox.isNotEmpty()) "${view.title} (${controller.inbox.size})" else view.title) },
+                        label = { Text(if (count != null) "${view.title} ($count)" else view.title) },
                         modifier = Modifier.testTag("${view.name.lowercase()}-switch"),
                     )
                 }
             }
-            if (actions != null) Row(verticalAlignment = Alignment.CenterVertically, content = actions)
+        }
+        // The buttons of the top bar, in a wide window, go to a line of their own where the switches need the width.
+        // The width of the window decides, not that of the switches: their counts change with each key typed in a search, and the field would jump.
+        BoxWithConstraints {
+            if (actions != null && maxWidth >= ONE_LINE) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    switches(Modifier.weight(1f))
+                    actions()
+                }
+            } else {
+                Column(Modifier.fillMaxWidth()) {
+                    switches(Modifier)
+                    if (actions != null) Row(verticalAlignment = Alignment.CenterVertically, content = actions)
+                }
+            }
         }
         // [impl->dsn~sync-status~1]
         // On a line of its own: among the buttons, the words take their room, so that a phone loses the last buttons and a wide window moves them to the next line until the next success.

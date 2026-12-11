@@ -1,5 +1,8 @@
 # Views
 
+The switches above the tasks tell in parentheses how many tasks their view shows with the current filter.
+*Week* counts the current week.
+
 ## Order of the list
 
 The list shows the open tasks first, and among them the overdue ones: those whose due date has passed.
@@ -85,7 +88,7 @@ The bar of a task shows how much of its time has passed: from its start date (`t
 
 ## Inbox
 
-*Inbox* above the tasks lists the open tasks without context, and the switch tells in parentheses how many there are.
+*Inbox* above the tasks lists the open tasks without context.
 Each task shows the contexts of the file; a click on one gives it to the task, which then leaves the inbox.
 
 With the keyboard, one task is marked.

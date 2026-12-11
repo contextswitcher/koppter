@@ -3014,6 +3014,40 @@ class AppTest {
         onNodeWithTag("today-planned").assertTextEquals("30m planned")
     }
 
+    // [utest->dsn~view-options~1]
+    @Test
+    fun theSwitchesOfTheViewsShowHowManyTasksTheFilterFinds() = runDesktopComposeUiTest(width = 1280, height = 720) {
+        storage.text = "Call Mom +Home +Family\nFix the bike +Home due:2026-11-12\nMow the lawn +Home t:2027-04-01\nWrite the report @office\n"
+        storage.companions["calendar.txt"] = "2026-11-12 w46 Thu  09:00-09:30 Call Mom +Home +Family\n2026-11-12 w46 Thu  11:00-11:30 Call Mom +Home +Family\n2026-11-13 w46 Fri  09:00-10:00 Write the report @office\n"
+        val controller = TodoController(Settings(boardGroup = "PROJECT"), { storage }, today = { LocalDate(2026, 11, 12) })
+        setContent { App(controller, "todo.txt") }
+        fun assertSwitches(vararg texts: String) {
+            for (text in texts) onNodeWithTag("${text.substringBefore(" ").lowercase()}-switch").assertTextEquals(text)
+        }
+        // Two blocks, or two columns of the board, of one task count once.
+        assertSwitches("Today (2)", "List (3)", "Agenda (3)", "Week (2)", "Board (3)", "Inbox (2)", "Overview")
+        // Each view counts with its own rule, whichever is selected: a search in the list and the inbox finds tasks before their start date.
+        for (view in listOf(View.LIST, View.BOARD)) {
+            runOnUiThread {
+                controller.view = view
+                controller.search("the")
+            }
+            assertSwitches("Today (1)", "List (3)", "Agenda (2)", "Week (1)", "Board (2)", "Inbox (2)", "Overview")
+        }
+        runOnUiThread { controller.search("report") }
+        assertSwitches("Today (0)", "List (1)", "Agenda (1)", "Week (1)", "Board (1)", "Inbox (0)", "Overview")
+        // The counts change the width of the switches, which moves nothing below them.
+        fun top() = onNodeWithTag("filter-text").fetchSemanticsNode().boundsInRoot.top
+        val top = top()
+        runOnUiThread {
+            storage.text = (1..200).joinToString("") { "Sort box $it due:2026-11-12\n" }
+            controller.load()
+            controller.search("")
+        }
+        assertSwitches("Today (200)", "Week", "Inbox (200)")
+        assertEquals(top, top())
+    }
+
     // [utest->dsn~filter-resize~1]
     @Test
     fun theFilterPanelIsResizedByItsHandle() = runDesktopComposeUiTest(width = 1600, height = 860) {

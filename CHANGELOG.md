@@ -13,6 +13,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ### Changed
 
+- The switches of *Today*, *List*, *Agenda*, *Week* and *Board* show the number of their tasks, as that of the inbox does.
 - The fields of the dialog *Plan* have headings, and an empty field shows an example.
 - In the filter panel, text typed into the field *Search…* of the projects, the contexts or the hashtags narrows all three kinds at once, as in the dialog of a task; the button *Search there too* is gone.
 

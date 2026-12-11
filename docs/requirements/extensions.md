@@ -639,10 +639,13 @@ Needs: impl, utest
 
 A row of switches above the tasks selects the view: overview, agenda, week, board, list or inbox, from the views that show what is up to those that change the tasks.
 One of them is always selected.
+The switches of today, the list, the agenda, the week, the board and the inbox show in parentheses how many tasks their view shows with the current filter; without a filter, a zero is left out.
+`TodoController.count` counts a task once, also where the view shows it several times, and counts for the week the current one.
 For the list and the board, a second row below it selects the attribute of the groups of the list, which a second click switches off, or of the columns of the board, for which the columns defined by filters are a choice as well.
 While the list has no groups, a text at the end of that row tells its order: by priority, then by due date.
 For the overview, the second row selects what the tiles stand for: contexts, projects or hashtags.
 Each row is one line that scrolls sideways in a window that is too narrow for it.
+Whether the buttons of the top bar stand next to the switches depends on the width of the window alone, so that a changed count moves nothing below.
 
 Covers:
 
@@ -761,7 +764,6 @@ Needs: impl, utest
 One task is marked, at first the first one.
 A field takes typed text: the marked task then shows the contexts that contain the text, those first of which a level starts with it.
 Enter gives the marked task the first of them, or the typed text as a new context if no context contains it; the arrow keys up and down move the mark.
-The switch of the inbox above the tasks shows the number of its tasks in parentheses, as the headings of groups show their counts.
 
 Covers:
 
