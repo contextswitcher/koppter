@@ -35,8 +35,7 @@ Details: [Views](views.md).
 ### Filter
 
 The filter panel offers priorities, projects, contexts and hashtags as the labels that the tasks carry.
-The field *Search…* at the end of the title of the projects, the contexts and the hashtags narrows the labels of that kind to those that contain the typed text.
-Where the text finds labels of another kind as well, the line below the field names them, and its button *Search there too* searches them there as well.
+The field *Search…* at the end of the title of the projects, the contexts and the hashtags narrows the labels of all three kinds to those that contain the typed text.
 The handle at the right edge of the panel changes its width.
 
 A right click on a project, a context or a hashtag there, or a long press on a touch screen, offers *Hide these tasks*: the tasks with that label are left out, such as those of an import that carry `#import`, until the label, which then stands after *not*, is clicked.

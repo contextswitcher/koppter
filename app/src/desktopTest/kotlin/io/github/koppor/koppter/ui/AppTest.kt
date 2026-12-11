@@ -1408,8 +1408,7 @@ class AppTest {
         assertEquals(empty, onNodeWithTag("filter-text").fetchSemanticsNode().size.height)
     }
 
-    // [utest->dsn~filter-label-search~2]
-    // [utest->dsn~filter-label-search-elsewhere~1]
+    // [utest->dsn~filter-label-search~3]
     @Test
     fun theSearchForLabelsNarrowsWhatTheFilterPanelOffers() = runComposeUiTest {
         val labelled = MemoryStorage("Read the survey +papers>survey @research>reading #someday\nBuy paint +House @errands #money\n")
@@ -1417,18 +1416,21 @@ class AppTest {
         setContent { App(controller, "todo.txt") }
 
         onNodeWithTag("filter-projects-search-clear").assertDoesNotExist()
-        // A found project keeps the project above it; the case of the letters does not count; other kinds stay.
+        // A found project keeps the project above it; the case of the letters does not count.
         onNodeWithTag("filter-projects-search").performScrollTo().performTextInput("SURV")
         onNodeWithTag("filter-project-papers").assertExists()
         onNodeWithTag("filter-project-papers>survey").assertExists()
         onNodeWithTag("filter-project-House").assertDoesNotExist()
-        onNodeWithTag("filter-context-errands").assertExists()
-        onNodeWithTag("filter-hashtag-money").assertExists()
+        // The other kinds are searched for the same text.
+        onNodeWithTag("filter-contexts-search").assertTextEquals("SURV")
+        onNodeWithTag("filter-contexts-search-count").assertTextEquals("0 of 3 match")
+        onNodeWithTag("filter-context-errands").assertDoesNotExist()
+        onNodeWithTag("filter-hashtag-money").assertDoesNotExist()
         // The tasks stay as they are.
         onAllNodesWithTag("task").assertCountEquals(2)
 
         // The sign of the kind is ignored.
-        onNodeWithTag("filter-contexts-search").performScrollTo().performTextInput("@e")
+        onNodeWithTag("filter-contexts-search").performScrollTo().performTextReplacement("@e")
         onNodeWithTag("filter-context-errands").assertExists()
         onNodeWithTag("filter-context-research").assertExists()
         onNodeWithTag("filter-context-research>reading").assertExists()
@@ -1439,26 +1441,17 @@ class AppTest {
         onNodeWithTag("filter-context-errands").assertIsOn()
         onNodeWithTag("filter-context-research>reading").assertExists()
 
-        onNodeWithTag("filter-hashtags-search").performScrollTo().performTextInput("some")
+        onNodeWithTag("filter-hashtags-search").performScrollTo().performTextReplacement("some")
         onNodeWithTag("filter-hashtag-someday").assertExists()
         onNodeWithTag("filter-hashtag-money").assertDoesNotExist()
 
-        // A text that finds labels of another kind says so below its field, and Show searches there as well.
-        onNodeWithTag("filter-contexts-search-clear").performClick()
-        onNodeWithTag("filter-hashtags-search-clear").performClick()
-        onNodeWithTag("filter-projects-search").performScrollTo().performTextReplacement("e")
-        onNodeWithTag("filter-projects-search-elsewhere").assertTextEquals("also: contexts (3), hashtags (2)")
-        onNodeWithTag("filter-projects-search-count").assertTextEquals("3 of 3 match")
-        onNodeWithTag("filter-context-errands").assertExists()
-        onNodeWithTag("filter-projects-search-elsewhere-show").performClick()
-        onNodeWithTag("filter-contexts-search").assertTextEquals("e")
-        onNodeWithTag("filter-hashtags-search").assertTextEquals("e")
-        onNodeWithTag("filter-projects-search-elsewhere").assertDoesNotExist()
-        onNodeWithTag("filter-contexts-search-clear").performClick()
-        onNodeWithTag("filter-hashtags-search-clear").performClick()
-
-        onNodeWithTag("filter-projects-search-clear").performClick()
-        onNodeWithTag("filter-projects-search").assertTextEquals("Search…", "")
+        // Typed in the field of another kind, the text finds a project; the button of any field empties all of them.
+        onNodeWithTag("filter-contexts-search").performScrollTo().performTextReplacement("hou")
+        onNodeWithTag("filter-contexts-search").assertIsFocused()
+        onNodeWithTag("filter-project-House").assertExists()
+        onNodeWithTag("filter-projects-search-clear").performScrollTo().performClick()
+        onNodeWithTag("filter-contexts-search").assertTextEquals("Search…", "")
+        onNodeWithTag("filter-hashtag-money").assertExists()
         onNodeWithTag("filter-project-House").assertExists()
     }
 

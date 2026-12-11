@@ -1120,26 +1120,15 @@ Covers:
 Needs: impl, utest
 
 ### Search for labels in the filter panel
-`dsn~filter-label-search~2`
+`dsn~filter-label-search~3`
 
-The projects, the contexts and the hashtags of `FilterPanel` each have a field at the end of their title line that narrows the values of that criterion to those whose name contains the typed text, whatever the case of its letters.
+The projects, the contexts and the hashtags of `FilterPanel` each have a field at the end of their title line.
+The three fields hold the same text: while it is typed into one of them, the values of all three criteria are narrowed to those whose name contains it, whatever the case of its letters, as in the edit dialog (`dsn~search-all-names~1`).
 A leading `+`, `@` or `#` is ignored.
 A project or a context above a found one stays, so that the tree keeps its shape; the selected and the excluded values stay as well.
 The field does not change the filter and is not kept.
-While it has a text, a button at its end empties it, and a line below it says how many values it finds, for example *3 of 6 match*.
-
-Covers:
-
-* `req~filter-panel~1`
-
-Needs: impl, utest
-
-### Labels of another kind that a search finds
-`dsn~filter-label-search-elsewhere~1`
-
-While the text of the search field of projects, contexts or hashtags also finds labels of the other two kinds, and their fields do not hold the same text, the line below the field also names them with their numbers, for example *also: contexts (2), hashtags (1)*.
-Its button *Search there too* puts the text into the fields of these kinds.
-The other kinds are not narrowed while the text is typed, so that the panel does not change below the field that is typed into.
+While they have a text, a button at the end of each empties them, and a line below each says how many values of its kind it finds, for example *3 of 6 match*.
+A kind that has no values in the file stays hidden.
 
 Covers:
 

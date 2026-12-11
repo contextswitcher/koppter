@@ -104,25 +104,9 @@ fun FilterPanel(
                 }
             }
             search?.invoke()
-            // [impl->dsn~filter-label-search~2]
-            var projectSearch by remember { mutableStateOf("") }
-            var contextSearch by remember { mutableStateOf("") }
-            var hashtagSearch by remember { mutableStateOf("") }
-            // A text typed for one kind of label may name a label of another kind; the line below the field says so
-            // instead of narrowing the other kinds at once, which would move the panel under the typing.
-            val kinds = listOf(
-                Triple("projects", projects, projectSearch) to { it: String -> projectSearch = it },
-                Triple("contexts", contexts, contextSearch) to { it: String -> contextSearch = it },
-                Triple("hashtags", hashtags, hashtagSearch) to { it: String -> hashtagSearch = it },
-            )
-            fun elsewhere(own: String): Elsewhere? {
-                val word = kinds.first { it.first.first == own }.first.third
-                val hits = kinds.filter { (kind, _) -> kind.first != own && kind.third != word }
-                    .map { (kind, set) -> Triple(kind.first, found(kind.second, word).size, set) }
-                    .filter { it.second > 0 }
-                if (hits.isEmpty()) return null
-                return Elsewhere(hits.joinToString(", ", prefix = "also: ") { (name, count) -> "$name ($count)" }) { hits.forEach { it.third(word) } }
-            }
+            // [impl->dsn~filter-label-search~3]
+            // One text for all kinds of labels: which kind a name is, is easily mixed up.
+            var labelSearch by remember { mutableStateOf("") }
             val touch = !LocalKeyboard.current
 
             Option("Show tasks before their start date", !filter.hideFuture, "filter-future") {
@@ -138,9 +122,9 @@ fun FilterPanel(
             }
             // [impl->dsn~project-hierarchy~1]
             LabelFilter(
-                "Projects", narrowed(projects, projectSearch), filter.projects, { "filter-project-$it" }, { onChange(filter.copy(projects = it)) },
-                search = projectSearch, onSearch = { projectSearch = it }, searchTag = "filter-projects-search", elsewhere = elsewhere("projects"), touch = touch,
-                matches = found(projects, projectSearch).size, total = projects.size,
+                "Projects", narrowed(projects, labelSearch), filter.projects, { "filter-project-$it" }, { onChange(filter.copy(projects = it)) },
+                search = labelSearch, onSearch = { labelSearch = it }, searchTag = "filter-projects-search", touch = touch,
+                matches = found(projects, labelSearch).size, total = projects.size,
                 order = hierarchyOrder, depth = { project -> project.count { it == LEVEL_SEPARATOR } },
                 excluded = filter.excludedProjects, onInclude = { onChange(filter.copy(excludedProjects = filter.excludedProjects - it)) },
             ) { value, suffix, modifier ->
@@ -152,9 +136,9 @@ fun FilterPanel(
             }
             // [impl->dsn~context-hierarchy~1]
             LabelFilter(
-                "Contexts", narrowed(contexts, contextSearch), filter.contexts, { "filter-context-$it" }, { onChange(filter.copy(contexts = it)) },
-                search = contextSearch, onSearch = { contextSearch = it }, searchTag = "filter-contexts-search", elsewhere = elsewhere("contexts"), touch = touch,
-                matches = found(contexts, contextSearch).size, total = contexts.size,
+                "Contexts", narrowed(contexts, labelSearch), filter.contexts, { "filter-context-$it" }, { onChange(filter.copy(contexts = it)) },
+                search = labelSearch, onSearch = { labelSearch = it }, searchTag = "filter-contexts-search", touch = touch,
+                matches = found(contexts, labelSearch).size, total = contexts.size,
                 order = hierarchyOrder, depth = { context -> context.count { it == LEVEL_SEPARATOR } },
                 excluded = filter.excludedContexts, onInclude = { onChange(filter.copy(excludedContexts = filter.excludedContexts - it)) },
             ) { value, suffix, modifier ->
@@ -166,9 +150,9 @@ fun FilterPanel(
             }
             // [impl->dsn~hashtags-in-ui~1]
             LabelFilter(
-                "Hashtags", narrowed(hashtags, hashtagSearch), filter.hashtags, { "filter-hashtag-$it" }, { onChange(filter.copy(hashtags = it)) },
-                search = hashtagSearch, onSearch = { hashtagSearch = it }, searchTag = "filter-hashtags-search", elsewhere = elsewhere("hashtags"), touch = touch,
-                matches = found(hashtags, hashtagSearch).size, total = hashtags.size,
+                "Hashtags", narrowed(hashtags, labelSearch), filter.hashtags, { "filter-hashtag-$it" }, { onChange(filter.copy(hashtags = it)) },
+                search = labelSearch, onSearch = { labelSearch = it }, searchTag = "filter-hashtags-search", touch = touch,
+                matches = found(hashtags, labelSearch).size, total = hashtags.size,
                 excluded = filter.excludedHashtags, onInclude = { onChange(filter.copy(excludedHashtags = filter.excludedHashtags - it)) },
             ) { value, suffix, modifier ->
                 val exclude = { onChange(filter.copy(hashtags = filter.hashtags - value, excludedHashtags = filter.excludedHashtags + value)) }
@@ -253,9 +237,6 @@ private fun found(values: List<String>, search: String): List<String> {
     return if (word.isEmpty()) emptyList() else values.filter { it.contains(word, ignoreCase = true) }
 }
 
-/** The line below the field of one kind of label that names the other kinds in which its text finds labels. */
-private class Elsewhere(val text: String, val show: () -> Unit)
-
 /**
  * One criterion with several values, shown as the labels the task list uses for them.
  * The selected values stand beside the title, the others below it; a click moves a label to the other group.
@@ -279,7 +260,6 @@ private fun <T : Comparable<T>> LabelFilter(
     search: String? = null,
     onSearch: (String) -> Unit = {},
     searchTag: String = "",
-    elsewhere: Elsewhere? = null,
     /** The number of values that [search] finds, of [total]. */
     matches: Int = 0,
     total: Int = 0,
@@ -287,7 +267,7 @@ private fun <T : Comparable<T>> LabelFilter(
     touch: Boolean = false,
     label: @Composable (value: T, suffix: String, modifier: Modifier) -> Unit,
 ) {
-    if (values.isEmpty() && search.isNullOrEmpty() && selected.isEmpty() && excluded.isEmpty()) return
+    if (values.isEmpty() && (search.isNullOrEmpty() || total == 0) && selected.isEmpty() && excluded.isEmpty()) return
     // The area that reacts to a click is larger than the label, which is too small for a finger.
     val reach = if (touch) 10.dp else 5.dp
     // A selected label has a frame in the accent color: the cross after its name alone hardly sets it apart.
@@ -309,16 +289,9 @@ private fun <T : Comparable<T>> LabelFilter(
             SearchField(search, onSearch, "Search…", searchTag, Modifier.width(150.dp))
         }
     }
-    // [impl->dsn~filter-label-search-elsewhere~1]
     // The search cuts the list, which says so.
     if (!search.isNullOrBlank()) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-            Text("$matches of $total match", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("$searchTag-count"))
-            if (elsewhere != null) {
-                Text(elsewhere.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("$searchTag-elsewhere"))
-                TextButton(onClick = elsewhere.show, modifier = Modifier.testTag("$searchTag-elsewhere-show")) { Text("Search there too") }
-            }
-        }
+        Text("$matches of $total match", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("$searchTag-count"))
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         for (value in selected.sortedWith(order)) label(value, " \u00d7", modifier(value, true))
