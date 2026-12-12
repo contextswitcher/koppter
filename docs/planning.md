@@ -113,7 +113,7 @@ A task with the tag `tt:` takes place somewhere else: the plan keeps the stated 
 ### Agenda and week
 
 *Agenda* above the tasks shows the blocks of today and of the six days after it, each with its task, which is completed and opened there as in the list.
-Below the blocks of today are the tasks that are due today or overdue and have no block today.
+Below the blocks of today are the tasks that are due today or overdue and have no block today, those due today first.
 
 ![Agenda with the blocks of the next days](screenshots/agenda.png)
 

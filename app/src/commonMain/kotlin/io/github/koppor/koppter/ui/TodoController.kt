@@ -501,13 +501,14 @@ class TodoController(
     /** The open tasks that the filter shows, that are due today or earlier and have no block today. */
     // [impl->dsn~agenda~1]
     // [impl->dsn~plan-filter~1]
+    // [impl->dsn~due-unplanned-today-first~1]
     val dueUnplanned: List<Entry>
         get() {
             val today = today()
             val plannedToday = planBlocks.orEmpty().filter { it.date == today }.map { it.text }.toSet()
             return tasks.filter { entry ->
                 !entry.task.completed && entry.task.due.let { it != null && it <= today } && planNames[entry] !in plannedToday && filter.matches(entry.task, today)
-            }.sortedWith(listOrder(today))
+            }.sortedWith(compareBy<Entry> { it.task.due != today }.then(listOrder(today)))
         }
 
     /** The visible open tasks without context, which wait for one. */

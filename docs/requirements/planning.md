@@ -977,6 +977,18 @@ Covers:
 
 Needs: impl, utest
 
+### Due today before overdue in the agenda
+`dsn~due-unplanned-today-first~1`
+
+The tasks that are due and have no block today start with those due today, followed by the overdue ones; within both parts, the order of the list holds.
+As in the list (`dsn~list-today-first~1`), dozens of overdue tasks would otherwise push a task that can still be done today, such as taking out the trash, out of view.
+
+Covers:
+
+* `req~agenda~1`
+
+Needs: impl, utest
+
 ### Clock of a task
 `dsn~time-tracking~1`
 

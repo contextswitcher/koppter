@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Calendar Versioning](https://calver.org/) with the scheme `YYYY-0M-0D`.
 
+## [Unreleased]
+
+### Changed
+
+- *Today* and *Agenda* list the tasks without a block that are due today before the overdue ones.
+
 ## [2026-12-10]
 
 ### Added
@@ -628,6 +634,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - The release of a day on GitHub carries the signed Android application as an APK file.
 - Project infrastructure: Gradle build with a Kotlin Multiplatform `core` module, requirements tracing, decision records and continuous integration.
 
+[Unreleased]: https://github.com/contextswitcher/koppter/compare/v2026-12-10...HEAD
 [2026-12-10]: https://github.com/contextswitcher/koppter/compare/v2026-12-08...v2026-12-10
 [2026-12-06]: https://github.com/contextswitcher/koppter/compare/v2026-12-04...v2026-12-06
 [2026-12-04]: https://github.com/contextswitcher/koppter/compare/v2026-12-03...v2026-12-04

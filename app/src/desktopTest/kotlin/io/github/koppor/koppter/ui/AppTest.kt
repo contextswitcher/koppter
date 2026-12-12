@@ -2661,6 +2661,14 @@ class AppTest {
         onNodeWithTag("plan-context-maps").assertTextContains("@home = Evenings")
     }
 
+    // [utest->dsn~due-unplanned-today-first~1]
+    @Test
+    fun theTasksDueTodayComeBeforeTheOverdueOnesInTheAgenda() {
+        storage.text = "(A) Pay the bill due:2026-11-10\nTake out the trash due:2026-11-12\n(B) Call Mom due:2026-11-11\n"
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
+        assertEquals(listOf("Take out the trash", "Pay the bill", "Call Mom"), controller.dueUnplanned.map { it.task.description })
+    }
+
     // [utest->dsn~replan-on-completion~1]
     @Test
     fun completingATaskWithABlockTodayGivesItsTimeToATaskThatIsDueWithoutOne() = runComposeUiTest {
