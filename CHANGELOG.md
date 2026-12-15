@@ -651,6 +651,8 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 [Unreleased]: https://github.com/contextswitcher/koppter/compare/v2026-12-11...HEAD
 [2026-12-11]: https://github.com/contextswitcher/koppter/compare/v2026-12-10...v2026-12-11
 [2026-12-10]: https://github.com/contextswitcher/koppter/compare/v2026-12-08...v2026-12-10
+[2026-12-08]: https://github.com/contextswitcher/koppter/compare/v2026-12-07...v2026-12-08
+[2026-12-07]: https://github.com/contextswitcher/koppter/compare/v2026-12-06...v2026-12-07
 [2026-12-06]: https://github.com/contextswitcher/koppter/compare/v2026-12-04...v2026-12-06
 [2026-12-04]: https://github.com/contextswitcher/koppter/compare/v2026-12-03...v2026-12-04
 [2026-12-03]: https://github.com/contextswitcher/koppter/compare/v2026-12-02...v2026-12-03
