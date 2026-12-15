@@ -25,14 +25,15 @@ enum class GroupKey(val label: String) {
 data class Group(val title: String, val entries: List<Entry>, val value: String? = null)
 
 /**
- * The parts of a list without groups, in the order of [listOrder]: the overdue tasks, those due within [NEAR_DUE_DAYS] days, the other open ones and the completed ones.
+ * The parts of a list without groups, in the order of [listOrder]: the overdue tasks, those due today, those due within [NEAR_DUE_DAYS] days, the other open ones and the completed ones.
  * A part without tasks is left out.
  */
 // [impl->dsn~list-groups~1]
 fun listParts(entries: List<Entry>, today: LocalDate): List<Group> = listOf(
     Group("Overdue", entries.filter { it.task.isOverdue(today) }),
     // [impl->dsn~near-due-group~1]
-    Group("Due within 3 days", entries.filter { !it.task.isOverdue(today) && it.task.nearDue(today) != null }),
+    Group("Due today", entries.filter { !it.task.isOverdue(today) && it.task.nearDue(today) == 0 }),
+    Group("Due within 3 days", entries.filter { !it.task.isOverdue(today) && (it.task.nearDue(today) ?: 0) > 0 }),
     Group("Later", entries.filter { !it.task.completed && !it.task.isOverdue(today) && it.task.nearDue(today) == null }),
     Group("Done", entries.filter { it.task.completed }),
 ).filter { it.entries.isNotEmpty() }

@@ -9,6 +9,7 @@ The column *Source* names the tool or document that defines each of them; those 
 | Notation | Meaning | Source | How to use it |
 | --- | --- | --- | --- |
 | `due:2026-12-24` | Due date | [todo.txt format](https://github.com/todotxt/todo.txt#additional-file-format-definitions), which names it as the example of a tag | *Due date* in the edit dialog. The label is highlighted on the day and marked when the date has passed; the list orders tasks of equal priority by due date. |
+| `exp:2026-12-01` | The last day on which the task is of use | This application | Typed into the task. An open task is removed the day after; one with `rec:` [moves on to its next occurrence](#skipping-an-occurrence) instead. Without `due:`, the task is due on that day ([decision 0056](decisions/0056-tag-for-the-last-day-of-a-task.md)). |
 | `t:2026-12-01` | Start date, which Simpletask calls the threshold date: the task is not relevant before that day | [Simpletask](https://github.com/mpcjanssen/simpletask-android/blob/master/app/src/main/assets/index.en.md#extensions) | *Start date* in the edit dialog. The task is hidden until that day; *Show tasks before their start date* in the filter panel shows it. |
 | `rec:1w` | Recurrence: completing the task adds its next occurrence | [topydo](https://github.com/topydo/topydo/wiki/Recurrence), with the business days of [Simpletask](https://github.com/mpcjanssen/simpletask-android/blob/master/app/src/main/assets/index.en.md#extensions) | See [recurring tasks](#recurring-tasks). |
 | `ice_recur.txt` | Schedules that add tasks on certain days | [ice_recur](https://github.com/rlpowell/todo-text-stuff/blob/master/ice_recur), an [add-on](https://github.com/todotxt/todo.txt-cli/wiki/Todo.sh-Add-on-Directory#ice_recur-another-recurring-task-action-but-with-much-more-flexibility) of the todo.txt command line | See [recurring tasks](#recurring-tasks). |
@@ -133,6 +134,10 @@ The application differs from the add-on in these points:
 *Skip this time* in the menu of a recurring task leaves out this occurrence without completing it: it counts as not done, and a task of a family earns no stars.
 A task with `rec:` is replaced in its place by its next occurrence, whose day the menu shows; a task of `ice_recur.txt` is removed, and the schedule adds it again on its next day.
 The `todo.txt` file has no mark for a skipped task ([decision 0063](decisions/0063-a-skipped-occurrence-leaves-no-line.md)); in a git repository, the commit *Skip task* records it.
+
+A task that is of no use after its day, such as preparing a weekly lecture, states its last day with `exp:`, and koppter skips the occurrence by itself once that day has passed ([decision 0067](decisions/0067-an-expired-recurring-task-moves-on.md)).
+On 2026-11-12, `Prepare the lecture due:2026-11-11 exp:2026-11-11 rec:+1w` becomes `Prepare the lecture due:2026-11-18 exp:2026-11-18 rec:+1w`.
+A recurring task without `exp:` stays overdue.
 
 ### Deadline next to the due date
 

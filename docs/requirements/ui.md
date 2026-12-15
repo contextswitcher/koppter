@@ -20,7 +20,7 @@ Needs: dsn
 `req~near-due-accent~1`
 
 A task whose due date is at most three days away, or has passed, stands out in the list, the board and the agenda, the more so the nearer the date is, so that a task of a low priority is not overlooked.
-Without groups, the list shows these tasks in a group of their own above the other open tasks.
+Without groups, the list shows these tasks in groups of their own above the other open tasks: the overdue ones, those due today and those due in the days after.
 A task with a due date further away, or without one, does not stand out: the order of the list tells about it.
 
 Covers:
@@ -488,11 +488,12 @@ Covers:
 
 Needs: impl, utest
 
-### Group of the tasks due within three days
+### Groups of the tasks due today and within three days
 `dsn~near-due-group~1`
 
-`listParts` puts the open tasks that are not overdue and for which `Task.nearDue` gives a number into the part *Due within 3 days*, between *Overdue* and *Later*, so that a task of a low priority that is due within three days stands above the tasks of a higher priority that are not.
-Within the part, the tasks keep the order of the list: by priority, then by due date.
+`listParts` puts the open tasks that are not overdue and for which `Task.nearDue` gives a number into two parts between *Overdue* and *Later*: *Due today* for 0, and *Due within 3 days* for the days after, so that a task of a low priority that is due within three days stands above the tasks of a higher priority that are not.
+A task whose due date has passed while its deadline lies ahead stands in *Due today*, as it is due and not overdue.
+Within a part, the tasks keep the order of the list: by priority, then by due date.
 
 Covers:
 
@@ -504,7 +505,7 @@ Needs: impl, utest
 `dsn~list-groups~1`
 
 `TodoController.listGroups` divides the visible tasks by the attribute `listGroupKey` with `groupEntries`, as the board does for its columns.
-Without an attribute, `listParts` divides them into the overdue tasks, the tasks due within three days, the other open tasks and the completed ones, with the titles *Overdue*, *Due within 3 days*, *Later* and *Done*; a part without tasks is left out.
+Without an attribute, `listParts` divides them into the overdue tasks, the tasks due today, the tasks due within three days, the other open tasks and the completed ones, with the titles *Overdue*, *Due today*, *Due within 3 days*, *Later* and *Done*; a part without tasks is left out.
 `TaskList` shows the groups one after the other, each below a heading with its title and the number of its tasks.
 The heading stays at the top of the list while the tasks of its group are scrolled, until the heading of the next group takes its place.
 A change of the filter scrolls the list to its top.

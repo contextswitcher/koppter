@@ -33,6 +33,13 @@ Without an amount it is one unit.
 koppter adds the next task when the user completes the current one in koppter.
 When completing such a task by hand, add the next one as well: the same line with the next due date; a threshold date moves along and keeps its distance to the due date.
 
+A task that is of no use after its day, such as preparing a weekly lecture, also gets that day as `exp:`: if it is still open afterwards, koppter moves it on to the next occurrence.
+Without `exp:` it stays overdue until it is done, which is right for what still has to be done late.
+
+```text
+Prepare the lecture +Teaching due:2026-11-20 exp:2026-11-20 rec:+1w
+```
+
 ## The file `ice_recur.txt`
 
 It lies next to the todo.txt file, with that fixed name.

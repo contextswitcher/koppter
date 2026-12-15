@@ -25,8 +25,8 @@ class GroupingTest {
     fun aListWithoutGroupsHasThePartsThatHaveTasks() {
         fun parts(text: String) = listParts(TodoFile.parse(text).entries, today).associate { part -> part.title to part.entries.map { it.task.description } }
         assertEquals(
-            mapOf("Overdue" to listOf("Return book"), "Due within 3 days" to listOf("Pay bill"), "Later" to listOf("Post signs", "Apply"), "Done" to listOf("Call Mom")),
-            parts("Pay bill due:2026-11-12\nReturn book due:2026-11-01\nx Call Mom due:2026-11-01\nPost signs\n(A) Apply due:2026-11-16"),
+            mapOf("Overdue" to listOf("Return book"), "Due today" to listOf("Pay bill", "Send report"), "Due within 3 days" to listOf("Buy milk", "Call Dad"), "Later" to listOf("Post signs", "Apply"), "Done" to listOf("Call Mom")),
+            parts("Pay bill due:2026-11-12\nBuy milk due:2026-11-13\nCall Dad due:2026-11-15\nSend report due:2026-11-10 deadline:2026-11-20\nReturn book due:2026-11-01\nx Call Mom due:2026-11-01\nPost signs\n(A) Apply due:2026-11-16"),
         )
         assertEquals(mapOf("Later" to listOf("Post signs")), parts("Post signs"))
         assertEquals(emptyMap(), parts(""))

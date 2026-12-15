@@ -1479,18 +1479,24 @@ class TodoController(
     private var expiryChecked: LocalDate? = null
 
     /**
-     * Removes the open tasks whose last day, the tag `exp:`, has passed.
+     * Removes the open tasks whose last day, the tag `exp:`, has passed, and moves the recurring ones on to their next occurrence.
      * It waits for a running synchronization, as the scheduled tasks do, so that a task completed on another device is not removed.
      */
     // [impl->dsn~expiry~1]
+    // [impl->dsn~expired-occurrence~1]
     private fun removeExpired() {
         val today = today()
         if (expiryChecked == today || syncStatus?.state == SyncState.RUNNING) return
         guarded {
             val expired = expire(file, today)
             if (expired != null) {
-                val names = expired.removed.joinToString(", ") { it.description }
-                write(expired.file, if (expired.removed.size == 1) "Remove expired task: $names" else "Remove expired tasks: $names")
+                val changes = listOf("Remove" to expired.removed, "Skip" to expired.skipped).filter { (_, tasks) -> tasks.isNotEmpty() }
+                write(
+                    expired.file,
+                    changes.joinToString("; ") { (verb, tasks) ->
+                        "$verb expired ${if (tasks.size == 1) "task" else "tasks"}: ${tasks.joinToString(", ") { it.description }}"
+                    },
+                )
             }
             expiryChecked = today
         }

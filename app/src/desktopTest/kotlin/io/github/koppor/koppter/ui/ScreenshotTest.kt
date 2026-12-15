@@ -352,6 +352,7 @@ class ScreenshotTest {
     @Test
     fun rendersPickers() = runDesktopComposeUiTest(width = 1100, height = 760) {
         start()
+        onNodeWithTag("task-list").performScrollToNode(hasText("Prepare the slides for the team meeting", substring = true))
         onNodeWithText("Prepare the slides for the team meeting").performClick()
         onNodeWithContentDescription("Choose Due time").performClick()
         save("time-picker.png")
@@ -567,6 +568,7 @@ class ScreenshotTest {
         screen("edit") {
             // First a click that changes nothing: a dialog opened by a touch as the first input is missing in the image.
             onNodeWithTag("list-switch").performClick()
+            onNodeWithTag("task-list").performScrollToNode(hasText("Prepare the slides for the team meeting", substring = true))
             // The description itself: on a phone, the middle of this card is a label that opens a link.
             onNodeWithText("Prepare the slides for the team meeting", useUnmergedTree = true).performClick()
             onNodeWithTag("edit-dialog").assertExists()
@@ -580,6 +582,7 @@ class ScreenshotTest {
         }
         screen("edit-more") {
             onNodeWithTag("list-switch").performClick()
+            onNodeWithTag("task-list").performScrollToNode(hasText("Prepare the slides for the team meeting", substring = true))
             onNodeWithText("Prepare the slides for the team meeting", useUnmergedTree = true).performClick()
             onNodeWithTag("edit-dialog").assertExists()
             onNodeWithTag("edit-context-more").performScrollTo().performClick()
@@ -587,22 +590,26 @@ class ScreenshotTest {
         }
         screen("edit-deadline-menu") {
             onNodeWithTag("list-switch").performClick()
+            onNodeWithTag("task-list").performScrollToNode(hasText("Prepare the slides for the team meeting", substring = true))
             onNodeWithText("Prepare the slides for the team meeting", useUnmergedTree = true).performClick()
             onNodeWithTag("edit-deadline").performScrollTo().performMouseInput { rightClick() }
         }
         screen("edit-start-menu") {
             onNodeWithTag("list-switch").performClick()
+            onNodeWithTag("task-list").performScrollToNode(hasText("Prepare the slides for the team meeting", substring = true))
             onNodeWithText("Prepare the slides for the team meeting", useUnmergedTree = true).performClick()
             onNodeWithTag("edit-threshold").performScrollTo().performTextReplacement("1w")
             onNodeWithTag("edit-threshold").performMouseInput { rightClick() }
         }
         screen("edit-start-calendar") {
             onNodeWithTag("list-switch").performClick()
+            onNodeWithTag("task-list").performScrollToNode(hasText("Prepare the slides for the team meeting", substring = true))
             onNodeWithText("Prepare the slides for the team meeting", useUnmergedTree = true).performClick()
             onNodeWithContentDescription("Choose Start date").performScrollTo().performClick()
         }
         screen("edit-names") {
             onNodeWithTag("list-switch").performClick()
+            onNodeWithTag("task-list").performScrollToNode(hasText("Prepare the slides for the team meeting", substring = true))
             onNodeWithText("Prepare the slides for the team meeting", useUnmergedTree = true).performClick()
             onNodeWithTag("edit-dialog").assertExists()
             onNodeWithTag("edit-before-add").performScrollTo()
@@ -611,6 +618,7 @@ class ScreenshotTest {
         // [utest->dsn~search-all-names~1]
         screen("edit-new-name") {
             onNodeWithTag("list-switch").performClick()
+            onNodeWithTag("task-list").performScrollToNode(hasText("Prepare the slides for the team meeting", substring = true))
             onNodeWithText("Prepare the slides for the team meeting", useUnmergedTree = true).performClick()
             onNodeWithTag("edit-context-add").performScrollTo().performTextInput("o")
             onNodeWithTag("edit-before-add").performScrollTo()

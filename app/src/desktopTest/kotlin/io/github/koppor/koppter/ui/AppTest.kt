@@ -4513,6 +4513,16 @@ class AppTest {
         onNodeWithText("Put out the bins").assertDoesNotExist()
     }
 
+    // [utest->dsn~expired-occurrence~1]
+    @Test
+    fun anExpiredRecurringTaskMovesOnToItsNextOccurrence() = runComposeUiTest {
+        storage.text = "Put out the bins exp:2026-11-11\nPrepare the lecture due:2026-11-11 exp:2026-11-11 rec:+1w\n"
+        start()
+        mainClock.advanceTimeBy(2_500)
+        assertEquals("Prepare the lecture due:2026-11-18 exp:2026-11-18 rec:+1w\n", storage.text)
+        assertEquals("Remove expired task: Put out the bins; Skip expired task: Prepare the lecture", storage.changes.last())
+    }
+
     // [utest->dsn~archive~2]
     @Test
     fun tasksCompletedMoreThanTheDaysOfTheConfigurationAgoAreMovedToDoneTxt() = runComposeUiTest {

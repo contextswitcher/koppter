@@ -291,6 +291,18 @@ Covers:
 
 Needs: dsn
 
+### Expired occurrence of a recurring task
+`req~expired-occurrence~1`
+
+A recurring task that states its last day is not removed when that day has passed: this occurrence counts as not done, and the task comes back with its next occurrence that is still of use.
+A recurring task without a last day stays overdue until the user completes or skips it.
+
+Covers:
+
+* `feat~extensions~1`
+
+Needs: dsn
+
 ### Editor of the scheduled tasks
 `req~scheduled-tasks-editor~1`
 
@@ -1141,7 +1153,7 @@ Needs: impl, utest
 `dsn~expiry~1`
 
 The tag `exp:` holds the last day of the task as `YYYY-MM-DD`; `Task.expires` reads it.
-`expire` returns the file without the open tasks whose last day lies before today, and the removed tasks; a completed task stays, as does a task with the tag `ol:` or `tex:`, whose item of Outlook or TODO of LaTeX would show up again without its line.
+`expire` returns the file without the open tasks whose last day lies before today, and the removed tasks; for a task with `rec:`, see `dsn~expired-occurrence~1`; a completed task stays, as does a task with the tag `ol:` or `tex:`, whose item of Outlook or TODO of LaTeX would show up again without its line.
 `TodoController` looks for such tasks once per day, before it adds the scheduled tasks, and not while a synchronization runs, so that a task completed on another device is not removed; it writes the file with the change *Remove expired task:* followed by the descriptions.
 The line is deleted, not marked: the todo.txt format knows only `x` for a completed task, and the history of a git repository keeps the line.
 `Task.due` returns the last day for a task without the tags `due:` and `deadline:`, so that the planner plans the task before the day and the list order, the groups and the filters need no change.
@@ -1152,6 +1164,20 @@ Covers:
 
 * `req~expiry~1`
 * `adr~expiry-tag~1`
+
+Needs: impl, utest
+
+### Expired occurrence
+`dsn~expired-occurrence~1`
+
+`expire` replaces an open task with `rec:` whose last day lies before today in its line by `Task.nextOccurrence`, as *Skip this time* does, and returns it among the skipped tasks.
+A strict recurrence counts from the previous due date, so the occurrences whose last day has passed as well are left out.
+`TodoController` writes the file with the change *Skip expired task:* followed by the descriptions, after that of the removed tasks if there are both.
+
+Covers:
+
+* `req~expired-occurrence~1`
+* `adr~expired-occurrence~1`
 
 Needs: impl, utest
 
