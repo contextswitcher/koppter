@@ -77,6 +77,7 @@ Details: [Overview of the contexts](views.md#overview-of-the-contexts).
 ### Narrow window
 
 In a narrow window, as on a phone, the filter panel is a drawer.
+At the end of a filtered list, and where no task matches the filter, *Clear filter* shows the open tasks again, and *Edit filter* opens the drawer.
 On Android, the back gesture closes the drawer, then returns from another view to the list, and from the list warns first: a second back leaves the application.
 The button with the plus opens the dialog of a new task, with the cursor in the description.
 

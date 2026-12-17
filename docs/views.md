@@ -148,6 +148,6 @@ A click takes one of them.
 | Ctrl+Shift+O, Ctrl+Shift+Y, Ctrl+Shift+C | List, agenda, week, as in SkedPal outline, today list and calendar |
 | Ctrl+Shift+L | Plan dialog |
 
-After a search with Ctrl+E, *Clear all* in the filter panel shows the open tasks again.
+After a search with Ctrl+E, *Clear filter* in the filter panel shows the open tasks again.
 On macOS, the command key takes the place of Ctrl.
 There is no key yet that acts on a task of the list, such as completing or deleting it: the list has no marked task.

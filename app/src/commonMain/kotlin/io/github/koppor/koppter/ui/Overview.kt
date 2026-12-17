@@ -55,12 +55,12 @@ private fun UrgencyState.color(): Color = when (this) {
 // [impl->dsn~overview~1]
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Overview(states: List<OverviewState>, today: LocalDate, onToggle: (Entry) -> Unit, onOpen: (Entry) -> Unit, emptyText: String) {
+fun Overview(states: List<OverviewState>, today: LocalDate, onToggle: (Entry) -> Unit, onOpen: (Entry) -> Unit, empty: @Composable () -> Unit) {
     var selected by remember { mutableStateOf<String?>(null) }
     var showing by remember { mutableStateOf(false) }
     val shown = states.firstOrNull { it.name == selected }.takeIf { showing }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 8.dp, top = 8.dp, end = 8.dp, bottom = LocalFloatingButtonsRoom.current).testTag("overview")) {
-        if (states.isEmpty()) Text(emptyText, Modifier.padding(16.dp))
+        if (states.isEmpty()) Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { empty() }
         if (shown == null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (state in states) {

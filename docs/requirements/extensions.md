@@ -436,7 +436,7 @@ Needs: impl, utest
 `dsn~top-tasks~1`
 
 With the option *Only the first n tasks* of the filter panel on, `TodoController.visible` is cut to the first `topCount` entries of the filtered list in list order.
-*Clear all* in the filter panel turns the option off.
+*Clear filter* in the filter panel turns the option off.
 
 Covers:
 
@@ -1236,7 +1236,7 @@ Needs: impl, utest
 
 `actionable` gives the open tasks that can be worked on now: those without the context `@waiting` or one below it, without the hashtag `#someday`, whose start date has come, and that wait for no other open task through `id:` and `p:`.
 With the option *Only the next action of each project* of the filter panel on, `TodoController.visible` is cut by `nextActions` to these tasks, and of each project to the first one in list order among the filtered tasks; a task without project stays.
-*Clear all* in the filter panel turns the option off.
+*Clear filter* in the filter panel turns the option off.
 `projectsWithoutNextAction` gives the projects that have an open task whose start date has come, but none that can be worked on, in the projects below them neither.
 `overviewStates` adds them to the tiles by project from all tasks of the file, whatever the filter shows, and `Overview` names them on the tile.
 

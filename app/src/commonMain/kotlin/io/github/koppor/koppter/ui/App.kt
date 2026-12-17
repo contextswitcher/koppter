@@ -484,6 +484,8 @@ controller::search,
         FilterPanel(
             filter = controller.filter,
             onChange = { controller.filter = it },
+            onClear = controller::clearFilter,
+            clearable = controller.filterActive,
             onRename = controller::rename,
             priorities = controller.priorities,
             projects = controller.projects,
@@ -596,7 +598,7 @@ controller::search,
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                             // [impl->dsn~filter-active~1]
                             // The drawer hides the criteria, so the button that opens it tells that they narrow the list.
-                            val filterActive = !controller.filter.isDefault || controller.topOnly || controller.nextOnly
+                            val filterActive = controller.filterActive
                             SmallFloatingActionButton(
                                 onClick = { focusSearch() },
                                 containerColor = if (filterActive) MaterialTheme.colorScheme.primary else FloatingActionButtonDefaults.containerColor,
@@ -697,12 +699,33 @@ controller::search,
                                 searchField(Modifier.padding(8.dp))
                                 hiddenLine(Modifier.padding(start = 8.dp, end = 8.dp)) {}
                             }
-                            val emptyText = if (controller.file.entries.isEmpty()) "No tasks" else "No task matches the filter"
+                            // [impl->dsn~filter-empty~1]
+                            val filterButtons: @Composable () -> Unit = {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    if (controller.filterActive) {
+                                        TextButton(onClick = controller::clearFilter, modifier = Modifier.testTag("list-clear-filter")) { Text("Clear filter") }
+                                    }
+                                    // A wide window shows the criteria beside the list.
+                                    if (!wideNow) {
+                                        TextButton(onClick = { scope.launch { drawer.open() } }, modifier = Modifier.testTag("list-edit-filter")) { Text("Edit filter") }
+                                    }
+                                }
+                            }
+                            val empty: @Composable () -> Unit = {
+                                if (controller.file.entries.isEmpty()) {
+                                    Text("No tasks", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                } else {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text("No task matches the filter", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        filterButtons()
+                                    }
+                                }
+                            }
                             val open: (Entry) -> Unit = { editing = Editing(it) }
                             if (controller.view == View.OVERVIEW) {
                                 // An opened tile belongs to the attribute that was chosen: another one starts with the tiles.
                                 androidx.compose.runtime.key(controller.overviewKey) {
-                                    Overview(overviewStates(controller.visible, controller.today(), controller.overviewKey, controller.file.entries), controller.today(), toggle, open, emptyText)
+                                    Overview(overviewStates(controller.visible, controller.today(), controller.overviewKey, controller.file.entries), controller.today(), toggle, open, empty)
                                 }
                             } else if (controller.view == View.AGENDA) {
                                 Agenda(controller.shownBlocks, controller.dueUnplanned, controller::entryOf, controller.today(), toggle, open, controller::worked, running = running, onClock = clock, onPlanAgain = planAgain, planProblems = planProblems)
@@ -734,15 +757,16 @@ controller::search,
                                     controller.groups, controller.today(), toggle, onOpen = { editing = Editing(it) },
                                     moved = controller::moved,
                                     onMove = controller::move,
-                                    emptyText = emptyText,
+                                    empty = empty,
                                     priorities = controller.groupKey == GroupKey.PRIORITY,
                                 )
                             } else {
                                 TaskList(
                                     controller.listGroups, controller.today(),
-                                    toggle, { editing = Editing(it) }, controller::step, controller::drop, emptyText,
+                                    toggle, { editing = Editing(it) }, controller::step, controller::drop, empty,
                                     priorities = controller.listGroupKey == GroupKey.PRIORITY,
-                                    filter = controller.filter,
+                                    filter = Triple(controller.filter, controller.topOnly, controller.nextOnly),
+                                    footer = filterButtons.takeIf { controller.filterActive },
                                 )
                             }
                         }

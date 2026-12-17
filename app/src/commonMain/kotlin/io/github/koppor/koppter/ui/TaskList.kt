@@ -116,14 +116,16 @@ fun TaskList(
     onOpen: (Entry) -> Unit,
     onStep: (entry: Entry, neighbor: Entry, up: Boolean) -> Unit,
     onDrop: (entry: Entry, target: Entry, before: Boolean) -> Unit,
-    emptyText: String,
+    empty: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     priorities: Boolean = false,
     filter: Any? = null,
+    /** Shown below the last task. */
+    footer: (@Composable () -> Unit)? = null,
 ) {
     if (groups.all { it.entries.isEmpty() }) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(emptyText, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            empty()
         }
         return
     }
@@ -190,6 +192,8 @@ fun TaskList(
                     }
                 }
             }
+            // [impl->dsn~filter-empty~1]
+            footer?.let { item(key = "footer") { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { it() } } }
         }
         DragMarks(drag, drag.dragged?.second?.task?.description, target()?.let { (target, before) -> drag.cards[target]?.let { it to before } })
     }
@@ -589,13 +593,13 @@ fun Board(
     onOpen: (Entry) -> Unit,
     moved: (Entry, from: Group, to: Group) -> Task?,
     onMove: (Entry, from: Group, to: Group, at: Entry?, before: Boolean) -> Unit,
-    emptyText: String,
+    empty: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     priorities: Boolean = false,
 ) {
     if (groups.isEmpty()) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(emptyText, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            empty()
         }
         return
     }

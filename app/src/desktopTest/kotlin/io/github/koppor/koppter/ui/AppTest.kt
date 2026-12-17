@@ -43,6 +43,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onChild
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
@@ -3914,6 +3915,61 @@ class AppTest {
         onNodeWithTag("open-search").assertContentDescriptionEquals("Search")
         controller.topOnly = true
         onNodeWithTag("open-search").assertContentDescriptionEquals("Search, a filter is active")
+    }
+
+    // [utest->dsn~filter-empty~1]
+    @Test
+    fun aListThatTheFilterEmptiedOffersToClearAndToEditTheFilter() = runDesktopComposeUiTest(width = 412, height = 760) {
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
+        setContent { App(controller, "todo.txt") }
+
+        onNodeWithTag("list-clear-filter").assertDoesNotExist()
+        controller.filter = Filter(text = "no such task")
+        controller.topOnly = true
+        onNodeWithTag("list-edit-filter").performClick()
+        onNodeWithTag("filter-close").assertIsDisplayed().performClick()
+        assertEquals("no such task", controller.filter.text)
+
+        onNodeWithTag("list-clear-filter").performClick()
+        assertEquals(Filter(), controller.filter)
+        assertEquals(false, controller.topOnly)
+        onNodeWithText("Post signs").assertIsDisplayed()
+
+        for (view in listOf(View.BOARD, View.OVERVIEW)) {
+            controller.view = view
+            controller.filter = Filter(text = "no such task")
+            onNodeWithTag("list-clear-filter").performClick()
+            assertEquals(Filter(), controller.filter)
+        }
+    }
+
+    // [utest->dsn~filter-empty~1]
+    @Test
+    fun aFilteredListEndsWithTheButtonsOfTheFilter() = runDesktopComposeUiTest(width = 412, height = 760) {
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
+        setContent { App(controller, "todo.txt") }
+
+        onNodeWithTag("task-list").performScrollToNode(hasText("Post signs", substring = true))
+        onNodeWithTag("list-edit-filter").assertDoesNotExist()
+        controller.filter = Filter(text = "garage")
+        onNodeWithText("Post signs").assertIsDisplayed()
+        onNodeWithTag("task-list").performScrollToNode(hasTestTag("list-edit-filter"))
+        onNodeWithTag("list-edit-filter").performClick()
+        onNodeWithTag("filter-close").assertIsDisplayed().performClick()
+        onNodeWithTag("list-clear-filter").performClick()
+        assertEquals(Filter(), controller.filter)
+        onNodeWithTag("list-clear-filter").assertDoesNotExist()
+    }
+
+    // [utest->dsn~filter-empty~1]
+    @Test
+    fun aWideWindowOffersOnlyToClearTheFilter() = runDesktopComposeUiTest(width = 1280, height = 720) {
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
+        setContent { App(controller, "todo.txt") }
+
+        controller.filter = Filter(text = "no such task")
+        onNodeWithTag("list-clear-filter").assertIsDisplayed()
+        onNodeWithTag("list-edit-filter").assertDoesNotExist()
     }
 
     // [utest->dsn~filter-matches~1]

@@ -559,6 +559,13 @@ class ScreenshotTest {
             onNodeWithTag("filter-text").performTextInput("photos")
             if (width < 840) onNodeWithTag("filter-close").performClick()
         }
+        // [utest->dsn~filter-empty~1]
+        screen("list-empty") {
+            if (width < 840) onNodeWithTag("open-search").performClick()
+            onNodeWithTag("filter-text").performTextInput("no such task")
+            if (width < 840) onNodeWithTag("filter-close").performClick()
+            onNodeWithTag("list-clear-filter").assertExists()
+        }
         screen("filter-search") {
             if (width < 840) onNodeWithTag("open-search").performClick()
             onNodeWithTag("filter-contexts-search").performScrollTo().performTextInput("o")

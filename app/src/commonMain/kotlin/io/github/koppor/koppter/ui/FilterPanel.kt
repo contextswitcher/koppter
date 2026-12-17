@@ -64,6 +64,9 @@ import io.github.koppor.koppter.todotxt.isWithin
 fun FilterPanel(
     filter: Filter,
     onChange: (Filter) -> Unit,
+    /** Resets the filter, [topOnly] and [nextOnly]; offered while one of them is set, which is [clearable]. */
+    onClear: () -> Unit,
+    clearable: Boolean,
     /** Renames a project, a context or a hashtag, told by its sign, in all tasks. */
     onRename: (sign: Char, from: String, to: String) -> Unit,
     priorities: List<Char>,
@@ -89,15 +92,11 @@ fun FilterPanel(
                 Text("Filter", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).testTag("filter-heading"))
                 // In the heading, not below the criteria: there it lay out of view in a window of common height, and the switches Open and Done stand last.
                 TextButton(
-                    onClick = {
-                        onChange(Filter())
-                        onTopOnly(false)
-                        onNextOnly(false)
-                    },
-                    enabled = !filter.isDefault || topOnly || nextOnly,
+                    onClick = onClear,
+                    enabled = clearable,
                     modifier = Modifier.testTag("filter-clear"),
                 ) {
-                    Text("Clear all")
+                    Text("Clear filter")
                 }
                 if (onClose != null) {
                     IconButton(onClick = onClose, modifier = Modifier.testTag("filter-close")) { Icon(Icons.Default.Close, contentDescription = "Close the filter") }

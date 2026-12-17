@@ -508,7 +508,7 @@ Needs: impl, utest
 Without an attribute, `listParts` divides them into the overdue tasks, the tasks due today, the tasks due within three days, the other open tasks and the completed ones, with the titles *Overdue*, *Due today*, *Due within 3 days*, *Later* and *Done*; a part without tasks is left out.
 `TaskList` shows the groups one after the other, each below a heading with its title and the number of its tasks.
 The heading stays at the top of the list while the tasks of its group are scrolled, until the heading of the next group takes its place.
-A change of the filter scrolls the list to its top.
+A change of the filter, *Top* or *Next* scrolls the list to its top.
 The heading of a priority, there and above a column of the board, shows the label of the priority as the tasks have it: a priority may be named by a number, which next to the number of the tasks reads as a second count.
 A task with several values of the attribute stands in each of their groups.
 A step and a drag stay within a group; a task is given another value on the board or in the edit dialog.
@@ -1051,7 +1051,7 @@ Needs: impl, utest
 
 `FilterPanel` shows the criteria of `Filter` under the heading *Filter*: the start date as a checkbox at the top, and the completion state as the two switches *Open* and *Done* at the bottom, of which at least one is on.
 The two switches stay in view below the part of the panel that scrolls, so that a window of common height shows them.
-The button *Clear all* in the heading resets the filter, *Top* and *Next*.
+The button *Clear filter* in the heading resets the filter, *Top* and *Next*.
 The text of the filter is a field (`SearchField`) of the main screen above the list where the panel stands beside it; on a narrower screen, it is the first field of the panel in the drawer, and a search button to the left of the button for a new task opens the drawer and gives the field the focus.
 While the field has a text, a button at its end empties it.
 Priorities, projects, contexts and hashtags are shown as the labels that the task list uses for them.
@@ -1070,8 +1070,22 @@ Needs: impl, utest
 `dsn~filter-active~1`
 
 In a narrower window, the drawer hides the criteria of the filter, so the search button tells whether they narrow the list.
-While the filter differs from its default or *Top* or *Next* is on, which is when *Clear all* is enabled, the button has the accent color of a selected switch, and its description for a screen reader adds that a filter is active.
+While the filter differs from its default or *Top* or *Next* is on, which is when *Clear filter* is enabled, the button has the accent color of a selected switch, and its description for a screen reader adds that a filter is active.
 A wide window shows the criteria beside the list and has no such sign.
+
+Covers:
+
+* `req~filter-panel~1`
+
+Needs: impl, utest
+
+### Buttons of the filter in the list
+`dsn~filter-empty~1`
+
+Where the list, the board or the overview has no task to show although the file has tasks, the buttons *Clear filter* and *Edit filter* stand below the message *No task matches the filter*.
+While a filter is active, they also stand below the last task of the list, where the user notices that a task is missing.
+*Clear filter* does the same as the button of that name in the filter panel, keeps the view, and is absent while there is nothing to reset, as when all tasks are completed.
+*Edit filter* opens the drawer with the criteria and leaves the focus alone, as the keyboard of a phone would cover them; a wide window, which shows the criteria beside the list, has no such button.
 
 Covers:
 
@@ -1110,7 +1124,7 @@ Needs: impl, utest
 
 `Filter` holds excluded projects, contexts and hashtags: `Filter.matches` leaves out a task that has one of them, a project or a context with those below it, whatever is selected.
 The menu of a label of the filter panel, which a click with the secondary button or a long press opens, has the entry *Hide these tasks*; it excludes the value and ends its selection.
-An excluded value stands beside the title of its criterion after the word *not*, and a click on it ends the exclusion; *Clear all* ends all of them.
+An excluded value stands beside the title of its criterion after the word *not*, and a click on it ends the exclusion; *Clear filter* ends all of them.
 The exclusion is part of the filter, so that the list, the board, the overview and the inbox follow it.
 
 Covers:

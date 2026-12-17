@@ -249,6 +249,17 @@ class TodoController(
     // [impl->dsn~next-actions~1]
     var nextOnly by mutableStateOf(false)
 
+    /** Whether the filter, [topOnly] or [nextOnly] narrows or widens the open tasks, which the list shows otherwise. */
+    // [impl->dsn~filter-active~1]
+    val filterActive: Boolean get() = !filter.isDefault || topOnly || nextOnly
+
+    /** Returns to the open tasks: resets the filter, [topOnly] and [nextOnly]. */
+    fun clearFilter() {
+        filter = Filter()
+        topOnly = false
+        nextOnly = false
+    }
+
     /** Set by the link `koppter://new`; the screen opens the dialog for a new task and resets it. */
     var newTaskRequested by mutableStateOf(false)
 
