@@ -132,6 +132,20 @@ jobs:
           done
           exit $status
 
+  # Gradle does not compile the jbang launcher: only running it shows that its //DEPS suffice.
+  lint-jbang:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: jbangdev/setup-jbang@2b1b465a7b75f4222b81426f23a01e013aa7b95c # v0.1.1
+
+      - name: Run the lint launcher
+        run: |
+          echo "(A) 2026-12-19 Check the launcher @ci" > "$RUNNER_TEMP/todo.txt"
+          jbang .jbang/KoppterLint.kt --output-format github-actions "$RUNNER_TEMP/todo.txt"
+
   spelling:
     runs-on: ubuntu-latest
     timeout-minutes: 10

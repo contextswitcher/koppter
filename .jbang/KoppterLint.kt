@@ -5,6 +5,7 @@
 //KOTLIN 2.5.0
 //JAVA 21+
 //DEPS org.jetbrains.kotlinx:kotlinx-datetime-jvm:0.8.0
+//DEPS com.charleskorn.kaml:kaml-jvm:0.104.0
 //SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/latex/Latex.kt
 //SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/outlook/Outlook.kt
 //SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/outlook/OutlookCalendar.kt

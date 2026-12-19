@@ -50,12 +50,17 @@ class LintFilesTest {
     @Test
     fun theLauncherForJbangNamesAllSourcesAndTheVersionsOfTheBuild() {
         val launcher = File("../.jbang/KoppterLint.kt").readLines()
-        val common = File("src/commonMain/kotlin").walk().filter { it.extension == "kt" }.map { "//SOURCES ../core/" + it.invariantSeparatorsPath }.sorted().toList()
-        assertEquals(common + "//SOURCES ../core/src/jvmMain/kotlin/io/github/koppor/koppter/storage/LintFiles.kt", launcher.filter { it.startsWith("//SOURCES") })
+        val sources = File("src/commonMain/kotlin").walk().filter { it.extension == "kt" }.map { "//SOURCES ../core/" + it.invariantSeparatorsPath }.sorted().toList()
+        assertEquals(sources + "//SOURCES ../core/src/jvmMain/kotlin/io/github/koppor/koppter/storage/LintFiles.kt", launcher.filter { it.startsWith("//SOURCES") })
 
         val versions = File("../gradle/libs.versions.toml").readLines()
         fun version(name: String) = versions.first { it.startsWith("$name = ") }.substringAfter('"').substringBefore('"')
         assertTrue("//KOTLIN ${version("kotlin")}" in launcher)
-        assertTrue("//DEPS org.jetbrains.kotlinx:kotlinx-datetime-jvm:${version("kotlinx-datetime")}" in launcher)
+        // Every library of the common code is a //DEPS line: a missing one breaks the launcher only when jbang compiles it.
+        val catalog = Regex("""^([\w-]+) = \{ module = "([^"]+)", version.ref = "([^"]+)" }""")
+        val modules = versions.mapNotNull { catalog.find(it)?.groupValues }.associate { (_, name, module, ref) -> name.replace('-', '.') to "$module-jvm:${version(ref)}" }
+        val common = File("build.gradle.kts").readText().substringAfter("commonMain.dependencies {").substringBefore("}")
+        val deps = Regex("""libs\.([\w.]+)""").findAll(common).map { "//DEPS " + modules.getValue(it.groupValues[1]) }.sorted().toList()
+        assertEquals(deps, launcher.filter { it.startsWith("//DEPS") }.sorted())
     }
 }
