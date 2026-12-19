@@ -11,6 +11,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 - *Alarm on Android* below *Fixed time* in the edit dialog lets a task ring like an alarm clock on Android, with *Snooze*, whatever its priority; it writes the tag `alarm:on`.
 
+### Fixed
+
+- `jbang lint@contextswitcher/koppter` compiles again: it stopped with an error since koppter reads `koppter.yml` with a YAML library.
+
 ## [2026-12-17]
 
 ### Added
