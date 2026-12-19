@@ -879,6 +879,27 @@ class AppTest {
         }
     }
 
+    // [utest->dsn~task-alarm~1]
+    @Test
+    fun theAlarmOfATaskIsOfferedNextToItsFixedTimeAndWrittenAsATag() = runComposeUiTest {
+        storage.text = "Dentist due:2026-11-13\n"
+        start()
+        openTask("Dentist")
+        onNodeWithTag("edit-alarm").assertDoesNotExist()
+        onNodeWithTag("edit-at").performTextInput("14:00")
+        onNodeWithTag("edit-alarm").assertIsOff().performClick()
+        onNodeWithTag("edit-save").performClick()
+        assertEquals("Dentist due:2026-11-13 at:14:00 alarm:on", storage.text.lines()[0])
+
+        // Without a time, the box stays as long as it is checked.
+        openTask("Dentist")
+        onNodeWithTag("edit-at").performTextClearance()
+        onNodeWithTag("edit-alarm").assertIsOn().performClick()
+        onNodeWithTag("edit-alarm").assertDoesNotExist()
+        onNodeWithTag("edit-save").performClick()
+        assertEquals("Dentist due:2026-11-13", storage.text.lines()[0])
+    }
+
     // [utest->dsn~edit-pickers~1]
     @Test
     fun aTimeAndADurationOfTheDialogAreChosenInADialogOfTheirOwn() = runComposeUiTest {

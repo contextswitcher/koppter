@@ -144,6 +144,10 @@ data class Task(
     // [impl->dsn~end-of-day-time~1]
     val atEnd: Boolean get() = tag(AT) == END
 
+    /** Whether the block of the task rings like an alarm clock on Android, as `alarm:on` states; any value counts, as a tag has one. */
+    // [impl->dsn~task-alarm~1]
+    val alarm: Boolean get() = tag(ALARM) != null
+
     /** The time of the day of the threshold date before which the task is not planned; ignored on other days and without a threshold date. */
     // [impl->dsn~not-before-time~1]
     val after: Int? get() = tag(AFTER)?.let(::parseTime)
@@ -304,6 +308,7 @@ data class Task(
         /** The value of [AT] for the end of the green times of the time map. */
         const val END = "end"
         const val AFTER = "after"
+        const val ALARM = "alarm"
         const val BY = "dueby"
         const val TRAVEL = "tt"
         const val MAP = "map"

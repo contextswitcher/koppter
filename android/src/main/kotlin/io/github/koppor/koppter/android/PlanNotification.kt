@@ -68,7 +68,7 @@ internal fun Context.scheduleBlockAlarm(controller: TodoController) {
     val start = next.date.toJavaLocalDate().atStartOfDay(ZoneId.systemDefault()).plusMinutes(next.span.start.toLong())
     // [impl->dsn~android-alarm-of-priority-a~1]
     // A block that rings like an alarm clock rings on time: an inexact alarm may come minutes after the user left.
-    setAlarm(start.toInstant().toEpochMilli(), alarm, controller.entryOf(next)?.task?.priority in controller.alarmPriorities)
+    setAlarm(start.toInstant().toEpochMilli(), alarm, controller.entryOf(next)?.let(controller::rings) == true)
 }
 
 /**
@@ -97,7 +97,7 @@ private fun Context.notifyBlock(controller: TodoController, entry: Entry, name: 
     manager.createNotificationChannel(NotificationChannel(CHANNEL, "Plan", NotificationManager.IMPORTANCE_DEFAULT))
     // [impl->dsn~android-alarm-of-priority-a~1]
     // Do Not Disturb lets alarms through by default, so the sound of an alarm reaches the user in a hectic morning; the settings of the system turn the channel off.
-    val urgent = entry.task.priority in controller.alarmPriorities
+    val urgent = controller.rings(entry)
     if (urgent) {
         manager.createNotificationChannel(
             NotificationChannel(ALARM_CHANNEL, "Plan, alarm", NotificationManager.IMPORTANCE_HIGH).apply {

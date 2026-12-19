@@ -205,6 +205,7 @@ fun EditDialog(
     var recurrence by remember(base) { mutableStateOf(base.tag(Task.RECURRENCE).orEmpty()) }
     var duration by remember(base) { mutableStateOf(base.tag(Task.DURATION).orEmpty()) }
     var at by remember(base) { mutableStateOf(base.tag(Task.AT).orEmpty()) }
+    var alarm by remember(base) { mutableStateOf(base.alarm) }
     var travel by remember(base) { mutableStateOf(base.tag(Task.TRAVEL).orEmpty()) }
     var spent by remember(base) { mutableStateOf(base.tag(Task.SPENT).orEmpty()) }
     var by by remember(base) { mutableStateOf(base.tag(Task.BY).orEmpty()) }
@@ -262,6 +263,8 @@ fun EditDialog(
         .withTag(Task.RECURRENCE, recurrence.trim())
         .withTag(Task.DURATION, duration.trim())
         .withTag(Task.AT, at.trim())
+        // A value typed into the line, such as alarm:yes, stays while the box stays checked.
+        .withTag(Task.ALARM, if (alarm) base.tag(Task.ALARM) ?: "on" else null)
         .withTag(Task.TRAVEL, travel.trim())
         .withTag(Task.SPENT, spent.trim())
         // A link pasted into the description counts only while the field is empty.
@@ -433,8 +436,25 @@ fun EditDialog(
                                 RecurrenceField(recurrence, { recurrence = it }, recurrenceValid, field.testTag("edit-recurrence"))
                             }
                             // [impl->dsn~fixed-time~1]
-                            WithHelp("The time at which the task takes place (at:).") {
-                                TimeField("Fixed time", "12:00", at, { at = it }, atValid, field.testTag("edit-at"))
+                            // [impl->dsn~task-alarm~1]
+                            // The alarm below its time, in the same cell of the row, so that the fields after it keep their places.
+                            Column {
+                                WithHelp("The time at which the task takes place (at:).") {
+                                    TimeField("Fixed time", "12:00", at, { at = it }, atValid, field.testTag("edit-at"))
+                                }
+                                // Only with a time: without one, the block of the task starts whenever the plan puts it, which an alarm does not suit.
+                                // A checked box stays when the time is cleared, so that the tag does not vanish unseen.
+                                if (at.isNotBlank() || alarm) {
+                                    WithHelp("On Android, the task rings like an alarm clock when its time comes, with Snooze (alarm:on).") {
+                                        Row(
+                                            field.heightIn(min = 40.dp).toggleable(alarm, role = Role.Checkbox) { alarm = it }.testTag("edit-alarm"),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Checkbox(alarm, onCheckedChange = null)
+                                            Text("Alarm on Android", Modifier.padding(start = 8.dp))
+                                        }
+                                    }
+                                }
                             }
                             // [impl->dsn~duration~1]
                             WithHelp("How long the task takes, such as 30m or 2h (dur:).") {

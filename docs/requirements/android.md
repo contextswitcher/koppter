@@ -130,6 +130,18 @@ Covers:
 
 Needs: dsn
 
+### Alarm of a task
+`req~task-alarm~1`
+
+The user lets the block of a single task ring like an alarm clock on Android, with its snooze, whatever its priority, so that an appointment at a fixed time, such as one at the dentist, is not missed, while other tasks with a fixed time, such as lunch, stay quiet.
+
+Covers:
+
+* `feat~platforms~1`
+* `feat~planning~1`
+
+Needs: dsn
+
 ### Application as the home screen
 `req~android-home-screen~1`
 
@@ -406,6 +418,21 @@ Covers:
 * `req~android-alarm-snooze~1`
 
 Needs: impl
+
+### Alarm of a task on Android
+`dsn~task-alarm~1`
+
+The tag `alarm:` with any value, `on` as the dialog writes it, makes `TodoController.rings` true for the task, as a priority under `alarm` in `koppter.yml` does; `scheduleBlockAlarm` and `PlanReceiver` then treat its blocks as in `dsn~android-alarm-of-priority-a~1` and `dsn~android-alarm-snooze~1`.
+The edit dialog shows the checkbox *Alarm on Android* below the field *Fixed time* while that field holds a text or the box is checked: a block without a fixed time starts whenever the plan puts it, which an alarm does not suit, and a checked box does not vanish when the time is cleared.
+Checking it writes `alarm:on` on Save, and an unchecked box removes the tag; Cancel writes nothing.
+The check of the tags knows the tag.
+
+Covers:
+
+* `req~task-alarm~1`
+* `adr~task-alarm-tag~1`
+
+Needs: impl, utest
 
 ### Home screen on Android
 `dsn~android-home-screen~1`

@@ -53,7 +53,7 @@ private val VALUES: Map<String, Pair<String, (String) -> Any?>> = mapOf(
     Task.AFTER to ("a time as HH:MM" to Task::parseTime),
 )
 
-private val KEYS = VALUES.keys + setOf(Task.NOTE, Task.ID, Task.PARENT, Task.CONTEXT_SWITCHER, Task.OUTLOOK, Task.ONENOTE, Task.LATEX)
+private val KEYS = VALUES.keys + setOf(Task.NOTE, Task.ID, Task.PARENT, Task.CONTEXT_SWITCHER, Task.OUTLOOK, Task.ONENOTE, Task.LATEX, Task.ALARM)
 
 /**
  * What the application does not read from the tasks the way it was probably meant.

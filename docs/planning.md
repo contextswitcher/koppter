@@ -148,6 +148,9 @@ alarm:
   priorities: "A B"
 ```
 
+A single task rings as well with *Alarm on Android* below *Fixed time* in the edit dialog, which writes `alarm:on`, such as an appointment at the dentist among tasks with a fixed time that do not need to ring.
+Android sets the sound or vibration only for the channel *Plan, alarm* in the settings of the application.
+
 * A watch that is connected to the phone shows the notification as well, with its actions.
 * Travel time gets no notification, nor does a block whose task was completed, deleted or edited since.
 * The notification of a block that does not ring may come some minutes after the block started, as Android delivers it when that saves energy.

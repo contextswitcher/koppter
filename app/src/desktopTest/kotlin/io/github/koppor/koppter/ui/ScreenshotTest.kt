@@ -595,6 +595,13 @@ class ScreenshotTest {
             onNodeWithTag("edit-context-more").performScrollTo().performClick()
             onNodeWithTag("edit-context-more").performScrollTo()
         }
+        screen("edit-alarm") {
+            onNodeWithTag("list-switch").performClick()
+            onNodeWithTag("task-list").performScrollToNode(hasText("Prepare the slides for the team meeting", substring = true))
+            onNodeWithText("Prepare the slides for the team meeting", useUnmergedTree = true).performClick()
+            onNodeWithTag("edit-at").performScrollTo().performTextInput("14:00")
+            onNodeWithTag("edit-alarm").performScrollTo().performClick()
+        }
         screen("edit-deadline-menu") {
             onNodeWithTag("list-switch").performClick()
             onNodeWithTag("task-list").performScrollToNode(hasText("Prepare the slides for the team meeting", substring = true))
