@@ -314,6 +314,52 @@ class AppTest {
         assertEquals("Post signs +GarageSale", storage.text.lines()[1])
     }
 
+    // [utest->dsn~multi-select~1]
+    @Test
+    fun aDragWithShiftSelectsTasksWhoseMenuMovesThemAll() = runComposeUiTest {
+        start()
+        fun card(description: String) = onNode(hasTestTag("task") and hasText(description, substring = true))
+        // The list shows: Thank Mom (A, due), Schedule pickup (B), Post signs.
+        val from = card("Thank Mom").getBoundsInRoot()
+        val to = card("Post signs").getBoundsInRoot()
+        onNodeWithTag("task-list").performKeyInput { keyDown(Key.ShiftLeft) }
+        card("Thank Mom").performMouseInput {
+            moveTo(center)
+            press()
+            moveBy(Offset(0f, (to.top - from.top).toPx()))
+            release()
+        }
+        onNodeWithTag("task-list").performKeyInput { keyUp(Key.ShiftLeft) }
+        // The press with Shift neither opens nor moves the task.
+        onNodeWithTag("edit-dialog").assertDoesNotExist()
+        card("Schedule pickup").assertIsSelected()
+        card("Post signs").assertIsSelected()
+        card("Thank Mom").assertIsSelected()
+        assertEquals(4, storage.text.lines().count { it.isNotEmpty() })
+        card("Post signs").performMouseInput { rightClick() }
+        onNodeWithTag("menu-selection").assertTextEquals("3 selected tasks")
+        onNodeWithTag("menu-outlook").assertDoesNotExist()
+        onNodeWithTag("due-2026-11-15").performClick()
+        assertEquals(
+            listOf("(B) Schedule pickup +GarageSale @phone due:2026-11-15", "Post signs +GarageSale due:2026-11-15", "(A) Thank Mom @phone due:2026-11-15"),
+            storage.text.lines().take(3),
+        )
+        assertEquals("Set the due date of 3 tasks", storage.changes.last())
+        // The change ends the selection; the menu of a task acts on that task alone again.
+        card("Post signs").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected))
+        card("Post signs").performMouseInput { rightClick() }
+        onNodeWithTag("menu-selection").assertDoesNotExist()
+        onNodeWithTag("due-2026-11-13").performClick()
+        assertEquals("Post signs +GarageSale due:2026-11-13", storage.text.lines()[1])
+        // A Shift click selects one task; Esc ends the selection.
+        onNodeWithTag("task-list").performKeyInput { keyDown(Key.ShiftLeft) }
+        card("Post signs").performMouseInput { click(center) }
+        onNodeWithTag("task-list").performKeyInput { keyUp(Key.ShiftLeft) }
+        card("Post signs").assertIsSelected()
+        onNodeWithTag("task-list").performKeyInput { pressKey(Key.Escape) }
+        card("Post signs").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected))
+    }
+
     // [utest->dsn~skip-occurrence~1]
     @Test
     fun skippingARecurringTaskLeavesItsNextOccurrenceWithoutCompletingIt() = runComposeUiTest {
