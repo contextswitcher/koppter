@@ -62,6 +62,7 @@ import io.github.koppor.koppter.storage.Settings
 import io.github.koppor.koppter.storage.SharedLists
 import kotlinx.coroutines.launch
 import io.github.koppor.koppter.outlook.OutlookCalendar
+import io.github.koppor.koppter.todotxt.ShareAction
 
 /**
  * The message of a failure, followed by its causes where they say something else:
@@ -570,8 +571,9 @@ fun SettingsDialog(
                             actions?.let { text ->
                                 ConfigField(
                                     "Share actions", text, { actions = it }, "inbox = {}\nreading = {} @research>reading due:2w dur:1h",
-                                    "What sharing a text to koppter on Android adds: one action per line as title = task; {} stands for the shared text.",
+                                    "What sharing a text to koppter on Android adds: one action per line as title = task; {} stands for the shared text. A priority stands at the start, as in (B) {}; without one, the task has the priority ${ShareAction.DEFAULT_PRIORITY}.",
                                     "settings-share-actions",
+                                    problem = ShareAction.parse(text).mapNotNull { it.problem }.joinToString("\n").ifEmpty { null },
                                     completions = mapOf('+' to knownProjects, '@' to knownContexts),
                                 )
                             }
@@ -881,6 +883,8 @@ private fun ConfigField(
     tag: String,
     /** The known names by their sign, such as `+` for the projects: a word at the cursor that starts with the sign offers them. */
     completions: Map<Char, List<String>> = emptyMap(),
+    /** What is probably not meant in the value, shown in place of the help; it is saved nevertheless. */
+    problem: String? = null,
 ) {
     val style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
     // The cursor tells the word that is typed; a value set from outside, such as a preset, replaces the field.
@@ -908,8 +912,13 @@ private fun ConfigField(
             },
             // Paler than the placeholder of Material, which is hard to tell from lines that were typed.
             placeholder = { Text(example, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) },
+            isError = problem != null,
             supportingText = {
-                Text("$help ${if (value.isEmpty()) "The pale lines are an example. " else ""}Kept in ${ConfigFile.NAME} next to the todo.txt file.")
+                if (problem != null) {
+                    Text(problem, Modifier.testTag("$tag-problem"))
+                } else {
+                    Text("$help ${if (value.isEmpty()) "The pale lines are an example. " else ""}Kept in ${ConfigFile.NAME} next to the todo.txt file.")
+                }
             },
             textStyle = style,
             minLines = maxOf(2, example.lines().size),

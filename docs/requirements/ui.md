@@ -129,6 +129,17 @@ Covers:
 
 Needs: dsn
 
+### Moving several tasks at once
+`req~multi-select~1`
+
+On the desktop, the user selects several tasks of the list with the mouse and Shift, as in the lists of Windows, and moves the due date of all of them at once, such as a pile of overdue reading.
+
+Covers:
+
+* `feat~task-list~1`
+
+Needs: dsn
+
 ### Skipping an occurrence
 `req~skip-occurrence~1`
 
@@ -756,6 +767,25 @@ A long press with the finger vibrates, and lifting the finger then opens the men
 Covers:
 
 * `req~move-due-date~1`
+
+Needs: impl, utest
+
+### Selection of tasks
+`dsn~multi-select~1`
+
+In `TaskList`, a press of the primary mouse button with Shift on a card selects that card, and while the button stays down the cards from it to the card under the pointer, in the order of the list and across groups.
+With a selection, a Shift click or a Shift drag extends it from the card where it started.
+These events are taken before the cards see them, so that the card neither opens nor is dragged.
+A selected card has the color `primaryContainer`, a border of `primary` in place of that of a near due date, and the semantic property *selected*.
+A click without Shift, Esc, and any change of the shown tasks end the selection; a change of the file thus ends it after an action of the menu.
+The menu of the due date of a selected card, from a secondary click or from the label of its due date, starts with the number of selected tasks and acts on all of them: its days, *Edit…* and *No due date* call `TodoController.setDue` with all of them, which writes one change for all; *Archive* stands when all are completed.
+*Focus in Outlook* and *Skip this time* stand only in the menu of one task.
+The menu of a card that is not selected acts on its task alone.
+Touch has no Shift, so the phone selects nothing; the board and the agenda select nothing either.
+
+Covers:
+
+* `req~multi-select~1`
 
 Needs: impl, utest
 

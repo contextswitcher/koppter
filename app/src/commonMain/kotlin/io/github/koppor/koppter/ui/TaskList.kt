@@ -37,7 +37,9 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.isSecondaryPressed
+import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -67,6 +69,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -89,6 +92,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextDecoration
@@ -140,11 +144,26 @@ fun TaskList(
     LaunchedEffect(filter) { list.scrollToItem(0) }
     var area by remember { mutableStateOf<Rect?>(null) }
     DragScroll(drag, list) { area }
+    // [impl->dsn~multi-select~1]
+    val order by rememberUpdatedState(groups.flatMap { group -> group.entries.map { group.title to it } })
+    var anchor by remember { mutableStateOf<Pair<String, Entry>?>(null) }
+    var picked by remember { mutableStateOf(listOf<Entry>()) }
+    // A change of the tasks ends the selection: the tasks it holds were changed, or others now stand between them.
+    LaunchedEffect(groups) {
+        picked = emptyList()
+        anchor = null
+    }
+    val selection = picked.filter { entry -> order.any { it.second == entry } }
     Box(
-        modifier.fillMaxSize().cancelDrag(drag).onGloballyPositioned {
+        modifier.fillMaxSize().onPreviewKeyEvent {
+            (it.key == Key.Escape && picked.isNotEmpty()).also { clear -> if (clear) picked = emptyList() }
+        }.cancelDrag(drag).onGloballyPositioned {
             drag.origin = it.positionInRoot()
             area = it.boundsInRoot()
-        },
+        }.selectsRange(drag, { order }, { anchor }, { from, to ->
+            anchor = from
+            picked = to
+        }),
     ) {
         LazyColumn(
             state = list,
@@ -182,7 +201,7 @@ fun TaskList(
                             }
                         }
                         Box(Modifier.cardDrag(drag, group.title to entry) { target()?.let { (target, before) -> onDrop(entry, target.second, before) } }) {
-                            TaskCard(entry, today, onToggle = { onToggle(entry) }, onOpen = { onOpen(entry) }) {
+                            TaskCard(entry, today, onToggle = { onToggle(entry) }, onOpen = { onOpen(entry) }, selection = selection) {
                                 Column {
                                     StepButton(Icons.Default.KeyboardArrowUp, "Move up", "task-up", step(up = true))
                                     StepButton(Icons.Default.KeyboardArrowDown, "Move down", "task-down", step(up = false))
@@ -325,6 +344,40 @@ private fun DragMarks(state: CardDrag<*>, description: String?, line: Pair<Rect,
 }
 
 /**
+ * Selects the cards from the one pressed with Shift to the one under the pointer while the button is held, as in the lists of Windows.
+ * A Shift click with a selection extends it from the card where it started; a click without Shift ends it.
+ * The events of such a press are taken before the cards see them, so that the card neither opens nor is dragged.
+ */
+// [impl->dsn~multi-select~1]
+private fun Modifier.selectsRange(
+    state: CardDrag<Pair<String, Entry>>,
+    order: () -> List<Pair<String, Entry>>,
+    anchor: () -> Pair<String, Entry>?,
+    select: (anchor: Pair<String, Entry>?, List<Entry>) -> Unit,
+): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        if (down.type != PointerType.Mouse || !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
+        if (!currentEvent.keyboardModifiers.isShiftPressed) {
+            select(null, emptyList())
+            return@awaitEachGesture
+        }
+        fun cardAt(position: Offset) = state.cards.entries.firstOrNull { it.value.contains(position + state.origin) }?.key
+        val start = anchor()?.takeIf { it in order() } ?: cardAt(down.position) ?: return@awaitEachGesture
+        state.focus.requestFocus()
+        var change = down
+        while (true) {
+            change.consume()
+            cardAt(change.position)?.let { end ->
+                val (from, to) = listOf(order().indexOf(start), order().indexOf(end)).sorted()
+                if (from >= 0) select(start, order().subList(from, to + 1).map { it.second }.distinct())
+            }
+            change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id }?.takeIf { it.pressed } ?: break
+        }
+    }
+}
+
+/**
  * Calls [open] with the position of a secondary click, or of a long press on a touch screen, which has no secondary button.
  * A click that an element inside took for its own menu does not count.
  */
@@ -367,8 +420,18 @@ private fun Modifier.opensMenu(haptics: HapticFeedback, open: (IntOffset) -> Uni
 // [impl->dsn~task-card~1]
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TaskCard(entry: Entry, today: LocalDate, onToggle: () -> Unit, onOpen: () -> Unit, trailing: @Composable () -> Unit = {}) {
+fun TaskCard(
+    entry: Entry,
+    today: LocalDate,
+    onToggle: () -> Unit,
+    onOpen: () -> Unit,
+    /** The selected tasks of the list: the menu of a selected card acts on all of them. */
+    selection: List<Entry> = emptyList(),
+    trailing: @Composable () -> Unit = {},
+) {
     val task = entry.task
+    val selected = entry in selection
+    val menuEntries = if (selected) selection else listOf(entry)
     var dueMenu by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
     // Where the secondary click was, in the coordinates of the card; `null` while the menu belongs to the label of the due date.
@@ -379,13 +442,21 @@ fun TaskCard(entry: Entry, today: LocalDate, onToggle: () -> Unit, onOpen: () ->
         dueMenu = true
     }
     NotePreviewBox(entry) {
-        menuAt?.let { at -> Box(Modifier.offset { at }) { DueMenu(dueMenu, entry, today) { dueMenu = false } } }
+        menuAt?.let { at -> Box(Modifier.offset { at }) { DueMenu(dueMenu, menuEntries, today) { dueMenu = false } } }
         // [impl->dsn~near-due-accent~1]
         // The border grows stronger as the due date comes nearer, so that a task of a low priority is not overlooked.
         val nearDue = task.nearDue(today)
         val accent = nearDue?.let { BorderStroke(2.dp, MaterialTheme.colorScheme.error.copy(alpha = 1f - it * 0.2f)) }
         val accentState = if (nearDue == null) Modifier else Modifier.semantics { stateDescription = task.urgency(today)!!.text }
-        Card(onClick = onOpen, modifier = Modifier.fillMaxWidth().then(secondaryClick).then(accentState).testTag("task"), border = accent) {
+        // [impl->dsn~multi-select~1]
+        val selectedState = if (selected) Modifier.semantics { this.selected = true } else Modifier
+        Card(
+            onClick = onOpen,
+            modifier = Modifier.fillMaxWidth().then(secondaryClick).then(accentState).then(selectedState).testTag("task"),
+            // The border of the selection replaces that of a near due date for as long as it lasts: a tint alone is too faint next to that border.
+            border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else accent,
+            colors = if (selected) CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer) else CardDefaults.cardColors(),
+        ) {
             Row(Modifier.padding(end = 10.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 DoneBox(task, onToggle)
                 // [impl->dsn~task-card~1]
@@ -404,7 +475,7 @@ fun TaskCard(entry: Entry, today: LocalDate, onToggle: () -> Unit, onOpen: () ->
                             })
                         }
                         // Without a size at the right end below the labels, so that the menu opens below the label of the due date.
-                        Box { if (menuAt == null) DueMenu(dueMenu, entry, today) { dueMenu = false } }
+                        Box { if (menuAt == null) DueMenu(dueMenu, menuEntries, today) { dueMenu = false } }
                         LinkedText(
                             task.description,
                             modifier = Modifier.padding(vertical = 3.dp).testTag("task-description"),
@@ -475,27 +546,39 @@ private fun GroupHeading(group: Group, priorities: Boolean, archive: ((List<Entr
     }
 }
 
-/** The menu that moves the due date of a task. */
+/** The menu that moves the due date of a task, or of the selected tasks. */
 // [impl->dsn~due-menu~1]
+// [impl->dsn~multi-select~1]
 @Composable
-private fun DueMenu(expanded: Boolean, entry: Entry, today: LocalDate, onDismiss: () -> Unit) {
+private fun DueMenu(expanded: Boolean, entries: List<Entry>, today: LocalDate, onDismiss: () -> Unit) {
     val setDue = LocalSetDue.current
-    val skip = LocalSkip.current(entry)
+    val entry = entries.singleOrNull()
+    val skip = entry?.let { LocalSkip.current(it) }
     val archive = LocalArchive.current
     // Read outside the menu: its popup gets the handler of the platform, not the one of the application.
     val uriHandler = LocalUriHandler.current
     // Outside the menu, which is gone once the calendar opens.
     var picking by remember { mutableStateOf(false) }
     // The calendar covers the card, so its title names the task.
-    if (picking) DateChooser("Due date: ${entry.task.description}", entry.task.due, onChange = { setDue(entry, Task.parseDate(it)) }) { picking = false }
+    if (picking) {
+        DateChooser(
+            if (entry == null) "Due date of ${entries.size} tasks" else "Due date: ${entry.task.description}",
+            entries.map { it.task.due }.distinct().singleOrNull(),
+            onChange = { setDue(entries, Task.parseDate(it)) },
+        ) { picking = false }
+    }
     DropdownMenu(expanded, onDismissRequest = onDismiss, modifier = Modifier.testTag("due-menu")) {
+        if (entry == null) {
+            DropdownMenuItem(text = { Text("${entries.size} selected tasks") }, onClick = {}, enabled = false, modifier = Modifier.testTag("menu-selection"))
+            HorizontalDivider()
+        }
         for ((title, date) in dueChoices(today)) {
             DropdownMenuItem(
                 text = { Text("Due $title") },
                 trailingIcon = { Text(date.toString(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) },
                 onClick = {
                     onDismiss()
-                    setDue(entry, date)
+                    setDue(entries, date)
                 },
                 modifier = Modifier.testTag("due-$date"),
             )
@@ -509,7 +592,7 @@ private fun DueMenu(expanded: Boolean, entry: Entry, today: LocalDate, onDismiss
             modifier = Modifier.testTag("due-edit"),
         )
         // [impl->dsn~outlook-tag~1]
-        entry.task.tag(Task.OUTLOOK)?.let(Outlook::entryId)?.takeIf { LocalOpensOutlook.current }?.let { entryId ->
+        entry?.task?.tag(Task.OUTLOOK)?.let(Outlook::entryId)?.takeIf { LocalOpensOutlook.current }?.let { entryId ->
             DropdownMenuItem(
                 text = { Text("Focus in Outlook") },
                 onClick = {
@@ -520,24 +603,24 @@ private fun DueMenu(expanded: Boolean, entry: Entry, today: LocalDate, onDismiss
             )
         }
         // A task that is due on its deadline has no due date to take away.
-        if (entry.task.tag(Task.DUE) != null) {
+        if (entries.any { it.task.tag(Task.DUE) != null }) {
             DropdownMenuItem(
                 text = { Text("No due date") },
                 onClick = {
                     onDismiss()
-                    setDue(entry, null)
+                    setDue(entries, null)
                 },
                 modifier = Modifier.testTag("due-none"),
             )
         }
         // [impl->dsn~archive-menu~1]
-        if (entry.task.completed && archive != null) {
+        if (entries.all { it.task.completed } && archive != null) {
             HorizontalDivider()
             DropdownMenuItem(
-                text = { Text("Archive to done.txt") },
+                text = { Text(if (entry == null) "Archive ${entries.size} tasks to done.txt" else "Archive to done.txt") },
                 onClick = {
                     onDismiss()
-                    archive(listOf(entry))
+                    archive(entries)
                 },
                 modifier = Modifier.testTag("menu-archive"),
             )
@@ -550,7 +633,7 @@ private fun DueMenu(expanded: Boolean, entry: Entry, today: LocalDate, onDismiss
                 text = { Text("Skip this time") },
                 // The day on which a task with `rec:` comes back; one of the schedule comes back on its next day of the schedule.
                 trailingIcon = {
-                    entry.task.nextOccurrence(today)?.let { it.due ?: it.threshold }?.let { date ->
+                    entry?.task?.nextOccurrence(today)?.let { it.due ?: it.threshold }?.let { date ->
                         Text("next $date", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },

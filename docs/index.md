@@ -39,7 +39,7 @@ The field *Search…* at the end of the title of the projects, the contexts and 
 The handle at the right edge of the panel changes its width.
 
 A right click on a project, a context or a hashtag there, or a long press on a touch screen, offers *Hide these tasks*: the tasks with that label are left out, such as those of an import that carry `#import`, until the label, which then stands after *not*, is clicked.
-*Rename…* in the same menu gives the label another name in all tasks, the completed ones and the scheduled tasks included; a project or a context below it follows, and so do the [links](configuration.md#links-of-projects-and-contexts) and the [contexts of projects](configuration.md#contexts-of-projects); the limits and board columns of `koppter.yml` are changed by hand.
+*Rename…* in the same menu gives the label another name in all tasks, the completed ones and the scheduled tasks included; a project or a context below it follows, and so do the [links](configuration.md#links-of-projects-and-contexts) and the [contexts of projects](configuration.md#projects-of-contexts); the limits and board columns of `koppter.yml` are changed by hand.
 
 The filter and the view are kept on the device: after a restart, the application shows what it showed before.
 A click moves a label to the selected ones beside the title; here, the list shows the tasks of the projects *GarageSale* or *Work* that have the context *phone*.

@@ -1872,9 +1872,19 @@ class TodoController(
         }
     }
 
-    /** Moves the due date of the task to the given day; without a day, the task has no due date anymore. */
+    /**
+     * Moves the due date of the tasks to the given day; without a day, the tasks have no due date anymore.
+     * Several tasks are written as one change, so that the history holds one step to take back.
+     */
     // [impl->dsn~due-menu~1]
-    fun setDue(entry: Entry, date: LocalDate?) = replace(entry, entry.task.withTag(Task.DUE, date?.toString()))
+    // [impl->dsn~multi-select~1]
+    fun setDue(entries: List<Entry>, date: LocalDate?) {
+        fun Task.moved() = withTag(Task.DUE, date?.toString())
+        entries.singleOrNull()?.let { return replace(it, it.task.moved()) }
+        // An item of Outlook has no line to change.
+        val lines = entries.filterNot(Outlook::isItem).mapNotNull { entry -> locate(entry)?.let { it to entry.task.moved() } }
+        write(lines.fold(file) { new, (index, task) -> new.replace(index, task) }, "Set the due date of ${lines.size} tasks")
+    }
 
     /** Puts the task before or behind another one of the list: see [TodoFile.moveTo]. */
     // [impl->dsn~list-drag~1]

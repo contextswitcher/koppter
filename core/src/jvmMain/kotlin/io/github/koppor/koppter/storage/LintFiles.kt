@@ -28,7 +28,10 @@ fun lintFiles(todo: Path): List<Finding> {
         iceRecurLines(file.readText()).filter { it.entry == null }.map { Finding(it.number, Severity.ERROR, "the line is not understood", name) }
     }
     val config = directory.resolve(ConfigFile.NAME).takeIf { it.exists() }?.let { file ->
-        ConfigFile.planConfig(file.readText()).problems.map { Finding(0, Severity.ERROR, it, todo.resolveSibling(ConfigFile.NAME).toString()) }
+        val text = file.readText()
+        val name = todo.resolveSibling(ConfigFile.NAME).toString()
+        ConfigFile.planConfig(text).problems.map { Finding(0, Severity.ERROR, it, name) } +
+            ConfigFile.shareActions(text).mapNotNull { it.problem }.map { Finding(0, Severity.WARNING, it, name) }
     }
     return tasks + schedule.orEmpty() + config.orEmpty()
 }

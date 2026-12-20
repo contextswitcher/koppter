@@ -2,6 +2,9 @@ package io.github.koppor.koppter.ui
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.graphics.Canvas
@@ -468,6 +471,20 @@ class ScreenshotTest {
             onNodeWithTag("task-list").performScrollToNode(hasText("Water the plants", substring = true))
             onNodeWithText("Water the plants", substring = true, useUnmergedTree = true).performMouseInput { rightClick() }
         }
+        screen("multi-select-menu") {
+            onNodeWithTag("list-switch").performClick()
+            val tasks = onAllNodesWithTag("task")
+            val (from, to) = tasks[0].getBoundsInRoot() to tasks[2].getBoundsInRoot()
+            onNodeWithTag("task-list").performKeyInput { keyDown(Key.ShiftLeft) }
+            tasks[0].performMouseInput {
+                moveTo(center)
+                press()
+                moveBy(Offset(0f, (to.top - from.top).toPx()))
+                release()
+            }
+            onNodeWithTag("task-list").performKeyInput { keyUp(Key.ShiftLeft) }
+            tasks[1].performMouseInput { rightClick() }
+        }
         screen("due-edit") {
             onNodeWithTag("list-switch").performClick()
             onNodeWithTag("task-list").performScrollToNode(hasText("Water the plants", substring = true))
@@ -691,6 +708,13 @@ class ScreenshotTest {
             onNodeWithTag("time-map-block").assertExists()
         }
         screen("settings") { onNodeWithTag("open-settings").performClick() }
+        // [utest->dsn~share-actions~1]
+        screen("settings-share-actions") {
+            onNodeWithTag("open-settings").performClick()
+            onNodeWithTag("settings-tab-tasks").performClick()
+            onNodeWithTag("settings-share-actions").performScrollTo().performTextReplacement("inbox = {}\nreading = {} (D) @research>reading due:2w dur:1h")
+            onNodeWithTag("settings-share-actions").performScrollTo()
+        }
         // [utest->dsn~key-per-repository~1]
         screen("settings-shared-key") {
             onNodeWithTag("open-settings").performClick()
