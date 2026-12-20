@@ -23,9 +23,9 @@
 * Decisions: MADR in `docs/decisions/` with honest considered options.
   Each record defines an `adr~<slug>~1` item directly below its title, covered by `dsn` items or by `impl` tags.
   Check: `jbang madrlint@adr/madrlint --no-warn 11,12 <file>` (needs Java 25).
-* Documentation: the pages in `docs/` are a site of MkDocs Material (`mkdocs.yml`), published on GitHub Pages from `main`.
+* Documentation: the pages in `docs/` are a site built by Zensical from `mkdocs.yml`, in its variant `classic` ([decision 0069](docs/decisions/0069-documentation-site-built-by-zensical.md)), published on GitHub Pages from `main`.
   A user-visible change updates its page there; the README only presents koppter with screenshots and links to the pages.
-  Check: `mkdocs build --strict` with `mkdocs-material` installed.
+  Check: `zensical build --strict` with `zensical` installed, such as `uvx zensical build --strict`.
 * Prose: Vale with the Google style (`.vale.ini`) checks the README and the pages of `docs/`; terms it does not know go into `.vale/styles/config/vocabularies/koppter/accept.txt`.
   Check: `vale sync && vale README.md docs/*.md docs/marketing` prints nothing.
 * Markdown: one sentence per line.

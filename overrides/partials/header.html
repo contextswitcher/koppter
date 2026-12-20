@@ -1,4 +1,4 @@
-{#- The header of Material for MkDocs 9.8.2, with the sections in place of the title. -#}
+{#- The header of Material for MkDocs 9.8.2, which Zensical takes as well, with the sections in place of the title. -#}
 {% set class = "md-header" %}
 {% if "navigation.tabs.sticky" in features %}
   {% set class = class ~ " md-header--shadow md-header--lifted" %}
@@ -33,8 +33,10 @@
     {% if config.extra.alternate %}
       {% include "partials/alternate.html" %}
     {% endif %}
-    {% if "material/search" in config.plugins %}
-      {% set search = config.plugins["material/search"] | attr("config") %}
+    {#- Material for MkDocs names the plugin of the search "material/search", Zensical "search". -#}
+    {% set search_plugin = "material/search" if "material/search" in config.plugins else "search" %}
+    {% if search_plugin in config.plugins %}
+      {% set search = config.plugins[search_plugin] | attr("config") %}
       {% if search.enabled %}
         <label class="md-header__button md-icon" for="__search">
           {% set icon = config.theme.icon.search or "material/magnify" %}

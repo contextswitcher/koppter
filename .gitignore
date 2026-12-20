@@ -25,5 +25,7 @@ PLAN.md
 # codegraph's per-checkout index
 .codegraph/
 site/
+# Zensical's cache of a build
+.cache/
 .vale/styles/*
 !.vale/styles/config/

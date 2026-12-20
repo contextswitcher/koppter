@@ -4,6 +4,8 @@ repo_url: https://github.com/contextswitcher/koppter
 edit_uri: edit/experimental/docs/
 theme:
   name: material
+  # Zensical builds the site and keeps the appearance of Material for MkDocs with this variant (decision 0069).
+  variant: classic
   custom_dir: overrides
   # The fonts come with the site, see stylesheets/fonts.css.
   font: false
