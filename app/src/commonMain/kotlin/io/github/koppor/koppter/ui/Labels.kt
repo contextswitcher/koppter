@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.LinkAnnotation
 import io.github.koppor.koppter.todotxt.MarkdownLink
+import io.github.koppor.koppter.todotxt.Periods
 import io.github.koppor.koppter.todotxt.bareAddresses
 import io.github.koppor.koppter.todotxt.folderPaths
 import io.github.koppor.koppter.todotxt.markdownLinks
@@ -117,6 +118,9 @@ val LocalSetDue = staticCompositionLocalOf<(List<Entry>, LocalDate?) -> Unit> { 
 
 /** The action that skips this occurrence of a recurring task, as the menu of a task card offers it; `null` for a task that does not come back. */
 val LocalSkip = staticCompositionLocalOf<(Entry) -> (() -> Unit)?> { { null } }
+
+/** The named spans of days that a recurring task with `except:` leaves out, for the day that the menu shows for *Skip this time*. */
+val LocalPeriods = staticCompositionLocalOf { Periods.NONE }
 
 /** Moves completed tasks to `done.txt`, as the menus of a task and of a group offer it; `null` for a storage without that file. */
 val LocalArchive = staticCompositionLocalOf<((List<Entry>) -> Unit)?> { null }

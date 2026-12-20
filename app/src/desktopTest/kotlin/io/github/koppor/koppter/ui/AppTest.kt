@@ -4203,6 +4203,16 @@ class AppTest {
         onAllNodesWithTag("task").assertCountEquals(1)
     }
 
+    // [utest->dsn~recurrence-except~1]
+    @Test
+    fun completingARecurringTaskLeavesOutThePeriodsOfTheConfiguration() = runComposeUiTest {
+        storage.text = "Prepare the lecture due:2026-11-12 rec:+1w except:lecture-free\n"
+        storage.companions["koppter.yml"] = "periods:\n  \"lecture-free\": \"2026-11-16..2026-11-22\"\n"
+        start()
+        onNodeWithTag("task-done").performClick()
+        assertEquals("Prepare the lecture due:2026-11-26 rec:+1w except:lecture-free", storage.text.lines()[1])
+    }
+
     // [utest->dsn~next-actions~1]
     @Test
     fun theListShowsTheNextActionOfEachProjectAndTheOverviewTheProjectsWithoutOne() = runComposeUiTest {

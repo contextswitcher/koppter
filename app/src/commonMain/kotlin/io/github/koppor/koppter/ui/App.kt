@@ -274,6 +274,7 @@ fun App(
             LocalProjectEditor provides projectEditor,
             LocalSetDue provides controller::setDue,
             LocalSkip provides { entry -> if (controller.skippable(entry)) ({ controller.skip(entry) }) else null },
+            LocalPeriods provides controller.periods,
             LocalOpensOutlook provides controller.readsOutlook,
             LocalArchive provides (controller::archiveTasks).takeIf { controller.archives },
         ) {

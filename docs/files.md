@@ -5,7 +5,7 @@
 | `todo.txt` | The tasks |
 | `notes/<name>.md` | The note of the task with the tag `note:<name>.md`, as Markdown |
 | `notes/<name>-<number>.jpg` | An [image](format.md#images-of-a-task) that the note shows |
-| `koppter.yml` | Configuration of this application that belongs to the `todo.txt` file: the [board columns defined by filters](views.md#board), the [share actions](android.md#sharing-to-koppter-on-android), the [names of the priorities](views.md#names-for-priorities), the [links of projects and contexts](configuration.md#links-of-projects-and-contexts), the [defaults for new tasks](configuration.md#defaults-for-new-tasks), the days until the [archive of completed tasks](#archive-of-completed-tasks), the [contexts of projects](configuration.md#projects-of-contexts), and the time maps and barriers for [planning](planning.md) |
+| `koppter.yml` | Configuration of this application that belongs to the `todo.txt` file: the [board columns defined by filters](views.md#board), the [share actions](android.md#sharing-to-koppter-on-android), the [names of the priorities](views.md#names-for-priorities), the [links of projects and contexts](configuration.md#links-of-projects-and-contexts), the [defaults for new tasks](configuration.md#defaults-for-new-tasks), the days until the [archive of completed tasks](#archive-of-completed-tasks), the [contexts of projects](configuration.md#projects-of-contexts), the [periods of recurring tasks](format.md#periods-of-a-recurring-task), and the time maps and barriers for [planning](planning.md) |
 | `ice_recur.txt` | Schedules of [recurring tasks](format.md#recurring-tasks) in the format of the ice_recur add-on, such as `weekly ; day Monday - (B) Plan the week` |
 | `done.txt` | The [tasks completed more than a week ago](#archive-of-completed-tasks) |
 | `calendar.txt` | The [plan](planning.md): when the open tasks are worked on, one line per day |
@@ -73,7 +73,7 @@ The option `--output-format` before the file selects another form of the finding
 
 | Severity | Findings |
 | --- | --- |
-| error | A value of `due:`, `deadline:`, `t:`, `rec:`, `dur:`, `tt:`, `at:` or `dueby:` that is not read; `p:` without a task of that `id:`; an `id:` of two tasks; a `note:` whose file does not exist; a line of `ice_recur.txt` that is not understood; a time map or limit in `koppter.yml` that is not understood |
+| error | A value of `due:`, `deadline:`, `t:`, `rec:`, `dur:`, `tt:`, `at:` or `dueby:` that is not read; `p:` without a task of that `id:`; an `id:` of two tasks; a `note:` whose file does not exist; a line of `ice_recur.txt` that is not understood; a time map, limit or period in `koppter.yml` that is not understood; a name of `except:` that names no period there |
 | warning | A tag given twice; a tag with a space after its colon; a tag behind a `+`, `@` or `#`, such as `+rec:+1w`, which is a project; `dueby:` without `due:`; a start date after the due date; a line that a change of its task would write differently; a context, project or hashtag that is written elsewhere with other capitals |
 | info | The open tasks without context, which are in the [inbox](views.md#inbox) |
 

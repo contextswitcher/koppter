@@ -333,7 +333,7 @@ Needs: impl, utest
 ### Findings in the files
 `dsn~lint-files~1`
 
-`lintFiles` reads the todo.txt file at a path and adds what the files next to it have: a note is looked up in the directory `notes`, a line of `ice_recur.txt` that `iceRecurLines` does not understand is an error, and so is each problem of the plan configuration in `koppter.yml`.
+`lintFiles` reads the todo.txt file at a path and adds what the files next to it have: a note is looked up in the directory `notes`, a line of `ice_recur.txt` that `iceRecurLines` does not understand is an error, and so is each problem of the plan configuration and of the periods in `koppter.yml`, and a name of `except:` that names no period there.
 A problem of a share action in `koppter.yml` is a warning.
 The findings name each file by the path that the path of the todo.txt file gives it.
 `lintMain` prints the findings, writes their count to the error stream, and ends with 1 if an error is among the findings and with 2 if the arguments are not understood or the path is no file.

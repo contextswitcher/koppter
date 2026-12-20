@@ -16,6 +16,18 @@ Covers:
 
 Needs: dsn
 
+### Periods left out by a recurring task
+`req~recurrence-except~1`
+
+The user names spans of days once, such as the lecture-free times of a semester, and a recurring task names those of them that its next occurrences leave out.
+A span may lack its last day, so that a series ends there by itself, such as at the end of the lectures.
+
+Covers:
+
+* `feat~extensions~1`
+
+Needs: dsn
+
 ### Top tasks
 `req~top-tasks~1`
 
@@ -429,6 +441,21 @@ A task with only a start date gets a new start date; a task without dates gets a
 Covers:
 
 * `req~recurring-tasks~1`
+
+Needs: impl, utest
+
+### Periods of a recurrence
+`dsn~recurrence-except~1`
+
+The key `periods` of `koppter.yml` maps a name to days and spans of days, `2026-12-24..2027-01-06` or `2027-01-16..` without end; `Periods.of` reads them.
+The tag `except:` of a task names periods, separated by commas.
+`Task.nextOccurrence` moves a next due date (or start date) that lies in one of them by the recurrence until it lies after the span, and returns `null` in a span without end; completing, *Skip this time* and `expire` take that result, so that a series that ends adds no occurrence and an expired task whose series ended is removed.
+A name that `koppter.yml` does not define leaves out nothing, and `lintFiles` reports it as an error, as it does a token of a period that is no date and no span.
+
+Covers:
+
+* `req~recurrence-except~1`
+* `adr~recurrence-except~1`
 
 Needs: impl, utest
 

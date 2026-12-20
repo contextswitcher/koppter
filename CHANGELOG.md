@@ -9,6 +9,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ### Added
 
+- A recurring task with the tag `except:` leaves out the days of the periods that the key `periods` of `koppter.yml` names, such as `"lecture-free": "2026-12-24..2027-01-06 2027-01-16.."`; a period without end ends the series.
 - In the list, a drag with Shift held selects the tasks from the first to the last one passed, and a Shift click extends the selection; the menu of the right mouse button on a selected task then moves the due date of all selected tasks, or removes it, in one change.
 - The settings and the check `jbang lint@contextswitcher/koppter` point out a share action whose priority does not stand at the start, such as `{} (B)`, where it becomes text of the task.
 - In the dialog of a task, a project that is added marks the contexts that its other tasks carry most often, at most three, also where *Projects of contexts* names none for it.

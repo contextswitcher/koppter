@@ -40,6 +40,12 @@ Without `exp:` it stays overdue until it is done, which is right for what still 
 Prepare the lecture +Teaching due:2026-11-20 exp:2026-11-20 rec:+1w
 ```
 
+Breaks, such as the lecture-free times of a semester, are periods of `koppter.yml` that the task names with `except:`; a period without end, `2027-01-16..`, ends the series:
+
+```text
+Prepare the lecture +Teaching due:2026-11-20 exp:2026-11-20 rec:+1w except:lecture-free
+```
+
 ## The file `ice_recur.txt`
 
 It lies next to the todo.txt file, with that fixed name.

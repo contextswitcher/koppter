@@ -3,7 +3,9 @@ package io.github.koppor.koppter.storage
 import io.github.koppor.koppter.todotxt.Finding
 import io.github.koppor.koppter.todotxt.ICE_RECUR_FILE
 import io.github.koppor.koppter.todotxt.LintFormat
+import io.github.koppor.koppter.todotxt.Periods
 import io.github.koppor.koppter.todotxt.Severity
+import io.github.koppor.koppter.todotxt.Task
 import io.github.koppor.koppter.todotxt.TodoFile
 import io.github.koppor.koppter.todotxt.iceRecurLines
 import io.github.koppor.koppter.todotxt.lint
@@ -27,13 +29,21 @@ fun lintFiles(todo: Path): List<Finding> {
         val name = todo.resolveSibling(ICE_RECUR_FILE).toString()
         iceRecurLines(file.readText()).filter { it.entry == null }.map { Finding(it.number, Severity.ERROR, "the line is not understood", name) }
     }
-    val config = directory.resolve(ConfigFile.NAME).takeIf { it.exists() }?.let { file ->
-        val text = file.readText()
+    val configText = directory.resolve(ConfigFile.NAME).takeIf { it.exists() }?.readText()
+    val config = configText?.let { text ->
         val name = todo.resolveSibling(ConfigFile.NAME).toString()
         ConfigFile.planConfig(text).problems.map { Finding(0, Severity.ERROR, it, name) } +
-            ConfigFile.shareActions(text).mapNotNull { it.problem }.map { Finding(0, Severity.WARNING, it, name) }
+            ConfigFile.shareActions(text).mapNotNull { it.problem }.map { Finding(0, Severity.WARNING, it, name) } +
+            // [impl->dsn~recurrence-except~1]
+            Periods.problems(ConfigFile.entries(text, ConfigFile.PERIODS)).map { Finding(0, Severity.ERROR, it, name) }
     }
-    return tasks + schedule.orEmpty() + config.orEmpty()
+    // [impl->dsn~recurrence-except~1]
+    val periods = ConfigFile.periods(configText.orEmpty())
+    val undefined = TodoFile.parse(todo.readText()).lines.withIndex().flatMap { (index, line) ->
+        line.takeIf { it.isNotBlank() }?.let(Task::parse)?.except.orEmpty().filterNot(periods::isDefined)
+            .map { Finding(index + 1, Severity.ERROR, "except:$it names no period of ${ConfigFile.NAME}", todo.toString()) }
+    }
+    return tasks + undefined + schedule.orEmpty() + config.orEmpty()
 }
 
 /** The format and the path that the arguments of the command line give; `null` if they are not understood. */

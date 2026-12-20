@@ -14,6 +14,7 @@ import io.github.koppor.koppter.outlook.OutlookBridge
 import io.github.koppor.koppter.outlook.OutlookBusy
 import io.github.koppor.koppter.outlook.OutlookCalendar
 import io.github.koppor.koppter.plan.Block
+import io.github.koppor.koppter.todotxt.Periods
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.coroutines.Dispatchers
@@ -677,6 +678,10 @@ class TodoController(
     private var shownDays: Pair<LocalDate, LocalDate>? = null
 
     /** The words by which an event of a calendar is on the sideline, as the configuration lists them. */
+    /** The named spans of days of the configuration that a recurring task with `except:` leaves out. */
+    // [impl->dsn~recurrence-except~1]
+    val periods: Periods get() = ConfigFile.periods(config.orEmpty())
+
     val sidelineWords: List<String> get() = ConfigFile.entries(config.orEmpty(), ConfigFile.SIDELINE).map { it.first.trim() }.filter(String::isNotEmpty)
 
     /** Puts the event, for a repeating one all its occurrences, on the sideline or takes it off: its time then counts as free for the next plan, or as taken. */
@@ -1513,7 +1518,7 @@ class TodoController(
         val today = today()
         if (expiryChecked == today || syncStatus?.state == SyncState.RUNNING) return
         guarded {
-            val expired = expire(file, today)
+            val expired = expire(file, today, periods)
             if (expired != null) {
                 val changes = listOf("Remove" to expired.removed, "Skip" to expired.skipped).filter { (_, tasks) -> tasks.isNotEmpty() }
                 write(
@@ -1769,7 +1774,7 @@ class TodoController(
             val done = if (by != null && own.size > 1) task.withTag(Task.DONE_BY, by) else task
             var new = file.replace(index, done.complete(today(), settings.writeDates || own.isNotEmpty()))
             // [impl->dsn~recurrence-on-completion~1]
-            entry.task.nextOccurrence(today())?.let { new = new.add(it.created(today(), settings.writeDates)) }
+            entry.task.nextOccurrence(today(), periods)?.let { new = new.add(it.created(today(), settings.writeDates)) }
             write(new, "Complete task: ${entry.task.description}")
             // [impl->dsn~outlook-complete~1]
             entry.task.tag(Task.OUTLOOK)?.let(Outlook::entryId)?.let { entryId -> guarded { outlook?.complete(entryId) } }
@@ -1914,7 +1919,7 @@ class TodoController(
     // [impl->dsn~skip-occurrence~1]
     fun skip(entry: Entry) {
         val index = locate(entry) ?: return
-        val next = entry.task.nextOccurrence(today())
+        val next = entry.task.nextOccurrence(today(), periods)
         write(if (next == null) file.remove(index) else file.replace(index, next), "Skip task: ${entry.task.description}")
     }
 

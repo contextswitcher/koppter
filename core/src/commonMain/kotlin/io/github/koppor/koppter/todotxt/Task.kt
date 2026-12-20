@@ -109,6 +109,9 @@ data class Task(
 
     val recurrence: Recurrence? get() = tag(RECURRENCE)?.let(Recurrence::parse)
 
+    /** The names of the periods whose days the next occurrences leave out, from the tag `except:`, separated by commas. */
+    val except: List<String> get() = tag(EXCEPT)?.split(',')?.map(String::trim)?.filter(String::isNotEmpty).orEmpty()
+
     /** The time the task is expected to take. */
     val duration: Duration? get() = tag(DURATION)?.let(::parseDuration)
 
@@ -249,14 +252,21 @@ data class Task(
      * A strict recurrence counts from the due date (or, without one, the threshold date) of this task,
      * a plain one from [today]. The distance between threshold and due date is kept.
      * A task without either date gets a due date, as the recurrence would otherwise be invisible.
+     * A day in one of the [periods] that `except:` names is passed over; in a period without end, the series ends with `null`.
      */
     // [impl->dsn~recurrence-on-completion~1]
-    fun nextOccurrence(today: LocalDate): Task? {
+    fun nextOccurrence(today: LocalDate, periods: Periods = Periods.NONE): Task? {
         val recurrence = recurrence ?: return null
         val due = due
         val threshold = threshold
         val from = if (recurrence.strict) due ?: threshold ?: today else today
-        val next = recurrence.next(from)
+        var next = recurrence.next(from)
+        // [impl->dsn~recurrence-except~1]
+        while (true) {
+            val span = periods.covering(except, next) ?: break
+            val last = span.to ?: return null
+            while (next <= last) next = recurrence.next(next)
+        }
         // The next occurrence starts anew: nothing was worked on it.
         // [impl->dsn~not-before-time~1]
         val open = (if (completed) reopen() else this).withTag(SPENT, null).withTag(STARTED, null).withTag(AFTER, null)
@@ -318,6 +328,7 @@ data class Task(
 
         /** The member of a family who completed a task of several members. */
         const val DONE_BY = "doneby"
+        const val EXCEPT = "except"
 
         /** As topydo writes dependencies: a task with [ID] waits for the tasks whose [PARENT] has the same value. */
         const val ID = "id"

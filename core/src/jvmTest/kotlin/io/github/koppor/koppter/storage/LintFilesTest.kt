@@ -34,6 +34,22 @@ class LintFilesTest {
         )
     }
 
+    // [utest->dsn~recurrence-except~1]
+    @Test
+    fun aPeriodThatIsNotDefinedOrNotReadIsAnError() {
+        val directory = createTempDirectory("lint")
+        val todo = directory.resolve("todo.txt")
+        todo.writeText("Prepare the lecture @work due:2026-12-17 rec:+1w except:lecture-free\nSweep the floor @home due:2026-12-17 rec:1w except:vacation\n")
+        directory.resolve("koppter.yml").writeText("periods:\n  \"lecture-free\": \"2026-12-24..2027-01-06 christmas\"\n")
+        assertEquals(
+            listOf(
+                "todo.txt:2: error: except:vacation names no period of koppter.yml",
+                "koppter.yml: error: period \"lecture-free\": \"christmas\" is no date and no span like 2026-12-24..2027-01-06",
+            ).map { "$directory${java.io.File.separator}$it" },
+            lintFiles(todo).map { it.toString() },
+        )
+    }
+
     // [utest->dsn~lint-formats~1]
     @Test
     fun theCommandLineNamesTheFormatAndTheFile() {

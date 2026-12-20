@@ -18,7 +18,7 @@ data class Expired(val file: TodoFile, val removed: List<Task>, val skipped: Lis
  */
 // [impl->dsn~expiry~1]
 // [impl->dsn~expired-occurrence~1]
-fun expire(file: TodoFile, today: LocalDate): Expired? {
+fun expire(file: TodoFile, today: LocalDate, periods: Periods = Periods.NONE): Expired? {
     val removed = mutableListOf<Task>()
     val skipped = mutableListOf<Task>()
     val lines = file.lines.mapNotNull { line ->
@@ -26,18 +26,18 @@ fun expire(file: TodoFile, today: LocalDate): Expired? {
         val expired = !task.completed && task.expires.let { it != null && it < today } &&
             task.tag(Task.OUTLOOK) == null && task.tag(Task.LATEX) == null
         if (!expired) return@mapNotNull line
-        val next = task.nextUnexpired(today)
+        val next = task.nextUnexpired(today, periods)
         (if (next == null) removed else skipped) += task
         next?.toLine()
     }
     return if (removed.isEmpty() && skipped.isEmpty()) null else Expired(file.copy(lines = lines), removed, skipped)
 }
 
-/** The first later occurrence whose last day is not before [today]; `null` without a `rec:` tag. */
-private fun Task.nextUnexpired(today: LocalDate): Task? {
-    var next = nextOccurrence(today) ?: return null
+/** The first later occurrence whose last day is not before [today]; `null` without a `rec:` tag or when the series ends in one of the [periods]. */
+private fun Task.nextUnexpired(today: LocalDate, periods: Periods): Task? {
+    var next = nextOccurrence(today, periods) ?: return null
     while (next.expires!! < today) {
-        val later = next.nextOccurrence(today)!!
+        val later = next.nextOccurrence(today, periods) ?: return null
         // A plain recurrence counts from today each time: with a last day long before the due date, it never catches up.
         if (later.expires!! <= next.expires!!) break
         next = later

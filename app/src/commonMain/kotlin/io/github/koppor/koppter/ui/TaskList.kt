@@ -554,6 +554,7 @@ private fun DueMenu(expanded: Boolean, entries: List<Entry>, today: LocalDate, o
     val setDue = LocalSetDue.current
     val entry = entries.singleOrNull()
     val skip = entry?.let { LocalSkip.current(it) }
+    val periods = LocalPeriods.current
     val archive = LocalArchive.current
     // Read outside the menu: its popup gets the handler of the platform, not the one of the application.
     val uriHandler = LocalUriHandler.current
@@ -633,7 +634,7 @@ private fun DueMenu(expanded: Boolean, entries: List<Entry>, today: LocalDate, o
                 text = { Text("Skip this time") },
                 // The day on which a task with `rec:` comes back; one of the schedule comes back on its next day of the schedule.
                 trailingIcon = {
-                    entry?.task?.nextOccurrence(today)?.let { it.due ?: it.threshold }?.let { date ->
+                    entry?.task?.nextOccurrence(today, periods)?.let { it.due ?: it.threshold }?.let { date ->
                         Text("next $date", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },

@@ -10,6 +10,7 @@ The column *Source* names the tool or document that defines each of them; those 
 | --- | --- | --- | --- |
 | `due:2026-12-24` | Due date | [todo.txt format](https://github.com/todotxt/todo.txt#additional-file-format-definitions), which names it as the example of a tag | *Due date* in the edit dialog. The label is highlighted on the day and marked when the date has passed; the list orders tasks of equal priority by due date. |
 | `exp:2026-12-01` | The last day on which the task is of use | This application | Typed into the task. An open task is removed the day after; one with `rec:` [moves on to its next occurrence](#skipping-an-occurrence) instead. Without `due:`, the task is due on that day ([decision 0056](decisions/0056-tag-for-the-last-day-of-a-task.md)). |
+| `except:lecture-free` | Periods of `koppter.yml` that the next occurrences of a recurring task leave out | This application | Typed into the task; see [periods of a recurring task](#periods-of-a-recurring-task) ([decision 0070](decisions/0070-tag-for-the-periods-that-a-recurring-task-leaves-out.md)). |
 | `t:2026-12-01` | Start date, which Simpletask calls the threshold date: the task is not relevant before that day | [Simpletask](https://github.com/mpcjanssen/simpletask-android/blob/master/app/src/main/assets/index.en.md#extensions) | *Start date* in the edit dialog. The task is hidden until that day, also from a search; *Show tasks before their start date* in the filter panel shows it, and while it is off, it says how many tasks it hides, such as *(+1)*. |
 | `rec:1w` | Recurrence: completing the task adds its next occurrence | [topydo](https://github.com/topydo/topydo/wiki/Recurrence), with the business days of [Simpletask](https://github.com/mpcjanssen/simpletask-android/blob/master/app/src/main/assets/index.en.md#extensions) | See [recurring tasks](#recurring-tasks). |
 | `ice_recur.txt` | Schedules that add tasks on certain days | [ice_recur](https://github.com/rlpowell/todo-text-stuff/blob/master/ice_recur), an [add-on](https://github.com/todotxt/todo.txt-cli/wiki/Todo.sh-Add-on-Directory#ice_recur-another-recurring-task-action-but-with-much-more-flexibility) of the todo.txt command line | See [recurring tasks](#recurring-tasks). |
@@ -139,6 +140,22 @@ The `todo.txt` file has no mark for a skipped task ([decision 0063](decisions/00
 A task that is of no use after its day, such as preparing a weekly lecture, states its last day with `exp:`, and koppter skips the occurrence by itself once that day has passed ([decision 0067](decisions/0067-an-expired-recurring-task-moves-on.md)).
 On 2026-11-12, `Prepare the lecture due:2026-11-11 exp:2026-11-11 rec:+1w` becomes `Prepare the lecture due:2026-11-18 exp:2026-11-18 rec:+1w`.
 A recurring task without `exp:` stays overdue.
+
+#### Periods of a recurring task
+
+A task with `rec:` can leave out the days of periods, such as the lecture-free times of a semester, and end its series at the end of the lectures.
+The periods are named once in `koppter.yml`; a span without its last day lasts forever:
+
+```yaml
+periods:
+  "lecture-free": "2026-12-24..2027-01-06 2027-01-16.."
+```
+
+The tag `except:` names the periods of a task, separated by commas: `Prepare the lecture due:2026-12-17 exp:2026-12-17 rec:+1w except:lecture-free`.
+Its next occurrence falls on 2027-01-07, the first day after the span that the recurrence reaches, and keeps the distance of `exp:`, `deadline:` and `t:` to the due date.
+After 2027-01-14 the next day would lie in the span without end, so the series ends: completing the task adds no next occurrence, and if it has expired, it is removed.
+The period applies to the due date, which for the preparation of a lecture is the day before the lecture.
+`koppter lint` reports a name of `except:` that `koppter.yml` does not define.
 
 ### Deadline next to the due date
 
