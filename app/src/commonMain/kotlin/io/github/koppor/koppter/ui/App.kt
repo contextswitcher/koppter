@@ -463,14 +463,19 @@ controller::search,
             "Search text", "filter-text", modifier.focusRequester(filterFocus),
         )
     }
-    // [impl->dsn~filter-hidden-matches~2]
+    // [impl->dsn~filter-hidden-matches~3]
     // Only while the view hides some of the matches: a count that the list already shows explains nothing.
-    val hiddenMatches = controller.textMatches?.takeIf { (all, shown) -> shown < all }
+    val hiddenMatches = controller.textMatches?.takeIf { it.shown < it.all }
     val hiddenLine: @Composable (Modifier, () -> Unit) -> Unit = { modifier, afterShow ->
-        hiddenMatches?.let { (all, shown) ->
+        hiddenMatches?.let { (all, shown, future) ->
             Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
                 Text(
-                    "${if (all == 1) "1 match" else "$all matches"} in the file, $shown shown here",
+                    listOfNotNull(
+                        "$shown shown here",
+                        // Separately, as the option of the filter panel shows them without the completed ones that Show all adds.
+                        (if (future == 1) "1 before its start date" else "$future before their start date").takeIf { future > 0 },
+                        "${if (all == 1) "1 match" else "$all matches"} in the file",
+                    ).joinToString(", "),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f, fill = false).testTag("filter-hidden"),
                 )
@@ -491,6 +496,7 @@ controller::search,
             projects = controller.projects,
             contexts = controller.contexts,
             hashtags = controller.hashtags,
+            futureCount = controller.futureCount,
             topCount = controller.settings.topCount,
             topOnly = controller.topOnly,
             onTopOnly = { controller.topOnly = it },
@@ -702,6 +708,14 @@ controller::search,
                             // [impl->dsn~filter-empty~1]
                             val filterButtons: @Composable () -> Unit = {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    // [impl->dsn~filter-future-count~1]
+                                    // First: it keeps the criteria that the user chose, which Clear filter would throw away.
+                                    val future = controller.futureCount
+                                    if (future > 0) {
+                                        TextButton(onClick = { controller.filter = controller.filter.copy(hideFuture = false) }, modifier = Modifier.testTag("list-show-future")) {
+                                            Text(if (future == 1) "Show 1 task before its start date" else "Show $future tasks before their start date")
+                                        }
+                                    }
                                     if (controller.filterActive) {
                                         TextButton(onClick = controller::clearFilter, modifier = Modifier.testTag("list-clear-filter")) { Text("Clear filter") }
                                     }
@@ -716,7 +730,10 @@ controller::search,
                                     Text("No tasks", color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 } else {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text("No task matches the filter", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(
+                                            if (controller.futureCount > 0) "Only tasks before their start date match the filter" else "No task matches the filter",
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
                                         filterButtons()
                                     }
                                 }

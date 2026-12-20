@@ -64,10 +64,10 @@ Covers:
 Needs: dsn
 
 ### Filter criteria
-`req~filter-criteria~1`
+`req~filter-criteria~2`
 
 The user restricts the list by completion state (all, completed, open), by a text, by priorities, by projects and by contexts.
-Tasks with a start date (`t:`) in the future are hidden unless the user asks for them or searches for a text in the list or the inbox.
+Tasks with a start date (`t:`) in the future are hidden unless the user asks for them, also while a text is searched; the application tells how many tasks that hides.
 
 Covers:
 
@@ -217,7 +217,7 @@ The default shows open tasks whose start date is not in the future.
 
 Covers:
 
-* `req~filter-criteria~1`
+* `req~filter-criteria~2`
 
 Needs: impl, utest
 

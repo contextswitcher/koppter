@@ -201,7 +201,7 @@ class AppTest {
         onNodeWithTag("edit-dialog").assertExists()
     }
 
-    // [utest->dsn~visible-tasks~1]
+    // [utest->dsn~visible-tasks~2]
     // [utest->dsn~task-card~1]
     @Test
     fun showsOpenTasksWithDescriptionAndLabels() = runComposeUiTest {
@@ -217,19 +217,42 @@ class AppTest {
         onNodeWithTag("overdue-separator", useUnmergedTree = true).assertDoesNotExist()
     }
 
-    // [utest->dsn~visible-tasks~1]
+    // [utest->dsn~visible-tasks~2]
+    // [utest->dsn~filter-future-count~1]
+    // [utest->dsn~filter-hidden-matches~3]
     @Test
-    fun searchInListAndInboxFindsTasksBeforeTheirStartDate() = runComposeUiTest {
-        storage.text = "JavaLand talk +Talks due:2027-09-01 t:2027-07-01\n"
+    fun theOptionForTasksBeforeTheirStartDateCountsWhatItHidesAlsoWhileSearching() = runDesktopComposeUiTest(width = 1280, height = 720) {
+        storage.text = "JavaLand talk +Talks due:2027-09-01 t:2027-07-01\nBook the hotel +Talks\nx 2026-11-01 Submit the abstract +Talks\n"
         val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
         setContent { App(controller, "todo.txt") }
+        onNodeWithTag("filter-future").assertTextEquals("Show tasks before their start date (+1)")
+        // A filter for a project counts only the tasks of the project.
+        runOnUiThread { controller.filter = controller.filter.copy(projects = setOf("Talks")) }
+        onNodeWithTag("filter-future").assertTextEquals("Show tasks before their start date (+1)")
         onNodeWithText("JavaLand talk").assertDoesNotExist()
-        controller.filter = controller.filter.copy(text = "javaland")
+        // The end of the list offers to show it, and keeps the project.
+        onNodeWithTag("list-show-future").assertTextEquals("Show 1 task before its start date").performClick()
         onNodeWithText("JavaLand talk").assertExists()
+        assertEquals(setOf("Talks"), controller.filter.projects)
+        onNodeWithTag("list-show-future").assertDoesNotExist()
+        runOnUiThread { controller.filter = controller.filter.copy(hideFuture = true) }
+        // A search does not show the task by itself: the option decides, and the line below the field names what it hides.
+        runOnUiThread { controller.filter = controller.filter.copy(projects = emptySet()) }
+        onNodeWithTag("filter-text").performTextInput("talks")
+        onNodeWithText("JavaLand talk").assertDoesNotExist()
+        onNodeWithTag("filter-future").assertTextEquals("Show tasks before their start date (+1)")
+        onNodeWithTag("filter-hidden").assertTextEquals("1 shown here, 1 before its start date, 3 matches in the file")
+        onNodeWithTag("filter-future").performClick()
+        onNodeWithText("JavaLand talk").assertExists()
+        onNodeWithTag("filter-future").assertTextEquals("Show tasks before their start date")
+        onNodeWithTag("filter-hidden").assertTextEquals("2 shown here, 3 matches in the file")
         controller.view = View.INBOX
         onNodeWithText("JavaLand talk").assertExists()
-        controller.view = View.BOARD
-        onNodeWithText("JavaLand talk").assertDoesNotExist()
+        // A search that the option hides nothing of has no number.
+        onNodeWithTag("filter-future").performClick()
+        onNodeWithTag("filter-text").performTextClearance()
+        onNodeWithTag("filter-text").performTextInput("hotel")
+        onNodeWithTag("filter-future").assertTextEquals("Show tasks before their start date")
     }
 
     // [utest->dsn~overdue-separator~1]
@@ -312,6 +335,52 @@ class AppTest {
         onNodeWithTag("due-edit").performClick()
         onNodeWithText("No date").performClick()
         assertEquals("Post signs +GarageSale", storage.text.lines()[1])
+    }
+
+    // [utest->dsn~multi-select~1]
+    @Test
+    fun aDragWithShiftSelectsTasksWhoseMenuMovesThemAll() = runComposeUiTest {
+        start()
+        fun card(description: String) = onNode(hasTestTag("task") and hasText(description, substring = true))
+        // The list shows: Thank Mom (A, due), Schedule pickup (B), Post signs.
+        val from = card("Thank Mom").getBoundsInRoot()
+        val to = card("Post signs").getBoundsInRoot()
+        onNodeWithTag("task-list").performKeyInput { keyDown(Key.ShiftLeft) }
+        card("Thank Mom").performMouseInput {
+            moveTo(center)
+            press()
+            moveBy(Offset(0f, (to.top - from.top).toPx()))
+            release()
+        }
+        onNodeWithTag("task-list").performKeyInput { keyUp(Key.ShiftLeft) }
+        // The press with Shift neither opens nor moves the task.
+        onNodeWithTag("edit-dialog").assertDoesNotExist()
+        card("Schedule pickup").assertIsSelected()
+        card("Post signs").assertIsSelected()
+        card("Thank Mom").assertIsSelected()
+        assertEquals(4, storage.text.lines().count { it.isNotEmpty() })
+        card("Post signs").performMouseInput { rightClick() }
+        onNodeWithTag("menu-selection").assertTextEquals("3 selected tasks")
+        onNodeWithTag("menu-outlook").assertDoesNotExist()
+        onNodeWithTag("due-2026-11-15").performClick()
+        assertEquals(
+            listOf("(B) Schedule pickup +GarageSale @phone due:2026-11-15", "Post signs +GarageSale due:2026-11-15", "(A) Thank Mom @phone due:2026-11-15"),
+            storage.text.lines().take(3),
+        )
+        assertEquals("Set the due date of 3 tasks", storage.changes.last())
+        // The change ends the selection; the menu of a task acts on that task alone again.
+        card("Post signs").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected))
+        card("Post signs").performMouseInput { rightClick() }
+        onNodeWithTag("menu-selection").assertDoesNotExist()
+        onNodeWithTag("due-2026-11-13").performClick()
+        assertEquals("Post signs +GarageSale due:2026-11-13", storage.text.lines()[1])
+        // A Shift click selects one task; Esc ends the selection.
+        onNodeWithTag("task-list").performKeyInput { keyDown(Key.ShiftLeft) }
+        card("Post signs").performMouseInput { click(center) }
+        onNodeWithTag("task-list").performKeyInput { keyUp(Key.ShiftLeft) }
+        card("Post signs").assertIsSelected()
+        onNodeWithTag("task-list").performKeyInput { pressKey(Key.Escape) }
+        card("Post signs").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected))
     }
 
     // [utest->dsn~skip-occurrence~1]
@@ -3081,13 +3150,13 @@ class AppTest {
         }
         // Two blocks, or two columns of the board, of one task count once.
         assertSwitches("Today (2)", "List (3)", "Agenda (3)", "Week (2)", "Board (3)", "Inbox (2)", "Overview")
-        // Each view counts with its own rule, whichever is selected: a search in the list and the inbox finds tasks before their start date.
+        // Each view counts with its own rule, whichever is selected; a search does not show the tasks before their start date.
         for (view in listOf(View.LIST, View.BOARD)) {
             runOnUiThread {
                 controller.view = view
                 controller.search("the")
             }
-            assertSwitches("Today (1)", "List (3)", "Agenda (2)", "Week (1)", "Board (2)", "Inbox (2)", "Overview")
+            assertSwitches("Today (1)", "List (2)", "Agenda (2)", "Week (1)", "Board (2)", "Inbox (1)", "Overview")
         }
         runOnUiThread { controller.search("report") }
         assertSwitches("Today (0)", "List (1)", "Agenda (1)", "Week (1)", "Board (1)", "Inbox (0)", "Overview")
@@ -4033,7 +4102,7 @@ class AppTest {
         onNodeWithText("Post signs").assertIsDisplayed()
     }
 
-    // [utest->dsn~filter-hidden-matches~2]
+    // [utest->dsn~filter-hidden-matches~3]
     @Test
     fun aViewThatHidesMatchesSaysSoAndShowsThemInTheList() = runDesktopComposeUiTest(width = 1280, height = 720) {
         val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
@@ -4042,7 +4111,7 @@ class AppTest {
         onNodeWithTag("filter-text").performTextInput("garage")
         onNodeWithTag("filter-hidden").assertDoesNotExist()
         controller.view = View.TODAY
-        onNodeWithTag("filter-hidden").assertTextEquals("2 matches in the file, 0 shown here")
+        onNodeWithTag("filter-hidden").assertTextEquals("0 shown here, 2 matches in the file")
         onNodeWithTag("filter-show-all").assertTextEquals("Show in List").performClick()
         assertEquals(View.LIST, controller.view)
         assertEquals("garage", controller.filter.text)

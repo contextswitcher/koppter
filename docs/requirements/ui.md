@@ -129,6 +129,17 @@ Covers:
 
 Needs: dsn
 
+### Moving several tasks at once
+`req~multi-select~1`
+
+On the desktop, the user selects several tasks of the list with the mouse and Shift, as in the lists of Windows, and moves the due date of all of them at once, such as a pile of overdue reading.
+
+Covers:
+
+* `feat~task-list~1`
+
+Needs: dsn
+
 ### Skipping an occurrence
 `req~skip-occurrence~1`
 
@@ -450,14 +461,14 @@ Covers:
 Needs: impl, utest
 
 ### Visible tasks
-`dsn~visible-tasks~1`
+`dsn~visible-tasks~2`
 
 `TodoController.visible` is the list of entries that match the filter, in list order.
-With a search text, the list and the inbox also show the tasks before their start date.
+A search text does not show the tasks before their start date by itself: the option of the filter decides, so that the list and the count beside the option agree.
 
 Covers:
 
-* `req~filter-criteria~1`
+* `req~filter-criteria~2`
 * `req~list-order~1`
 
 Needs: impl, utest
@@ -758,6 +769,25 @@ A long press with the finger vibrates, and lifting the finger then opens the men
 Covers:
 
 * `req~move-due-date~1`
+
+Needs: impl, utest
+
+### Selection of tasks
+`dsn~multi-select~1`
+
+In `TaskList`, a press of the primary mouse button with Shift on a card selects that card, and while the button stays down the cards from it to the card under the pointer, in the order of the list and across groups.
+With a selection, a Shift click or a Shift drag extends it from the card where it started.
+These events are taken before the cards see them, so that the card neither opens nor is dragged.
+A selected card has the color `primaryContainer`, a border of `primary` in place of that of a near due date, and the semantic property *selected*.
+A click without Shift, Esc, and any change of the shown tasks end the selection; a change of the file thus ends it after an action of the menu.
+The menu of the due date of a selected card, from a secondary click or from the label of its due date, starts with the number of selected tasks and acts on all of them: its days, *Edit…* and *No due date* call `TodoController.setDue` with all of them, which writes one change for all; *Archive* stands when all are completed.
+*Focus in Outlook* and *Skip this time* stand only in the menu of one task.
+The menu of a card that is not selected acts on its task alone.
+Touch has no Shift, so the phone selects nothing; the board and the agenda select nothing either.
+
+Covers:
+
+* `req~multi-select~1`
 
 Needs: impl, utest
 
@@ -1107,9 +1137,10 @@ Covers:
 Needs: impl, utest
 
 ### Matches of the filter text that the view hides
-`dsn~filter-hidden-matches~2`
+`dsn~filter-hidden-matches~3`
 
-While the text of the filter finds more tasks in the file, completed ones and those before their start date included, than the view shows, a line below the field reads, for example, *2 matches in the file, 0 shown here*.
+While the text of the filter finds more tasks in the file, completed ones and those before their start date included, than the view shows, a line below the field reads, for example, *0 shown here, 1 before its start date, 2 matches in the file*.
+The middle part counts the open matches that the option for tasks before their start date hides; it is absent while there are none.
 Its button *Show in List*, or *Show all* in the list, switches to the list and shows every task with the text: it keeps the text and resets the other criteria of the filter, *Top* and *Next*; in the drawer, it also closes the drawer.
 While the view shows all matches, the line is absent, so that it stands only where it explains why a match is missing.
 Clearing the text of the filter that *Show all* left ends it: the filter returns to the open tasks, since completed ones are rarely searched for.
@@ -1118,6 +1149,21 @@ The views of the plan count the tasks of their days: today, the seven days of th
 Covers:
 
 * `req~filter-panel~1`
+
+Needs: impl, utest
+
+### Tasks hidden by their start date
+`dsn~filter-future-count~1`
+
+While *Show tasks before their start date* is off and the filter would find more tasks with it on, the option says how many, for example *Show tasks before their start date (+1)*.
+The number counts the open tasks that match every other criterion of the filter, the text included, and whose start date lies after today; *Top* and *Next* do not change it.
+Thus a filter for a project whose only task starts next year says why the list is empty, and where to find the task.
+Where the list, the board or the overview is empty or ends for that reason, the message reads *Only tasks before their start date match the filter*, and the button *Show 1 task before its start date* stands before *Clear filter*: it turns the option on and keeps the other criteria, which *Clear filter* would reset.
+
+Covers:
+
+* `req~filter-panel~1`
+* `req~filter-criteria~2`
 
 Needs: impl, utest
 
@@ -1132,7 +1178,7 @@ The exclusion is part of the filter, so that the list, the board, the overview a
 Covers:
 
 * `req~filter-panel~1`
-* `req~filter-criteria~1`
+* `req~filter-criteria~2`
 
 Needs: impl, utest
 

@@ -2,6 +2,9 @@ package io.github.koppor.koppter.ui
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.graphics.Canvas
@@ -11,6 +14,7 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -467,6 +471,20 @@ class ScreenshotTest {
             onNodeWithTag("task-list").performScrollToNode(hasText("Water the plants", substring = true))
             onNodeWithText("Water the plants", substring = true, useUnmergedTree = true).performMouseInput { rightClick() }
         }
+        screen("multi-select-menu") {
+            onNodeWithTag("list-switch").performClick()
+            val tasks = onAllNodesWithTag("task")
+            val (from, to) = tasks[0].getBoundsInRoot() to tasks[2].getBoundsInRoot()
+            onNodeWithTag("task-list").performKeyInput { keyDown(Key.ShiftLeft) }
+            tasks[0].performMouseInput {
+                moveTo(center)
+                press()
+                moveBy(Offset(0f, (to.top - from.top).toPx()))
+                release()
+            }
+            onNodeWithTag("task-list").performKeyInput { keyUp(Key.ShiftLeft) }
+            tasks[1].performMouseInput { rightClick() }
+        }
         screen("due-edit") {
             onNodeWithTag("list-switch").performClick()
             onNodeWithTag("task-list").performScrollToNode(hasText("Water the plants", substring = true))
@@ -565,6 +583,15 @@ class ScreenshotTest {
             onNodeWithTag("filter-text").performTextInput("no such task")
             if (width < 840) onNodeWithTag("filter-close").performClick()
             onNodeWithTag("list-clear-filter").assertExists()
+        }
+        // [utest->dsn~filter-future-count~1]
+        screen("filter-start-date-count", extra = "Get the flu shot +Health t:2027-03-01\n", link = "koppter://filter?project=Health") {
+            if (width < 840) onNodeWithTag("open-search").performClick()
+            onNodeWithTag("filter-future").assertTextEquals("Show tasks before their start date (+1)")
+        }
+        screen("list-hidden-start-date", extra = "Get the flu shot +Health t:2027-03-01\n") {
+            if (width < 840) onNodeWithTag("open-search").performClick()
+            onNodeWithTag("filter-text").performTextInput("flu")
         }
         screen("filter-search") {
             if (width < 840) onNodeWithTag("open-search").performClick()

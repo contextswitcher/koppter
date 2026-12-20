@@ -109,11 +109,11 @@ val LocalShowContext = staticCompositionLocalOf<(String) -> Unit> { {} }
 
 val LocalShowProject = staticCompositionLocalOf<(String) -> Unit> { {} }
 
-/** Sets the due date of a task of the list, as the menu of a task card does. */
 /** Whether a link of AnchorHub opens an item in Outlook: only where the bridge to Outlook runs, not on Android or without Outlook. */
 val LocalOpensOutlook = staticCompositionLocalOf { false }
 
-val LocalSetDue = staticCompositionLocalOf<(Entry, LocalDate?) -> Unit> { { _, _ -> } }
+/** Sets the due date of tasks of the list, as the menu of a task card does. */
+val LocalSetDue = staticCompositionLocalOf<(List<Entry>, LocalDate?) -> Unit> { { _, _ -> } }
 
 /** The action that skips this occurrence of a recurring task, as the menu of a task card offers it; `null` for a task that does not come back. */
 val LocalSkip = staticCompositionLocalOf<(Entry) -> (() -> Unit)?> { { null } }
