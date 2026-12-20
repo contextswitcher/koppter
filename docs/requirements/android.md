@@ -314,6 +314,8 @@ A `ShareAction` has a title and a template, a line in todo.txt syntax in which `
 The values of `due:` and `t:` in the template may be relative to the day of sharing, as in the filter expressions: `due:2w`.
 The shared text becomes the body of the task as it is, with line breaks as blanks.
 A priority at the start of the template, `(B) {}`, is the priority of the task; without one, and without actions, it is D, below the C of a task entered by hand, since a shared task is not clarified yet.
+A priority elsewhere in the template is text of the task, as in `{} (B)`; `ShareAction.problem` tells it with the corrected template.
+The settings show the problem in place of the help below the field, in the color of an error, while the user types, and saving stays possible, since such a text may be meant.
 The actions are kept in `koppter.yml` under the key `share-actions` and edited in the settings dialog, one per line as `title = template`.
 `TodoController.share` applies the action with the given title, or the first one, and adds the task; without actions, the shared text is the task.
 

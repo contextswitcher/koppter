@@ -8,9 +8,19 @@ import kotlinx.datetime.LocalDate
  * The [template] is a line in todo.txt syntax: `{}` stands for the shared text, which is put in front without it.
  * A due or threshold date may be an interval from the day of sharing: `{} @research>reading due:2w dur:1h`.
  * A priority at the start, `(B) {}`, is the priority of the task; without one, it is [DEFAULT_PRIORITY].
+ * Anywhere else, as in `{} (B)`, it is text of the task, which [problem] tells.
  */
 // [impl->dsn~share-actions~1]
 data class ShareAction(val title: String, val template: String) {
+    /** What the template does other than it was probably meant; `null` if there is nothing to tell. */
+    val problem: String?
+        get() {
+            val misplaced = MISPLACED_PRIORITY.find(template)?.value?.trim() ?: return null
+            val rest = template.replace(MISPLACED_PRIORITY, "").trim()
+            val corrected = if (PRIORITY in rest) rest else "$misplaced $rest"
+            return "$misplaced becomes text of the task, as it is not at the start. Write: $title = $corrected"
+        }
+
     fun task(shared: String, today: LocalDate): Task {
         val text = shared.trim().replace(WHITESPACE, " ")
         val priority = PRIORITY.find(template)
@@ -30,7 +40,8 @@ data class ShareAction(val title: String, val template: String) {
         /** Shared tasks have not been looked at yet, so they rank below the tasks entered by hand, which start at C. */
         const val DEFAULT_PRIORITY = 'D'
         private const val PLACEHOLDER = "{}"
-        private val PRIORITY = Regex("^\\(([A-Z])\\)\\s+")
+        private val PRIORITY = Regex("^\\(([A-Z])\\)(\\s+|$)")
+        private val MISPLACED_PRIORITY = Regex("\\s+\\([A-Z]\\)(?=\\s|$)")
         private val WHITESPACE = Regex("\\s+")
 
         /** Reads the actions: one per line as `title = template`; lines without a title are skipped. */

@@ -2412,6 +2412,17 @@ class AppTest {
         // A title that no action has, and no title, apply the first action.
         assertEquals("Added (inbox): Milk", controller.share("Milk", "gone"))
         assertEquals("(D) Milk @inbox", storage.text.trim().lines().last())
+
+        // A priority behind the shared text would be text of the task: the field tells it, and saving stays possible.
+        onNodeWithTag("open-settings").performClick()
+        onNodeWithTag("settings-tab-tasks").performClick()
+        onNodeWithTag("settings-share-actions-problem", useUnmergedTree = true).assertDoesNotExist()
+        onNodeWithTag("settings-share-actions").performScrollTo().performTextReplacement("reading = {} (D) @reading")
+        onNodeWithTag("settings-share-actions-problem", useUnmergedTree = true)
+            .assertTextEquals("(D) becomes text of the task, as it is not at the start. Write: reading = (D) {} @reading")
+        onNodeWithTag("settings-save").assertIsEnabled()
+        onNodeWithTag("settings-share-actions").performTextReplacement("reading = (D) {} @reading")
+        onNodeWithTag("settings-share-actions-problem", useUnmergedTree = true).assertDoesNotExist()
     }
 
     // [utest->dsn~overview~1]
