@@ -450,14 +450,14 @@ Covers:
 Needs: impl, utest
 
 ### Visible tasks
-`dsn~visible-tasks~1`
+`dsn~visible-tasks~2`
 
 `TodoController.visible` is the list of entries that match the filter, in list order.
-With a search text, the list and the inbox also show the tasks before their start date.
+A search text does not show the tasks before their start date by itself: the option of the filter decides, so that the list and the count beside the option agree.
 
 Covers:
 
-* `req~filter-criteria~1`
+* `req~filter-criteria~2`
 * `req~list-order~1`
 
 Needs: impl, utest
@@ -1105,9 +1105,10 @@ Covers:
 Needs: impl, utest
 
 ### Matches of the filter text that the view hides
-`dsn~filter-hidden-matches~2`
+`dsn~filter-hidden-matches~3`
 
-While the text of the filter finds more tasks in the file, completed ones and those before their start date included, than the view shows, a line below the field reads, for example, *2 matches in the file, 0 shown here*.
+While the text of the filter finds more tasks in the file, completed ones and those before their start date included, than the view shows, a line below the field reads, for example, *0 shown here, 1 before its start date, 2 matches in the file*.
+The middle part counts the open matches that the option for tasks before their start date hides; it is absent while there are none.
 Its button *Show in List*, or *Show all* in the list, switches to the list and shows every task with the text: it keeps the text and resets the other criteria of the filter, *Top* and *Next*; in the drawer, it also closes the drawer.
 While the view shows all matches, the line is absent, so that it stands only where it explains why a match is missing.
 Clearing the text of the filter that *Show all* left ends it: the filter returns to the open tasks, since completed ones are rarely searched for.
@@ -1116,6 +1117,21 @@ The views of the plan count the tasks of their days: today, the seven days of th
 Covers:
 
 * `req~filter-panel~1`
+
+Needs: impl, utest
+
+### Tasks hidden by their start date
+`dsn~filter-future-count~1`
+
+While *Show tasks before their start date* is off and the filter would find more tasks with it on, the option says how many, for example *Show tasks before their start date (+1)*.
+The number counts the open tasks that match every other criterion of the filter, the text included, and whose start date lies after today; *Top* and *Next* do not change it.
+Thus a filter for a project whose only task starts next year says why the list is empty, and where to find the task.
+Where the list, the board or the overview is empty or ends for that reason, the message reads *Only tasks before their start date match the filter*, and the button *Show 1 task before its start date* stands before *Clear filter*: it turns the option on and keeps the other criteria, which *Clear filter* would reset.
+
+Covers:
+
+* `req~filter-panel~1`
+* `req~filter-criteria~2`
 
 Needs: impl, utest
 
@@ -1130,7 +1146,7 @@ The exclusion is part of the filter, so that the list, the board, the overview a
 Covers:
 
 * `req~filter-panel~1`
-* `req~filter-criteria~1`
+* `req~filter-criteria~2`
 
 Needs: impl, utest
 

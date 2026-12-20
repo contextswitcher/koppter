@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -565,6 +566,15 @@ class ScreenshotTest {
             onNodeWithTag("filter-text").performTextInput("no such task")
             if (width < 840) onNodeWithTag("filter-close").performClick()
             onNodeWithTag("list-clear-filter").assertExists()
+        }
+        // [utest->dsn~filter-future-count~1]
+        screen("filter-start-date-count", extra = "Get the flu shot +Health t:2027-03-01\n", link = "koppter://filter?project=Health") {
+            if (width < 840) onNodeWithTag("open-search").performClick()
+            onNodeWithTag("filter-future").assertTextEquals("Show tasks before their start date (+1)")
+        }
+        screen("list-hidden-start-date", extra = "Get the flu shot +Health t:2027-03-01\n") {
+            if (width < 840) onNodeWithTag("open-search").performClick()
+            onNodeWithTag("filter-text").performTextInput("flu")
         }
         screen("filter-search") {
             if (width < 840) onNodeWithTag("open-search").performClick()

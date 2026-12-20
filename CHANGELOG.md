@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Calendar Versioning](https://calver.org/) with the scheme `YYYY-0M-0D`.
 
+## [Unreleased]
+
+### Changed
+
+- *Show tasks before their start date* in the filter panel says how many tasks it would add, for example *(+1)*, so that a filter for a project whose tasks all start later no longer shows an empty list without a reason.
+- A search text no longer shows the tasks before their start date in the list and the inbox by itself; the option of the filter panel decides, and the line below the search field names them, for example *0 shown here, 1 before its start date, 1 match in the file*.
+
 ## [2026-12-19]
 
 ### Added
@@ -668,6 +675,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - The release of a day on GitHub carries the signed Android application as an APK file.
 - Project infrastructure: Gradle build with a Kotlin Multiplatform `core` module, requirements tracing, decision records and continuous integration.
 
+[Unreleased]: https://github.com/contextswitcher/koppter/compare/v2026-12-19...HEAD
 [2026-12-19]: https://github.com/contextswitcher/koppter/compare/v2026-12-17...v2026-12-19
 [2026-12-17]: https://github.com/contextswitcher/koppter/compare/v2026-12-14...v2026-12-17
 [2026-12-14]: https://github.com/contextswitcher/koppter/compare/v2026-12-11...v2026-12-14

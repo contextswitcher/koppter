@@ -121,6 +121,9 @@ private const val ABSENCE_DAYS = 28
 
 enum class View(val title: String) { TODAY("Today"), LIST("List"), AGENDA("Agenda"), WEEK("Week"), BOARD("Board"), INBOX("Inbox"), OVERVIEW("Overview"), FAMILY("Family") }
 
+/** The tasks that the text of the filter finds in the file ([all]), of them those that the view shows, and the open ones before their start date that the filter hides. */
+data class TextMatches(val all: Int, val shown: Int, val future: Int)
+
 /**
  * An event of a calendar with busy times, which [calendar] names by its address, as a calendar view shows it.
  * [uid] names the event, for a repeating one all its occurrences, which [recurring] tells.
@@ -524,7 +527,7 @@ class TodoController(
 
     /** The visible open tasks without context, which wait for one. */
     // [impl->dsn~inbox~1]
-    val inbox: List<Entry> get() = visibleIn(View.INBOX).filter { !it.task.completed && it.task.contexts.isEmpty() }
+    val inbox: List<Entry> get() = filtered().filter { !it.task.completed && it.task.contexts.isEmpty() }
 
     /** How many tasks [view] shows, whichever view is selected; a task that it shows several times counts once. */
     // [impl->dsn~view-options~1]
@@ -539,21 +542,33 @@ class TodoController(
             View.WEEK -> planned((0..6).map { monday.plus(DatePeriod(days = it)) }.toSet()).size
             View.BOARD -> groups.flatMap { it.entries }.distinct().size
             View.INBOX -> inbox.size
-            else -> visibleIn(view).size
+            else -> filtered().size
         }
     }
 
     /**
-     * How many tasks the text of the filter finds in the file, done and before their start date included, and how many of them the view shows;
+     * How many tasks the text of the filter finds in the file, done and before their start date included, how many of them the view shows,
+     * and how many open ones the option for tasks before their start date hides;
      * `null` without a text and in the family view, which has no search.
      */
-    // [impl->dsn~filter-hidden-matches~2]
-    val textMatches: Pair<Int, Int>?
+    // [impl->dsn~filter-hidden-matches~3]
+    val textMatches: TextMatches?
         get() {
             if (filter.text.isBlank() || view == View.FAMILY) return null
             val today = today()
-            val all = tasks.count { Filter(completion = Completion.ALL, text = filter.text, hideFuture = false).matches(it.task, today) }
-            return all to count(view)
+            val found = tasks.filter { Filter(completion = Completion.ALL, text = filter.text, hideFuture = false).matches(it.task, today) }
+            val future = if (filter.hideFuture) found.count { !it.task.completed && it.task.threshold.let { day -> day != null && day > today } } else 0
+            return TextMatches(found.size, count(view), future)
+        }
+
+    /** How many tasks the filter would find in addition if it showed those before their start date; 0 while it shows them. */
+    // [impl->dsn~filter-future-count~1]
+    val futureCount: Int
+        get() {
+            if (!filter.hideFuture) return 0
+            val today = today()
+            val widened = filter.copy(hideFuture = false)
+            return tasks.count { widened.matches(it.task, today) && !filter.matches(it.task, today) }
         }
 
     /** Shows every task that has [text] in the list: also the completed ones, those before their start date, and not only the top or next ones. */
@@ -568,7 +583,7 @@ class TodoController(
      * Sets the text of the filter. Clearing it also ends what [showAll] widened, so that the list shows the open tasks again:
      * completed tasks are rarely searched for.
      */
-    // [impl->dsn~filter-hidden-matches~2]
+    // [impl->dsn~filter-hidden-matches~3]
     fun search(text: String) {
         val searched = filter.copy(text = text)
         filter = if (text.isBlank() && searched == Filter(completion = Completion.ALL, hideFuture = false)) Filter() else searched
@@ -899,13 +914,9 @@ class TodoController(
     }
 
     /** The tasks to show, filtered and in list order: the lines of the file and the items of Outlook that no line names. */
-    // [impl->dsn~visible-tasks~1]
+    // [impl->dsn~visible-tasks~2]
     // [impl->dsn~outlook-items~1]
-    val visible: List<Entry> get() = visibleIn(view)
-
-    /** The filter that [view] applies: a search in the list or the inbox also finds the tasks before their start date, to add a note to one of them. */
-    private fun searchedIn(view: View): Filter =
-        if (filter.text.isNotBlank() && (view == View.LIST || view == View.INBOX)) filter.copy(hideFuture = false) else filter
+    val visible: List<Entry> get() = filtered()
 
     /** The lines of the file and the items of Outlook and TODOs of LaTeX documents that no line names, unfiltered. */
     // [impl->dsn~outlook-items~1]
@@ -913,9 +924,8 @@ class TodoController(
     private val tasks: List<Entry>
         get() = Outlook.entries(outlookItems, file.entries, ofHost(ConfigFile.OUTLOOK_CONTEXT)).let { items -> file.entries + items + Latex.entries(latexTodos, file.entries, -1 - items.size) }
 
-    private fun visibleIn(view: View): List<Entry> {
-        val searched = searchedIn(view)
-        return tasks.filter { searched.matches(it.task, today()) }.sortedWith(listOrder(today()))
+    private fun filtered(): List<Entry> {
+        return tasks.filter { filter.matches(it.task, today()) }.sortedWith(listOrder(today()))
             // [impl->dsn~next-actions~1]
             .let { if (nextOnly) nextActions(it, file.entries, today()) else it }
             // [impl->dsn~top-tasks~1]
@@ -926,7 +936,7 @@ class TodoController(
     // [impl->dsn~board~1]
     // [impl->dsn~board-defined-columns~1]
     val groups: List<Group>
-        get() = visibleIn(View.BOARD).let { tasks -> groupKey?.let { groupsBy(it, tasks) } ?: groupByColumns(tasks, boardColumns, today()) }
+        get() = filtered().let { tasks -> groupKey?.let { groupsBy(it, tasks) } ?: groupByColumns(tasks, boardColumns, today()) }
 
     /** The visible tasks as the groups of the list: the overdue, the next and the completed ones if no attribute divides the list. */
     // [impl->dsn~list-groups~1]

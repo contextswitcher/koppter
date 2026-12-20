@@ -73,6 +73,8 @@ fun FilterPanel(
     projects: List<String>,
     contexts: List<String>,
     hashtags: List<String>,
+    /** How many tasks the filter would find in addition if it showed those before their start date. */
+    futureCount: Int,
     /** The number of tasks that the list is cut to if [topOnly] is set. */
     topCount: Int,
     topOnly: Boolean,
@@ -108,7 +110,10 @@ fun FilterPanel(
             var labelSearch by remember { mutableStateOf("") }
             val touch = !LocalKeyboard.current
 
-            Option("Show tasks before their start date", !filter.hideFuture, "filter-future") {
+            // [impl->dsn~filter-future-count~1]
+            // Else a filter whose tasks all start later shows an empty list that does not say why.
+            val future = if (futureCount > 0) " (+$futureCount)" else ""
+            Option("Show tasks before their start date$future", !filter.hideFuture, "filter-future") {
                 onChange(filter.copy(hideFuture = !it))
             }
             // [impl->dsn~top-tasks~1]
