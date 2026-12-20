@@ -692,11 +692,13 @@ Covers:
 Needs: impl, utest
 
 ### Related names in the dialog of a task
-`dsn~edit-related-names~1`
+`dsn~edit-related-names~2`
 
 Among the known names that the dialog of a task offers, `EditDialog` marks those that belong to a name of the other kind that the task has.
 A project is marked when one of its contexts (`ConfigFile.contextsOf`) is a context of the task or a level above one, and has the colors of a context (`contextColors`).
-A context is marked when it is one of the contexts of a project of the task and the task does not have it, and has the colors of a project (`projectColors`).
+A context is marked when the task does not have it and it is one of the contexts of a project of the task, or one of the three contexts on the most other tasks of that project (`contextsUsedWith`); it has the colors of a project (`projectColors`).
+The other tasks, open and completed, give the contexts of a project for which the configuration names none: a project whose tasks so far all had `@health` marks `@health` when it is added to a new task.
+These contexts are only marked, not added: a project done in several contexts would otherwise add contexts that the task does not have; three keep a project of many contexts from marking all of them.
 The colors of the other kind tell where the relation comes from, and a marked name cannot be taken for one of the task, which has the colors of its own kind and a cross.
 A screen reader reads a marked name as *Related*.
 A list that would hide a marked name behind *More…* starts open, as a whole, so that the order of the names stays the same; *Less* closes it, and what the user chose with *More…* or *Less* stays while the dialog is open.

@@ -130,6 +130,7 @@ import io.github.koppor.koppter.todotxt.Entry
 import io.github.koppor.koppter.todotxt.Task
 import io.github.koppor.koppter.todotxt.waitingFor
 import io.github.koppor.koppter.todotxt.withAncestors
+import io.github.koppor.koppter.todotxt.contextsUsedWith
 import io.github.koppor.koppter.todotxt.waitsFor
 import io.github.koppor.koppter.todotxt.withDependencies
 import io.github.koppor.koppter.todotxt.deadlineChoices
@@ -480,13 +481,18 @@ fun EditDialog(
                             modifier = Modifier.fillMaxWidth().testTag("edit-cs"),
                         )
 
-                        // [impl->dsn~edit-related-names~1]
+                        // [impl->dsn~edit-related-names~2]
                         // A task below a context is in that context too, so `@errands>city` marks the projects of `@errands`.
                         val contextProjects = remember(contexts, knownProjects) {
                             val held = contexts.flatMap { it.withAncestors() }.toSet()
                             knownProjects.filter { project -> contextsOf(project).any { it in held } }.toSet()
                         }
-                        val projectContexts = remember(projects) { projects.flatMap(contextsOf).toSet() }
+                        // The other tasks of a project tell its contexts where the configuration names none.
+                        // Three at most, as a project that is done in many contexts would otherwise mark them all.
+                        val projectContexts = remember(projects, others) {
+                            val tasks = others.map { it.task }
+                            projects.flatMap { contextsOf(it) + contextsUsedWith(tasks, it, RELATED_CONTEXTS) }.toSet()
+                        }
                         // [impl->dsn~search-all-names~1]
                         // One search for the three lists: projects, contexts and hashtags are easily mixed up, and a known name of another kind should be found before a new one is created.
                         var nameSearch by remember { mutableStateOf("" to "") }
@@ -1151,3 +1157,6 @@ private fun NameList(
 
 /** The number of known names that are chips before *More…*. */
 private const val TOP_NAMES = 3
+
+/** The number of contexts of the other tasks of a project that are marked as related to it. */
+private const val RELATED_CONTEXTS = 3

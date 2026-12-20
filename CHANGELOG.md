@@ -11,6 +11,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 - In the list, a drag with Shift held selects the tasks from the first to the last one passed, and a Shift click extends the selection; the menu of the right mouse button on a selected task then moves the due date of all selected tasks, or removes it, in one change.
 - The settings and the check `jbang lint@contextswitcher/koppter` point out a share action whose priority does not stand at the start, such as `{} (B)`, where it becomes text of the task.
+- In the dialog of a task, a project that is added marks the contexts that its other tasks carry most often, at most three, also where *Projects of contexts* names none for it.
 
 ### Changed
 
