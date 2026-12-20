@@ -13,6 +13,7 @@ reading = {} @research>reading due:2w dur:1h
 * `{}` stands for the shared text; without it, the shared text stands in front.
 * `due:` and `t:` may be relative to the day of sharing: `2w`, `3d`, `tomorrow`.
 * A shared task has the priority D, unless the action starts with one of its own: `reading = (B) {} @research>reading`.
+  A priority elsewhere, as in `{} (B)`, is added to the text of the task; the settings and the [check of a file](files.md#checking-a-file) point it out.
 * From Android 10 on, each action is a target of its own in the share sheet, named as the action; the entry *koppter* applies the first action.
 * Until actions are entered, there are the two actions of this example: `inbox` takes the shared text as it is, and `reading` is there to choose in the share sheet.
   An emptied field in the settings means no actions; the shared text alone is then the task.

@@ -19,7 +19,7 @@ class LintFilesTest {
         todo.writeText("Write the outline @writing note:k3f.md\nRead the survey @reading note:lost.md\n")
         directory.resolve("notes").createDirectory().resolve("k3f.md").writeText("Start with the related work.\n")
         directory.resolve("ice_recur.txt").writeText("# Schedules\nweekly ; day Monday - (B) Plan the week @home\nsometimes - Water the plants @home\n")
-        directory.resolve("koppter.yml").writeText("time-maps:\n  \"General\": \"Mon-Fri 08:00-12:00, noon\"\nlimits:\n  \"@reading\": \"max 2h/year\"\n")
+        directory.resolve("koppter.yml").writeText("time-maps:\n  \"General\": \"Mon-Fri 08:00-12:00, noon\"\nlimits:\n  \"@reading\": \"max 2h/year\"\nshare-actions:\n  \"reading\": \"{} (D) @reading\"\n")
 
         assertEquals(
             listOf(
@@ -27,6 +27,7 @@ class LintFilesTest {
                 "ice_recur.txt:3: error: the line is not understood",
                 "koppter.yml: error: General: \"noon\" is neither days nor times",
                 "koppter.yml: error: @reading: \"max 2h/year\" is no limit",
+                "koppter.yml: warning: (D) becomes text of the task, as it is not at the start. Write: reading = (D) {} @reading",
             // A message is not a path: Windows does not allow the colon in one.
             ).map { "$directory${java.io.File.separator}$it" },
             lintFiles(todo).map { it.toString() },

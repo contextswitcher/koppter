@@ -10,6 +10,11 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 ### Added
 
 - In the list, a drag with Shift held selects the tasks from the first to the last one passed, and a Shift click extends the selection; the menu of the right mouse button on a selected task then moves the due date of all selected tasks, or removes it, in one change.
+- The settings and the check `jbang lint@contextswitcher/koppter` point out a share action whose priority does not stand at the start, such as `{} (B)`, where it becomes text of the task.
+
+### Fixed
+
+- A share action that consists of a priority only, such as `(B)`, gives the task that priority instead of adding it to the text.
 
 ## [2026-12-19]
 

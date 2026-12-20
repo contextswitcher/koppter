@@ -26,6 +26,19 @@ class ShareActionTest {
         assertEquals("(D) (A) x 2026-01-01 list @inbox", ShareAction("inbox", "@inbox").task("(A) x 2026-01-01 list", today).toLine())
         // A priority at the start of the template replaces the default one.
         assertEquals("(B) Read this @reading", ShareAction("urgent", "(B) {} @reading").task("Read this", today).toLine())
+        assertEquals("(B) Read this", ShareAction("urgent", "(B)").task("Read this", today).toLine())
+    }
+
+    @Test
+    fun aPriorityThatIsNotAtTheStartOfTheTemplateIsAProblem() {
+        assertEquals(
+            "(D) becomes text of the task, as it is not at the start. Write: reading = (D) {} @research>reading due:2w",
+            ShareAction("reading", "{} (D) @research>reading due:2w").problem,
+        )
+        assertEquals("(D) becomes text of the task, as it is not at the start. Write: later = (D) @inbox", ShareAction("later", "@inbox (D)").problem)
+        // The task has the priority at the start already, so the other one is only left out.
+        assertEquals("(D) becomes text of the task, as it is not at the start. Write: urgent = (B) {}", ShareAction("urgent", "(B) {} (D)").problem)
+        for (template in listOf("{}", "", "(B) {} @reading", "(B)", "{} f(X) (draft)")) assertEquals(null, ShareAction("fine", template).problem)
     }
 
     @Test

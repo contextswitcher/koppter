@@ -698,6 +698,13 @@ class ScreenshotTest {
             onNodeWithTag("time-map-block").assertExists()
         }
         screen("settings") { onNodeWithTag("open-settings").performClick() }
+        // [utest->dsn~share-actions~1]
+        screen("settings-share-actions") {
+            onNodeWithTag("open-settings").performClick()
+            onNodeWithTag("settings-tab-tasks").performClick()
+            onNodeWithTag("settings-share-actions").performScrollTo().performTextReplacement("inbox = {}\nreading = {} (D) @research>reading due:2w dur:1h")
+            onNodeWithTag("settings-share-actions").performScrollTo()
+        }
         // [utest->dsn~key-per-repository~1]
         screen("settings-shared-key") {
             onNodeWithTag("open-settings").performClick()
