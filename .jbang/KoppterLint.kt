@@ -36,6 +36,7 @@
 //SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/todotxt/Links.kt
 //SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/todotxt/Lint.kt
 //SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/todotxt/PriorityNames.kt
+//SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/todotxt/ProjectContexts.kt
 //SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/todotxt/Query.kt
 //SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/todotxt/Recurrence.kt
 //SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/todotxt/ShareAction.kt

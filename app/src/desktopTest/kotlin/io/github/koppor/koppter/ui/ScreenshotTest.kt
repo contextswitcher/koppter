@@ -628,6 +628,14 @@ class ScreenshotTest {
             onNodeWithTag("edit-dialog").assertExists()
             onNodeWithTag("edit-before-add").performScrollTo()
         }
+        screen("edit-project-contexts", extra = "x 2026-11-02 Get the flu shot +Vaccination @health\nBook the booster +Vaccination @health\n") {
+            onNodeWithTag("list-switch").performClick()
+            onNodeWithTag("task-list").performScrollToNode(hasText("Prepare the slides for the team meeting", substring = true))
+            onNodeWithText("Prepare the slides for the team meeting", useUnmergedTree = true).performClick()
+            onNodeWithTag("edit-project-add").performScrollTo().performTextInput("Vacc")
+            onNodeWithTag("edit-project-suggest-Vaccination").performClick()
+            onNodeWithTag("edit-before-add").performScrollTo()
+        }
         // [utest->dsn~new-name-chip~1]
         // [utest->dsn~search-all-names~1]
         screen("edit-new-name") {

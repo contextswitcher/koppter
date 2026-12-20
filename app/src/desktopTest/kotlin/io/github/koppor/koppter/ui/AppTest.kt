@@ -2267,7 +2267,7 @@ class AppTest {
         onNodeWithTag("edit-line").assertTextEquals("(A) Thank Mom @phone @xx due:2026-11-20")
     }
 
-    // [utest->dsn~edit-related-names~1]
+    // [utest->dsn~edit-related-names~2]
     @Test
     fun theNamesThatBelongToANameOfTheTaskAreMarkedAndOpenTheirList() = runComposeUiTest {
         storage.companions["koppter.yml"] = "project-contexts:\n  \"+Fair\": \"@phone @errands\"\n"
@@ -2296,6 +2296,20 @@ class AppTest {
         onNodeWithTag("edit-context-suggest-c1").assert(plain)
         onNodeWithTag("edit-context-more").assertTextEquals("Less")
         onNodeWithTag("edit-project-more").assertTextEquals("More (2)…")
+    }
+
+    // [utest->dsn~edit-related-names~2]
+    @Test
+    fun theContextOfTheEarlierTasksOfAProjectIsMarkedWhenTheProjectIsAdded() = runComposeUiTest {
+        storage.text += "x 2026-11-02 Get the flu shot +Vaccination @health\nBook the booster +Vaccination @health\nA @c1\nB @c1\nC @c2\nD @c2\nE @c3\nF @c3\n"
+        start()
+        val related = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Related")
+        openTask("Thank Mom")
+        onNodeWithTag("edit-context-suggest-health").assertDoesNotExist()
+        onNodeWithTag("edit-project-suggest-Vaccination").performScrollTo().performClick()
+        // Marked, and so in view although less used than the others; not added to the task.
+        onNodeWithTag("edit-context-suggest-health").assert(related)
+        onNodeWithTag("edit-line").assertTextEquals("(A) Thank Mom +Vaccination @phone due:2026-11-20")
     }
 
     // [utest->dsn~context-hierarchy~1]
