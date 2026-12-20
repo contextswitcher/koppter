@@ -12,7 +12,7 @@ Needs: dsn
 
 ## Context and Problem Statement
 
-The preparation of a weekly lecture recurs with `rec:+1w`, but not in the lecture-free times around Christmas or Whitsun, and not after the last day of the lectures.
+The preparation of a weekly lecture recurs with `rec:+1w`, but not in the lecture-free times around Christmas or Pentecost, and not after the last day of the lectures.
 Several tasks share these times, one for each lecture of a week.
 How does a recurring task leave out such days and end its series?
 
