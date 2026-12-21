@@ -1781,17 +1781,21 @@ class TodoController(
         }
     }
 
+    /** Reads the title of the page at an address, `null` for a page without one; `null` itself on a platform that reads no pages. */
+    // [impl->dsn~link-titles~1]
+    val linkTitle: (suspend (String) -> String?)? = fetch?.let { read -> { address -> pageTitle(read(address)) } }
+
     /**
      * Turns each bare address of the web in the task with [body] into a Markdown link with the title of its page, once the page is read.
      * An address whose page cannot be read or has no title stays as it is; so does a task that was changed meanwhile.
      */
     // [impl->dsn~link-titles~1]
     suspend fun addLinkTitles(body: String) {
-        val fetch = fetch ?: return
+        val linkTitle = linkTitle ?: return
         var current = body
         for (address in bareAddresses(body).map(body::substring).distinct()) {
             val title = try {
-                pageTitle(fetch(address))
+                linkTitle(address)
             } catch (e: Exception) {
                 log("No title for a link: ${e::class.simpleName}", null)
                 null

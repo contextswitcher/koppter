@@ -232,7 +232,7 @@ class ScreenshotTest {
     private fun DesktopComposeUiTest.start(settings: Settings = Settings(), homeScreen: Boolean? = null, members: Boolean = false, update: (() -> Unit)? = null, updateLabel: String = "Restart to update", updateNews: List<Pair<String, String>> = emptyList(), withOutlook: Boolean = false, link: String? = null) {
         val shown = if (members) SharedLists(storage, family) else storage
         // With members, the settings have the field for their calendars, which a platform that reads calendars shows.
-        val controller = TodoController(settings, { shown }, today = { LocalDate(2026, 11, 12) }, minuteOfDay = { 14 * 60 + 10 }, fetch = if (members) ({ "" }) else if (settings.calendars.isNotBlank()) ({ LECTURES }) else null, outlook = outlook.takeIf { withOutlook }, host = "OFFICE-PC".takeIf { withOutlook })
+        val controller = TodoController(settings, { shown }, today = { LocalDate(2026, 11, 12) }, minuteOfDay = { 14 * 60 + 10 }, fetch = if (members) ({ "" }) else if (settings.calendars.isNotBlank()) ({ LECTURES }) else ({ error("HTTP 404") }), outlook = outlook.takeIf { withOutlook }, host = "OFFICE-PC".takeIf { withOutlook })
         // As many as a device has, so that the list is cut, and a name that is too long for its place.
         val apps = (
             "Books Calculator Calendar Camera Chrome Clock Contacts Drive evcc Files Gallery Gmail Health Hue Keep Maps Messages Music News Notes Phone Photos Podcasts Radio " +
@@ -621,6 +621,19 @@ class ScreenshotTest {
             onNodeWithTag("edit-dialog").assertExists()
             onNodeWithTag("edit-context-more").performScrollTo().performClick()
             onNodeWithTag("edit-context-more").performScrollTo()
+        }
+        // [utest->dsn~add-link-titles~1]
+        for (failed in listOf(false, true)) {
+            screen(if (failed) "edit-link-titles-failed" else "edit-link-titles", extra = "Read https://example.org/post\n") {
+                onNodeWithTag("list-switch").performClick()
+                onNodeWithTag("task-list").performScrollToNode(hasText("example.org/post", substring = true))
+                onNodeWithText("example.org/post", substring = true, useUnmergedTree = true).performTouchInput { click(Offset(5f, 5f)) }
+                onNodeWithTag("edit-link-titles").performScrollTo()
+                if (failed) {
+                    onNodeWithTag("edit-link-titles").performClick()
+                    waitUntil { onAllNodesWithTag("edit-link-titles-message").fetchSemanticsNodes().isNotEmpty() }
+                }
+            }
         }
         screen("edit-alarm") {
             onNodeWithTag("list-switch").performClick()

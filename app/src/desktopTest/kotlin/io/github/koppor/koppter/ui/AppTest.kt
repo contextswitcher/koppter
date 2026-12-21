@@ -2256,6 +2256,41 @@ class AppTest {
         assertEquals(listOf("https://example.org/post"), opened)
     }
 
+    // [utest->dsn~add-link-titles~1]
+    @Test
+    fun theEditDialogAddsTheTitlesOfLinks() = runComposeUiTest {
+        val body = "Read https://example.org/post https://example.org/gone call tomorrow"
+        storage.text += "$body\n"
+        val controller = TodoController(
+            Settings(), { storage }, today = { LocalDate(2026, 11, 12) },
+            fetch = { address -> if ("gone" in address) error("HTTP 404") else "<title>A good read</title>" },
+        )
+        setContent { App(controller, "todo.txt") }
+        openTask("Thank Mom")
+        onNodeWithTag("edit-link-titles").assertDoesNotExist()
+        onNodeWithTag("edit-cancel").performClick()
+
+        // On the first word: the middle of the description is a link.
+        onNodeWithText("call tomorrow", substring = true, useUnmergedTree = true).performTouchInput { click(Offset(5f, 5f)) }
+        onNodeWithTag("edit-link-titles").performScrollTo().assertTextEquals("Add titles to links").performClick()
+        waitUntil { onAllNodesWithTag("edit-link-titles-message").fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithTag("edit-link-titles-message").assertTextEquals("No title for https://example.org/gone: the page cannot be read (HTTP 404)")
+        waitForIdle()
+        onNodeWithTag("edit-link-titles").assertIsDisplayed()
+        // "tomorrow" was not typed now, so it stays a word.
+        onNodeWithTag("edit-line").assertTextEquals("Read [A good read](https://example.org/post) https://example.org/gone call tomorrow")
+        onNodeWithTag("edit-link-titles").assertTextEquals("Add title to link").assertIsEnabled()
+        // The file changes with Save only.
+        assertEquals(body, storage.text.trim().lines().last())
+
+        onNodeWithTag("edit-description").performScrollTo().performTextReplacement("https://example.org/post")
+        onNodeWithTag("edit-link-titles").performScrollTo().performClick()
+        waitUntil { onAllNodesWithTag("edit-link-titles-message").fetchSemanticsNodes().isEmpty() }
+        onNodeWithTag("edit-link-titles").assertIsNotEnabled()
+        onNodeWithTag("edit-save").performClick()
+        assertEquals("[A good read](https://example.org/post)", storage.text.trim().lines().last())
+    }
+
     // [utest->dsn~links~1]
     @Test
     fun anAddressEndsBeforeTheMarkThatFollowsIt() {

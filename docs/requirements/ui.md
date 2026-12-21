@@ -191,6 +191,7 @@ Needs: dsn
 An address of the web in the text of a task opens in the browser with a click.
 A long address takes little room, and the user sees the whole one on request.
 A task that is saved with an address shows the title of its page instead, as soon as the page is read.
+For a task that still has a bare address, the user adds the title in the edit dialog, sees it before saving, and learns why a page gave none.
 
 Covers:
 
@@ -611,6 +612,22 @@ The title of the page (`pageTitle`) replaces the address in the file by the Mark
 Brackets in the title become parentheses, and a word of the title that would be a project, context, hashtag or tag loses that form, so that the link stays one link and adds no label.
 A page that cannot be read or has no title leaves the address, and so does a task that changed in the meantime.
 `LinkedText` shows a Markdown link with its title, and a tooltip shows its address while the pointer of the mouse rests on it.
+
+Covers:
+
+* `req~links~1`
+
+Needs: impl, utest
+
+### Button for the titles of links
+`dsn~add-link-titles~1`
+
+While the description in the edit dialog has a bare address, the button *Add title to link*, or *Add titles to links* for several, stands left of *Delete*.
+It reads the pages and changes the description in the dialog only: *Save* writes the titles and *Cancel* discards them.
+The button is disabled while the pages are read, and stays disabled in its place afterwards, so that *Delete* does not move under the pointer.
+A page that cannot be read or has no title leaves its address, and the reason appears in the color of an error above the button; the dialog scrolls to its end, so that both are in view.
+With a keyboard, the cursor returns to the description afterwards; on a phone, that would open the keyboard of the screen.
+Words of a description that the user did not type in stay words, as in `dsn~edit-dates~1`.
 
 Covers:
 

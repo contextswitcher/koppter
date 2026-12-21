@@ -107,6 +107,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.draw.alpha
@@ -128,6 +129,8 @@ import io.github.koppor.koppter.todotxt.noteImages
 import io.github.koppor.koppter.todotxt.oneNoteLinks
 import io.github.koppor.koppter.todotxt.Entry
 import io.github.koppor.koppter.todotxt.Task
+import io.github.koppor.koppter.todotxt.bareAddresses
+import io.github.koppor.koppter.todotxt.withLinkTitle
 import io.github.koppor.koppter.todotxt.waitingFor
 import io.github.koppor.koppter.todotxt.withAncestors
 import io.github.koppor.koppter.todotxt.contextsUsedWith
@@ -139,6 +142,7 @@ import com.kez.picker.Picker
 import com.kez.picker.PickerDefaults
 import com.kez.picker.PickerItemFormat
 import com.kez.picker.duration.rememberDurationPickerState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
@@ -187,6 +191,8 @@ fun EditDialog(
     takePhoto: (suspend () -> List<ByteArray>)? = null,
     /** The image of a note that the storage has, by its file name. */
     imageOf: (String) -> ByteArray? = { null },
+    /** Reads the title of the page at an address, `null` for a page without one; `null` itself on a platform that reads no pages. */
+    linkTitle: (suspend (String) -> String?)? = null,
     /** What the dialog of a new task starts with instead of [original]. */
     draft: Draft? = null,
     /** Called when the dialog of a new task closes without saving: with what *Cancel* keeps, with `null` when it is discarded. */
@@ -199,6 +205,8 @@ fun EditDialog(
     var line by remember { mutableStateOf<String?>(null) }
     // With the cursor at the end, where the user goes on typing.
     var description by remember(base) { mutableStateOf(TextFieldValue(base.description, TextRange(base.description.length))) }
+    /** The description as long as the user has not typed in it. */
+    var untouched by remember(base) { mutableStateOf(base.description) }
     var priority by remember(base) { mutableStateOf(base.priority) }
     var due by remember(base) { mutableStateOf(base.tag(Task.DUE).orEmpty()) }
     var deadline by remember(base) { mutableStateOf(base.tag(Task.DEADLINE).orEmpty()) }
@@ -277,7 +285,7 @@ fun EditDialog(
         .let { if (originalNote == null) it else it.withTag(Task.NOTE, if (note.text.isBlank()) null else base.tag(Task.NOTE) ?: newNoteName) }
     // [impl->dsn~edit-dates~1]
     // Words of a description that was not touched stay words: they were there when the task was written.
-    val dated = if (description.text == base.description) fields else fields.withDates(today)
+    val dated = if (description.text == untouched) fields else fields.withDates(today)
     /** Where the words that became dates start in the description; `null` if there are none. */
     val phraseStart = dated.description.length.takeIf { dated != fields && description.text.startsWith(dated.description) }
     // [impl->dsn~edit-dependencies~1]
@@ -288,6 +296,48 @@ fun EditDialog(
 
     val descriptionFocus = remember { FocusRequester() }
     val keyboard = LocalKeyboard.current
+
+    // [impl->dsn~add-link-titles~1]
+    val bare = fields.description.let { text -> bareAddresses(text).map(text::substring).distinct() }
+    var readingTitles by remember { mutableStateOf(false) }
+    var titlesAdded by remember { mutableStateOf(false) }
+    var titleMessage by remember { mutableStateOf("") }
+    fun addTitles(read: suspend (String) -> String?) {
+        readingTitles = true
+        titleMessage = ""
+        scope.launch {
+            val failures = mutableListOf<String>()
+            for (address in bare) {
+                val title = try {
+                    read(address)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // The JVM reports a page that does not exist with its address alone, which stands in the message already.
+                    val reason = e.message?.takeUnless { it.startsWith("http") }?.let { " ($it)" }.orEmpty()
+                    failures += "No title for ${shortened(address)}: the page cannot be read$reason"
+                    continue
+                }
+                if (title == null) {
+                    failures += "No title for ${shortened(address)}: the page has none"
+                    continue
+                }
+                // The description as it is now: the user may have typed while the page was read.
+                val old = description
+                val text = withLinkTitle(old.text, address, title)
+                val cursor = withLinkTitle(old.text.take(old.selection.end), address, title).length.coerceAtMost(text.length)
+                // A title is not typed, so words that the task was written with stay words.
+                if (old.text == untouched) untouched = text
+                description = TextFieldValue(text, TextRange(cursor))
+                titlesAdded = true
+            }
+            titleMessage = failures.joinToString("\n")
+            readingTitles = false
+            // On a phone, the focus would bring up the keyboard.
+            if (failures.isEmpty() && keyboard) descriptionFocus.requestFocus()
+        }
+    }
+
     // Without a keyboard, the focus brings up the keyboard of the screen, which hides half of an existing task; a new task is typed first.
     LaunchedEffect(Unit) { if (keyboard || isNew) descriptionFocus.requestFocus() }
 
@@ -571,9 +621,26 @@ fun EditDialog(
                             )
                         }
 
-                        // Rarely used and not to be undone by Cancel: at the end, away from Save.
-                        if (!isNew) {
-                            TextButton(onClick = onDelete, modifier = Modifier.testTag("edit-delete")) { Text("Delete") }
+                        // [impl->dsn~add-link-titles~1]
+                        if (titleMessage.isNotEmpty()) {
+                            LaunchedEffect(titleMessage) {
+                                // The message makes the fields longer only once it is laid out, and would push the buttons out of view.
+                                withFrameNanos {}
+                                scroll.animateScrollTo(scroll.maxValue)
+                            }
+                            Text(titleMessage, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("edit-link-titles-message"))
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            // Stays after its work is done: Delete would move under the pointer otherwise.
+                            if (linkTitle != null && (bare.isNotEmpty() || titlesAdded)) {
+                                TextButton(onClick = { addTitles(linkTitle) }, enabled = bare.isNotEmpty() && !readingTitles, modifier = Modifier.testTag("edit-link-titles")) {
+                                    Text(if (bare.size == 1) "Add title to link" else "Add titles to links")
+                                }
+                            }
+                            // Rarely used and not to be undone by Cancel: at the end, away from Save.
+                            if (!isNew) {
+                                TextButton(onClick = onDelete, modifier = Modifier.testTag("edit-delete")) { Text("Delete") }
+                            }
                         }
                     }
                 }
