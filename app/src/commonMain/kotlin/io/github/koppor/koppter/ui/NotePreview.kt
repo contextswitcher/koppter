@@ -106,6 +106,8 @@ fun NotePreviewBox(entry: Entry, content: @Composable BoxScope.() -> Unit) {
     Box(
         Modifier.fillMaxWidth().pointerInput(Unit) {
             awaitPointerEventScope {
+                // Lasts until the mouse leaves the card: the button is released while the menu that it opened is shown, which the note would cover.
+                var pressed = false
                 while (true) {
                     val event = awaitPointerEvent()
                     val change = event.changes.first()
@@ -116,7 +118,12 @@ fun NotePreviewBox(entry: Entry, content: @Composable BoxScope.() -> Unit) {
                     }
                     // A touch has no hover, and a pressed button is a click or the drag of a card.
                     if (change.type != PointerType.Mouse) continue
-                    onCard = event.type != PointerEventType.Exit && !event.buttons.areAnyPressed
+                    if (event.buttons.areAnyPressed) {
+                        pressed = true
+                    } else if (event.type == PointerEventType.Enter || event.type == PointerEventType.Exit) {
+                        pressed = false
+                    }
+                    onCard = event.type != PointerEventType.Exit && !pressed
                 }
             }
         },

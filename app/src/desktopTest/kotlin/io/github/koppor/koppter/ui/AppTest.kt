@@ -1228,6 +1228,35 @@ class AppTest {
 
     // [utest->dsn~note-preview~1]
     @Test
+    fun theMenuOfATaskKeepsItsNoteClosed() = runComposeUiTest {
+        storage.text = "Pack the bag @home note:abc.md\n"
+        storage.companions["notes/abc.md"] = "towel\n"
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
+        setContent { App(controller, "todo.txt") }
+
+        // The click comes before the note, on the card and on a label with a menu of its own.
+        val label = onNode(hasText("@home") and hasAnyAncestor(hasTestTag("task")), useUnmergedTree = true)
+        for ((target, menu) in listOf(onNodeWithText("Pack the bag") to "due-menu", label to "link-menu")) {
+            target.performMouseInput { rightClick() }
+            mainClock.advanceTimeBy(2_000)
+            onNodeWithTag(menu).assertExists()
+            onNodeWithTag("note-preview").assertDoesNotExist()
+            onNodeWithTag("filter-heading").performMouseInput { click() }
+            onNodeWithTag(menu).assertDoesNotExist()
+        }
+
+        // Resting the mouse on the card shows the note again, and the click closes it.
+        onNodeWithText("Pack the bag").performMouseInput { moveTo(center) }
+        mainClock.advanceTimeBy(1_000)
+        onNodeWithTag("note-preview").assertExists()
+        onNodeWithText("Pack the bag").performMouseInput { rightClick() }
+        mainClock.advanceTimeBy(2_000)
+        onNodeWithTag("due-menu").assertExists()
+        onNodeWithTag("note-preview").assertDoesNotExist()
+    }
+
+    // [utest->dsn~note-preview~1]
+    @Test
     fun aTapOnTheLabelOfANoteShowsItUntilATapBesideIt() = runComposeUiTest {
         storage.text = "Buy a present note:abc.md\nPack the bag note:def.md\n"
         storage.companions["notes/abc.md"] = "https://example.org/shop\n"

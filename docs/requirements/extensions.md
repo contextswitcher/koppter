@@ -1090,6 +1090,7 @@ It renders headings in bold, list items with a bullet, links that a click follow
 The popup stays where it opened, so that the mouse can move into it, and closes 300 ms after the mouse left both the card and the popup.
 A click on an item of the checklist changes its mark in the file of the note at once, as the dialog would with *Save*: the popup has no *Save*, as the change is already done.
 A touch on the card opens no popup, and neither does a pressed button, which starts a click or the drag of a card.
+After a button was pressed, the note stays closed until the mouse has left the card, so that it does not cover the menu that the click opened.
 
 A card names the note of its task with the label *Note* instead of the name of its file, or with the progress of its checklist.
 A click or a tap on that label opens the same popup below it, as following a link of a note is what a phone is used for most and the dialog of the task shows the note only as text to edit.

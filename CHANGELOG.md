@@ -22,6 +22,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 ### Fixed
 
 - A share action that consists of a priority only, such as `(B)`, gives the task that priority instead of adding it to the text.
+- The note of a task no longer opens over the menu of the right mouse button.
 
 ## [2026-12-19]
 
