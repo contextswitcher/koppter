@@ -73,7 +73,7 @@ A click on a context shows its tasks, the most urgent first; the bar of a task f
 
 ![Tasks of a context with bars that show their urgency](screenshots/overview-context.png)
 
-Details: [Overview of the contexts](views.md#overview-of-the-contexts).
+Details: [Health of the contexts](overview.md).
 
 ### Narrow window
 

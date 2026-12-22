@@ -42,6 +42,10 @@ The [latest release](https://github.com/contextswitcher/koppter/releases/latest)
 
 ![Agenda with the blocks of the next days](docs/screenshots/agenda.png)
 
+### [Health of the contexts](https://contextswitcher.github.io/koppter/overview/)
+
+![Overview with one tile per context and a dot that tells how it is doing](docs/screenshots/overview.png)
+
 ### [Family calendar](https://contextswitcher.github.io/koppter/family-calendar/)
 
 ![Family view with the calendar of the day in a column per member, and the tasks of the members beside it](docs/screenshots/family.png)

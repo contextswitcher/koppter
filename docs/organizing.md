@@ -120,7 +120,7 @@ A task of more than a day of work is a project: split it into tasks of at most a
 * A click on the project or context label of a task shows the tasks of that project or context.
 * The list in groups by project shows the outline with its tasks.
 * The [board](views.md#board) with columns defined by filters keeps the searches that are needed every day, such as `Now = due:<=today -@waiting`.
-* The [overview](views.md#overview-of-the-contexts) shows one tile per context and tells which kind of work has overdue tasks.
+* The [overview](overview.md) shows one tile per context and tells which kind of work has overdue tasks.
 
 ## A rhythm
 

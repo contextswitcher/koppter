@@ -6,7 +6,7 @@ The application covers the lists and steps of Getting Things Done (GTD), the met
 | --- | --- |
 | Capture | The line that adds a task, and [sharing](android.md#sharing-to-koppter-on-android) on Android: a task needs nothing but its text |
 | Clarify the inbox | The [inbox](views.md#inbox) lists the open tasks without context; a few keys give each its context |
-| Next actions by context | Contexts as `@phone`, and the option *Only the next action of each project* of the filter panel; the list in [groups](views.md#groups-in-the-list) by context, the [overview](views.md#overview-of-the-contexts) and the board column *Next* |
+| Next actions by context | Contexts as `@phone`, and the option *Only the next action of each project* of the filter panel; the list in [groups](views.md#groups-in-the-list) by context, the [overview](overview.md) and the board column *Next* |
 | Projects | Projects as `+Thesis`, with levels as `+papers>survey`; the list in groups by project |
 | Waiting for | The context `@waiting` and the board column *Waiting* |
 | Someday/maybe | The hashtag `#someday` and the board column *Someday* |

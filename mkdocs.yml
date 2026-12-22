@@ -51,6 +51,7 @@ nav:
   - Installing: installing.md
   - Guide:
       - views.md
+      - overview.md
       - format.md
       - files.md
       - synchronization.md

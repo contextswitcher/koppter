@@ -80,16 +80,8 @@ The line of the edit dialog and `ice_recur.txt` use the letters.
 
 ## Overview of the contexts
 
-The switch *Overview* above the tasks shows one tile per context of the outermost level instead of the tasks.
-A tile counts the open tasks of the context and of the contexts below it, and its dot tells the state of the most urgent one: overdue, due today, or neither.
-The tasks without context have a tile of their own.
-
-The switches below the views show the tiles *by project* or *by hashtag* instead: one tile per project of the outermost level with the projects below it, or one per hashtag.
-A tile of a project tells if the project, or one below it, has [no next action](getting-things-done.md).
-The filter panel applies to the overview as it does to the list.
-
-A click on a tile lists the tasks of the context, the most urgent first and those without due date last.
-The bar of a task shows how much of its time has passed: from its start date (`t:`) to its due date, else from its creation date, else over the two weeks before the due date.
+The switch *Overview* above the tasks shows one tile per context, project or hashtag, with a dot that tells whether its tasks are overdue, due today, or neither.
+[Health of the contexts](overview.md) describes this view.
 
 ## Inbox
 
