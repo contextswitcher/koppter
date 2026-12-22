@@ -409,6 +409,10 @@ class ScreenshotTest {
             storage.companions["calendar.txt"] = shared
         }
         screen("list") {}
+        screen("overview-context") {
+            onNodeWithTag("overview-switch").performScrollTo().performClick()
+            onNodeWithTag("overview-computer").performClick()
+        }
         // [utest->dsn~templates~1]
         screen("templates") {
             storage.companions["task-templates.md"] = "# Swimming course\nPack the swimming bag +Sport @home\n  - [ ] towel\n  - [ ] goggles\nBuy a ten-visit card +Sport\n\n# Business trip\nBook the train +Travel\nSubmit the travel request +Travel\nAsk Dana to cover the Friday meeting @office\n"

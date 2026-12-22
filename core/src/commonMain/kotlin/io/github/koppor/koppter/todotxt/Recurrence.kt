@@ -14,15 +14,21 @@ import kotlinx.datetime.plus
 data class Recurrence(val amount: Int, val unit: Unit, val strict: Boolean = false) {
     enum class Unit(val letter: Char) { DAY('d'), BUSINESS_DAY('b'), WEEK('w'), MONTH('m'), YEAR('y') }
 
-    fun next(from: LocalDate): LocalDate = when (unit) {
-        Unit.DAY -> from.plus(DatePeriod(days = amount))
-        Unit.WEEK -> from.plus(DatePeriod(days = 7 * amount))
-        Unit.MONTH -> from.plus(DatePeriod(months = amount))
-        Unit.YEAR -> from.plus(DatePeriod(years = amount))
+    fun next(from: LocalDate): LocalDate = step(from, amount, 1)
+
+    /** The day one interval before [due]; a longer interval than [MAX_LOOK_BACK] units is cut, as this runs for every task shown and the file may hold any number. */
+    // [impl->dsn~overview~1]
+    fun previous(due: LocalDate): LocalDate = step(due, amount.coerceAtMost(MAX_LOOK_BACK), -1)
+
+    private fun step(from: LocalDate, amount: Int, sign: Int): LocalDate = when (unit) {
+        Unit.DAY -> from.plus(DatePeriod(days = sign * amount))
+        Unit.WEEK -> from.plus(DatePeriod(days = sign * 7 * amount))
+        Unit.MONTH -> from.plus(DatePeriod(months = sign * amount))
+        Unit.YEAR -> from.plus(DatePeriod(years = sign * amount))
         Unit.BUSINESS_DAY -> {
             var date = from
             repeat(amount) {
-                do date = date.plus(DatePeriod(days = 1)) while (date.dayOfWeek == DayOfWeek.SATURDAY || date.dayOfWeek == DayOfWeek.SUNDAY)
+                do date = date.plus(DatePeriod(days = sign)) while (date.dayOfWeek == DayOfWeek.SATURDAY || date.dayOfWeek == DayOfWeek.SUNDAY)
             }
             date
         }
@@ -31,6 +37,7 @@ data class Recurrence(val amount: Int, val unit: Unit, val strict: Boolean = fal
     override fun toString(): String = (if (strict) "+" else "") + amount + unit.letter
 
     companion object {
+        private const val MAX_LOOK_BACK = 1000
         private val PATTERN = Regex("^(\\+?)(\\d*)([dbwmy])$")
 
         fun parse(text: String): Recurrence? {

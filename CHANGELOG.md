@@ -12,6 +12,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - *Add title to link* left of *Delete* in the edit dialog replaces a bare address in the description by a link with the title of its page before the task is saved, and says why if a page gives none.
 - The overview has a page of its own on the documentation website, *Health of the contexts*, which also tells how it suits recurring chores, and a section on the homepage.
 
+### Changed
+
+- In the overview, the bar of a recurring task without start and creation date covers one interval of its `rec:` tag instead of two weeks, so that a weekly chore starts with an empty bar.
+
 ## [2026-12-20]
 
 ### Added

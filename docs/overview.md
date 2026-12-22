@@ -32,7 +32,12 @@ A task without due date has no bar.
 
 ![Tasks of a context with bars that show their urgency](screenshots/overview-context.png)
 
-The bar starts at the start date of the task (`t:`), else at its creation date, else two weeks before the due date.
+The bar starts at the first of these days that the task has:
+
+1. its start date (`t:`)
+2. its creation date
+3. for a [recurring task](format.md#recurring-tasks), one interval before the due date: a week before it with `rec:1w`
+4. two weeks before the due date
 
 ## Recurring tasks
 
@@ -47,5 +52,5 @@ Water the plants @livingroom due:2026-11-13 t:2026-11-10 rec:3d
 Ticking a task off adds its [next occurrence](format.md#recurring-tasks) with a new due date, and the dot of the tile is green again if nothing else is due.
 With `rec:1w`, the week counts from the day on which the task was done, so a chore that was done late is not due again too early.
 
-For a bar that covers the whole time between two occurrences, turn on *Write creation and completion dates into the file* in the settings.
+The bar of such a task covers one interval: with `rec:1w`, it is empty a week before the due date and full on that day.
 A start date hides the task from the overview until that day, unless the filter panel shows tasks before their start date.

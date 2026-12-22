@@ -781,7 +781,7 @@ Needs: impl, utest
 ### Overview
 `dsn~overview~1`
 
-`Task.urgency` gives the days until the due date of an open task and the part of the time that has passed since its start: the start date, else the creation date, else two weeks before the due date.
+`Task.urgency` gives the days until the due date of an open task and the part of the time that has passed since its start: the start date, else the creation date, else one interval of the recurrence (`rec:`) before the due date, else two weeks before it.
 `overviewStates` groups the open tasks by their contexts of the outermost level, a context including the contexts below it, and sorts the tasks of each by urgency; the tasks without context form a group of their own.
 It groups by the projects of the outermost level or by the hashtags in the same way.
 The state of a group is that of its most urgent task: overdue, due today, or neither.
