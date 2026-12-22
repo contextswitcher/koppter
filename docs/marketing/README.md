@@ -39,6 +39,7 @@ For the description of the repository and for a listing, which allow about 80 ch
 | You can read what the planner did | `calendar.txt` and one commit per plan in [Planning](../planning.md) |
 | Phone and desktop stay in step without a service | [Synchronization](../synchronization.md) |
 | It works without a connection and without an account | [Files](../files.md), [Synchronization](../synchronization.md) |
+| You see how each part of your life is doing | [Health of the contexts](../overview.md) |
 | It covers Getting Things Done | [Getting Things Done](../getting-things-done.md) |
 | Agents and scripts can write your tasks | [Skills for agents](../skills.md), [Checking a file](../files.md#checking-a-file) |
 | A family shares one calendar of tasks | [Family calendar](../family-calendar.md) |

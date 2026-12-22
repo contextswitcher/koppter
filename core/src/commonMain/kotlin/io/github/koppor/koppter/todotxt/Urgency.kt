@@ -43,13 +43,13 @@ enum class UrgencyState { FINE, DUE, OVERDUE }
 
 /**
  * The urgency of the task; `null` if it is completed or has no due date.
- * The task starts on its threshold date, else on its creation date.
+ * The task starts on its threshold date, else on its creation date, else one interval of its recurrence before its due date.
  */
-// ponytail: a task without either starts two weeks before its due date; the date from the git history if the bar should be exact.
+// ponytail: a task without any of them starts two weeks before its due date; the date from the git history if the bar should be exact.
 // [impl->dsn~overview~1]
 fun Task.urgency(today: LocalDate): Urgency? {
     val due = due?.takeIf { !completed } ?: return null
-    val start = (threshold ?: creationDate)?.takeIf { it < due } ?: due.minus(DatePeriod(days = 14))
+    val start = (threshold ?: creationDate)?.takeIf { it < due } ?: recurrence?.previous(due) ?: due.minus(DatePeriod(days = 14))
     return Urgency(today.daysUntil(due), (start.daysUntil(today).toFloat() / start.daysUntil(due)).coerceIn(0f, 1f), deadline?.takeIf { it != due }?.let(today::daysUntil))
 }
 

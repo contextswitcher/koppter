@@ -30,6 +30,21 @@ class UrgencyTest {
     }
 
     @Test
+    fun aRecurringTaskWithoutAStartStartsOneIntervalBeforeItIsDue() {
+        fun elapsed(line: String) = Task.parse(line).urgency(today)!!.elapsed
+        assertEquals(0f, elapsed("Vacuum due:2026-11-19 rec:1w"))
+        assertEquals(0.5f, elapsed("Vacuum due:2026-11-14 rec:+4d"))
+        assertEquals(11 / 30f, elapsed("Back up the photos due:2026-12-01 rec:+1m"))
+        // One business day before a Monday is the Friday.
+        assertEquals(0f, Task.parse("Check the mail due:2026-11-16 rec:1b").urgency(LocalDate(2026, 11, 13))!!.elapsed)
+        // A start that the task states comes first.
+        assertEquals(0.5f, elapsed("Vacuum t:2026-11-10 due:2026-11-14 rec:1w"))
+        assertEquals(0.5f, elapsed("2026-11-02 Vacuum due:2026-11-22 rec:1w"))
+        // An absurd interval neither overflows nor takes long.
+        for (unit in "dbwmy") assertEquals(true, elapsed("Vacuum due:2026-11-14 rec:2000000000$unit") in 0.9f..1f)
+    }
+
+    @Test
     fun aContextOfTheOutermostLevelHasTheStateOfItsMostUrgentTask() {
         val file = TodoFile.parse(
             """
