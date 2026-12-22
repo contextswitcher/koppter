@@ -58,8 +58,10 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TooltipAnchorPosition
@@ -140,6 +142,9 @@ private val MIN_FILTER_WIDTH = 260.dp
 /** The room below the end of a view, so that the buttons that float at the bottom cover nothing that is scrolled to its end; none where nothing floats. */
 internal val FLOATING_BUTTONS_ROOM = 88.dp
 internal val LocalFloatingButtonsRoom = compositionLocalOf { FLOATING_BUTTONS_ROOM }
+
+/** The room below a list of tasks while a message stays above its end; apart from the other one, from which the grids of hours take their height. */
+internal val LocalMessageRoom = compositionLocalOf { 0.dp }
 
 private const val RELOAD_INTERVAL_MILLIS = 2_000L
 
@@ -288,6 +293,12 @@ internal const val LATEX_LINK = "koppter-latex:"
 
 /** The link of a path in a text, which opens the folder or file in the program of the system. */
 internal const val FOLDER_LINK = "koppter-folder:"
+
+/** The height of the message with *Undo* with a text of two lines: the last tasks scroll clear of it, so that the next one can be ticked off. */
+private val UNDO_ROOM = 76.dp
+
+/** The characters of a task that the message with *Undo* shows: two lines on a phone. */
+private const val UNDO_TITLE = 60
 
 internal const val LEAVE_WARNING = "Back again leaves koppter."
 
@@ -545,6 +556,22 @@ controller::search,
             leaving = false
         }
     }
+    // [impl->dsn~undo-completion~1]
+    // Snackbars queue: a failure and the warning before leaving do not wait for this one, which comes back after them.
+    val completion = controller.completion.takeIf { controller.error == null && !leaving }
+    LaunchedEffect(completion) {
+        if (completion == null) return@LaunchedEffect
+        val title = completion.description.let { if (it.length > UNDO_TITLE) it.take(UNDO_TITLE).trimEnd() + "…" else it }
+        val result = snackbar.showSnackbar("Done: $title", actionLabel = "Undo", duration = SnackbarDuration.Long)
+        if (result == SnackbarResult.ActionPerformed) {
+            controller.undo(completion)
+            val settings = controller.planSettings
+            // In the scope of the screen: this effect ends with the completion.
+            if (completion.planned && settings != null) scope.launch { controller.planWithCalendars(settings, controller.calendars) }
+        } else {
+            controller.completion = null
+        }
+    }
 
     BoxWithConstraints(Modifier.fillMaxSize().focusRequester(rootFocus).onFocusChanged { focused = it.hasFocus }.focusable().onPreviewKeyEvent(::shortcut).testTag("main-screen")) {
         val wideNow = maxWidth >= WIDE
@@ -625,7 +652,10 @@ controller::search,
                 },
                 snackbarHost = { SnackbarHost(snackbar) },
             ) { padding ->
-                CompositionLocalProvider(LocalFloatingButtonsRoom provides if (wideNow) 0.dp else FLOATING_BUTTONS_ROOM) {
+                CompositionLocalProvider(
+                    LocalFloatingButtonsRoom provides if (wideNow) 0.dp else FLOATING_BUTTONS_ROOM,
+                    LocalMessageRoom provides if (completion != null) UNDO_ROOM else 0.dp,
+                ) {
                     Row(Modifier.padding(padding).fillMaxSize().nestedScroll(floatingScroll)) {
                         // [impl->dsn~family-view~1]
                         // The family view shows the day of everybody, which no filter narrows, and its columns take the width.

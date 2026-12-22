@@ -53,6 +53,17 @@ Covers:
 
 Needs: dsn
 
+### Undo a completion
+`req~undo-completion~1`
+
+A task that was ticked off by mistake, such as by a touch on a phone, is taken back with one button, without a search for it among the completed tasks.
+
+Covers:
+
+* `feat~task-editing~1`
+
+Needs: dsn
+
 ### Edit dialog
 `req~edit-dialog~1`
 
@@ -458,6 +469,25 @@ Covers:
 
 * `req~complete-and-delete~1`
 * `req~no-dates-by-default~1`
+
+Needs: impl, utest
+
+### Undo of a completion
+`dsn~undo-completion~1`
+
+After a task is completed in any view, a snackbar shows *Done:* with the start of its description and the button *Undo* for ten seconds; the next completion takes its place, and reopening the task by its box ends it.
+Meanwhile, the lists of tasks have more room at their end, so that the last tasks scroll clear of the message.
+An error of the storage and the warning before the application is left are shown at once in its place, after which it returns.
+`TodoController.toggle` keeps the lines that it changed as `completion`, and `undo` writes the former line back as it was and removes the next occurrence of a recurring task, in one write; other lines keep what a synchronization changed since.
+A clock that ran goes on and its line leaves `timelog.txt`, unless another clock was started since or the user is away: then the time stays noted.
+If the completion made the plan again, *Undo* makes it again as well.
+If the completed line is not in the file any more, a message says that nothing was undone.
+An item of Outlook is not offered, and a task with the tag `ol:` is reopened in the file only, as the interface to Outlook completes items and does not reopen them.
+The answers to the flow: a mistake is noticed at once, so the button stands where messages appear and asks nothing; ignoring it needs no action; a restart ends the offer, and the box of the completed task still reopens it.
+
+Covers:
+
+* `req~undo-completion~1`
 
 Needs: impl, utest
 

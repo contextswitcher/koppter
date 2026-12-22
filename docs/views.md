@@ -21,6 +21,9 @@ A line shows where a dragged task would be put.
 * If the task and the one it is put next to are due on different days, it takes the priority and the due date decides its place.
 * No task crosses the line below the overdue tasks: the due date decides on which side a task stands.
 
+After a task is ticked off in any view, a message at the bottom offers *Undo* for ten seconds, which puts the task back as it was and removes the next occurrence of a recurring task.
+Later, the box of the completed task reopens it.
+
 A click with the right mouse button on a task, or a click on the label of its due date, opens a menu that moves the due date to today, tomorrow, this weekend, in three days, next weekend, in two weeks or in a month, or removes it; a weekend stands for its Sunday.
 For a recurring task, the menu ends with [*Skip this time*](format.md#skipping-an-occurrence).
 

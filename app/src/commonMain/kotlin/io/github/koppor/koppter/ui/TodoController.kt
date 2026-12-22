@@ -1746,6 +1746,51 @@ class TodoController(
         !entry.task.completed && planBlocks.orEmpty().any { it.date == today() && it.text == planNames[entry] }
 
     /**
+     * What the last completion of a task changed, to take it back.
+     * The lines and not the file from before: a synchronization may have changed other lines since.
+     *
+     * @param stopped the line with its clock stopped, `null` if no clock ran
+     * @param next the line of the next occurrence
+     */
+    // No data class: completing the same task again is another completion, which is offered anew.
+    // [impl->dsn~undo-completion~1]
+    class UndoableCompletion internal constructor(
+        val description: String,
+        internal val index: Int,
+        internal val before: String,
+        internal val done: String,
+        internal val next: String?,
+        internal val stopped: String?,
+        internal val at: LocalDateTime,
+        /** Whether the plan was made again, as the task had a block today. */
+        val planned: Boolean,
+    )
+
+    /** The completion that the user can take back. */
+    var completion by mutableStateOf<UndoableCompletion?>(null)
+
+    /** Takes a completion back: the line is as it was, and its next occurrence is gone. */
+    // [impl->dsn~undo-completion~1]
+    fun undo(completion: UndoableCompletion) {
+        this.completion = null
+        val lines = file.lines.toMutableList()
+        val index = completion.index.takeIf { lines.getOrNull(it) == completion.done } ?: lines.indexOf(completion.done)
+        if (index < 0) {
+            error = "The task was changed since. Nothing was undone."
+            return
+        }
+        // One clock runs at a time: if another one was started since, or the user is away, the time of this one stays noted.
+        val resume = completion.stopped != null && running == null && awaySince == null
+        lines[index] = if (resume) completion.before else completion.stopped ?: completion.before
+        // The next occurrence was added at the end.
+        completion.next?.let(lines::lastIndexOf)?.takeIf { it >= 0 }?.let(lines::removeAt)
+        if (resume) Task.parse(completion.before).let { task ->
+            task.started?.let { started -> changeLog { TimeLog.remove(it, started, completion.at, CalendarTxt.text(task)) } }
+        }
+        write(file.copy(lines = lines), "Undo completion: ${completion.description}")
+    }
+
+    /**
      * @param by the member of the family in whose column the task is ticked off
      */
     fun toggle(entry: Entry, by: String? = null) {
@@ -1760,11 +1805,14 @@ class TodoController(
             return
         }
         val index = locate(entry) ?: return
+        completion = null
         if (entry.task.completed) {
             write(file.replace(index, entry.task.reopen()), "Reopen task: ${entry.task.description}")
         } else {
             // [impl->dsn~time-tracking~1]
             // A task that is completed while its clock runs gets the time of the clock.
+            val at = now()
+            val planned = plannedToday(entry)
             val task = if (entry.task.started != null) stopped(entry.task) else entry.task
             // [impl->dsn~stars~1]
             // The ranking needs the day on which a member completed a task.
@@ -1774,8 +1822,15 @@ class TodoController(
             val done = if (by != null && own.size > 1) task.withTag(Task.DONE_BY, by) else task
             var new = file.replace(index, done.complete(today(), settings.writeDates || own.isNotEmpty()))
             // [impl->dsn~recurrence-on-completion~1]
-            entry.task.nextOccurrence(today(), periods)?.let { new = new.add(it.created(today(), settings.writeDates)) }
+            val next = entry.task.nextOccurrence(today(), periods)?.created(today(), settings.writeDates)
+            next?.let { new = new.add(it) }
+            val before = file.lines[index]
             write(new, "Complete task: ${entry.task.description}")
+            // [impl->dsn~undo-completion~1]
+            // Not after a failure to write, which left the file as it was.
+            if (file === new) {
+                completion = UndoableCompletion(entry.task.description, index, before, new.lines[index], next?.toLine(), task.toLine().takeIf { entry.task.started != null }, at, planned)
+            }
             // [impl->dsn~outlook-complete~1]
             entry.task.tag(Task.OUTLOOK)?.let(Outlook::entryId)?.let { entryId -> guarded { outlook?.complete(entryId) } }
         }

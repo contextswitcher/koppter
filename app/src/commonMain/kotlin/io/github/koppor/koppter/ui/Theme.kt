@@ -180,7 +180,8 @@ fun colorScheme(theme: ColorTheme, dark: Boolean): ColorScheme {
             onPrimary = on(accent),
             primaryContainer = container(accent),
             onPrimaryContainer = text,
-            inversePrimary = accent,
+            // The button of a message: the accents are chosen for the background and are too faint on its inverse.
+            inversePrimary = background,
             secondary = yellow,
             onSecondary = on(yellow),
             secondaryContainer = container(context),

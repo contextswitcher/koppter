@@ -158,7 +158,7 @@ fun Agenda(
             }
         }
         // The space below lets the last task scroll clear of the floating buttons.
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 8.dp, top = 8.dp, end = 8.dp, bottom = LocalFloatingButtonsRoom.current).testTag("agenda"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 8.dp, top = 8.dp, end = 8.dp, bottom = LocalFloatingButtonsRoom.current + LocalMessageRoom.current).testTag("agenda"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (blocks == null) Text(NO_PLAN, Modifier.padding(8.dp))
             // [impl->dsn~stale-blocks~1]
             val lastDay = today.plus(DatePeriod(days = days - 1))
@@ -1016,7 +1016,7 @@ fun Inbox(entries: List<Entry>, contexts: List<String>, onAssign: (Entry, String
     val keyboard = LocalKeyboard.current
     LaunchedEffect(Unit) { if (keyboard) focus.requestFocus() }
 
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 8.dp, top = 8.dp, end = 8.dp, bottom = LocalFloatingButtonsRoom.current).testTag("inbox"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 8.dp, top = 8.dp, end = 8.dp, bottom = LocalFloatingButtonsRoom.current + LocalMessageRoom.current).testTag("inbox"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (entries.isEmpty()) {
             Text("Every task has a context.", Modifier.padding(4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {

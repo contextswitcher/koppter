@@ -59,7 +59,7 @@ fun Overview(states: List<OverviewState>, today: LocalDate, onToggle: (Entry) ->
     var selected by remember { mutableStateOf<String?>(null) }
     var showing by remember { mutableStateOf(false) }
     val shown = states.firstOrNull { it.name == selected }.takeIf { showing }
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 8.dp, top = 8.dp, end = 8.dp, bottom = LocalFloatingButtonsRoom.current).testTag("overview")) {
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 8.dp, top = 8.dp, end = 8.dp, bottom = LocalFloatingButtonsRoom.current + LocalMessageRoom.current).testTag("overview")) {
         if (states.isEmpty()) Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { empty() }
         if (shown == null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

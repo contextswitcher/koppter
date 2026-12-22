@@ -29,6 +29,7 @@ class ThemeTest {
                     colors.onSecondaryContainer to colors.secondaryContainer,
                     colors.onTertiaryContainer to colors.tertiaryContainer,
                     colors.onErrorContainer to colors.errorContainer,
+                    colors.inversePrimary to colors.inverseSurface,
                 )
                 // Text of the size of a label reads at a ratio of 3; Everforest does not reach the 4.5 of body text everywhere.
                 pairs.forEach { (text, ground) -> assertTrue(contrast(text, ground) >= 3f, "$theme dark=$dark: $text on $ground") }

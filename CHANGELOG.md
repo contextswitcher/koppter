@@ -9,6 +9,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ### Added
 
+- After a task is ticked off, a message at the bottom offers *Undo* for ten seconds; it also removes the next occurrence of a recurring task again.
 - *Add title to link* left of *Delete* in the edit dialog replaces a bare address in the description by a link with the title of its page before the task is saved, and says why if a page gives none.
 
 ## [2026-12-20]

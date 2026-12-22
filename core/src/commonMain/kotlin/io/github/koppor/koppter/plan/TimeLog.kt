@@ -35,6 +35,16 @@ object TimeLog {
         return lines.fold(log, ::withLine)
     }
 
+    /** The log without the lines that [append] added for the same time; a line that is not there any more is left out. */
+    // [impl->dsn~undo-completion~1]
+    fun remove(log: String, from: LocalDateTime, to: LocalDateTime, text: String): String {
+        val lines = log.split("\n").toMutableList()
+        append("", from, to, text).lines().filter(String::isNotEmpty).forEach { line ->
+            lines.lastIndexOf(line).takeIf { it >= 0 }?.let(lines::removeAt)
+        }
+        return lines.joinToString("\n")
+    }
+
     private fun withLine(log: String, line: String) = log + (if (log.isEmpty() || log.endsWith("\n")) "" else "\n") + line + "\n"
 
     /** Since when the user is away; `null` if they are not. */

@@ -181,7 +181,7 @@ The comparison follows its README of November 2026: the column for tuxedo states
 | Operation | The keyboard alone: `j` and `k` move the marked task, `x` completes it, `dd` deletes it, `p` changes its priority; the keys are set in a file | Mouse and touch; keys open the views, the search and the dialog of a new task, and none acts on a task of the list |
 | Command line | The commands of the todo.txt command line, such as `add`, `do`, `pri` and `list`, with the output as JSON if wanted | The check of a file only |
 | Completed tasks | *Archive* moves them to `done.txt`; a view shows that file by the day of completion, puts a task back and deletes one | Stay in the `todo.txt` file, below *Done*; those completed more than a week ago are moved to `done.txt` once a day, and the application does not show that file |
-| Undo | 50 steps | None; in a git repository, the history holds each change |
+| Undo | 50 steps | The completion of a task, for ten seconds; in a git repository, the history holds each change |
 | Several tasks at once | A visual mode marks tasks, which are then completed, deleted or copied together | None |
 | Copying | The line of a task, or its text without metadata, to the clipboard | The link to a label; the line is selected by hand in the edit dialog |
 | Search | A text, with a range of due dates such as `due:+1w`; a search is saved under a name and chosen again | A text, and a panel for priorities, projects, contexts and hashtags; filter expressions with dates and negation define the board columns; the last filter is kept, and none has a name |
@@ -198,13 +198,13 @@ The comparison follows its README of November 2026: the column for tuxedo states
 | Changes by other programs | Read within a quarter of a second | Read within two seconds |
 | Board, plan, agenda, overview, dependencies, hashtags, levels of projects and contexts | None | Yes |
 
-What koppter does not have and tuxedo has is, in the order of its use to someone who has koppter already: work on the list with the keyboard alone, undo, a view of the archived tasks, changes to several tasks at once, searches with a name, the commands of the todo.txt command line, and recurrence in words.
+What koppter does not have and tuxedo has is, in the order of its use to someone who has koppter already: work on the list with the keyboard alone, undo of every change, a view of the archived tasks, changes to several tasks at once, searches with a name, the commands of the todo.txt command line, and recurrence in words.
 None of these is planned yet.
 
 An interface for the terminal is not planned either.
 `TodoController` needs only the runtime of Compose, so that a library such as [Mosaic](https://github.com/JakeWharton/mosaic), which is Compose for the terminal, could show its state; the list, the filter, the inbox and the agenda fit a terminal, the board and the editor of time maps do not.
 Against it stand a second interface to keep in step and the start of a Java virtual machine, which takes about a second.
-Keys that act on a marked task of the list, and undo, would give the desktop application most of what tuxedo offers at the keyboard.
+Keys that act on a marked task of the list, and undo of every change, would give the desktop application most of what tuxedo offers at the keyboard.
 
 ## Super Productivity
 
@@ -230,14 +230,14 @@ The comparison follows its README and the pages of its documentation in the repo
 | Issue trackers | Jira, GitHub, GitLab, Gitea, OpenProject, Linear, ClickUp, Redmine, Trello, Nextcloud Deck and Azure DevOps import the issues assigned to the user | None; tags lead to a task of ContextSwitcher, an item of Outlook and a page of OneNote |
 | Boards | Kanban and Eisenhower matrix built in, others defined by the user | Board columns by filter expressions |
 | Completed tasks | Moved to an archive in the store | In the file for a week, then in `done.txt` |
-| Undo | A deleted task is restored for 30 days | None; in a git repository, the history holds each change |
+| Undo | A deleted task is restored for 30 days | The completion of a task, for ten seconds; in a git repository, the history holds each change |
 | Assistants | A local MCP endpoint of the desktop application reads and adds tasks; SuperSync takes tasks from assistants in the cloud | A [skill](skills.md) that tells an agent how to write tasks into the file |
 | Extensions | Plugins and themes | None |
 | Widget and watch | A widget on Android with the inbox | A widget on Android; an application and a tile for Wear OS |
 
 The two applications plan a day in a similar way: tasks with a time stay, the others fill the free time in order of the list.
 Super Productivity stops there and leaves the choice and the order of the tasks to the user, while koppter chooses and orders them by priority, due date, time maps and limits over weeks.
-What koppter does not have and Super Productivity has is, in the order of its use to someone who has koppter already: undo, tasks below a task, a focus timer with break reminders, the issues of the issue trackers as tasks, time sheets from the time spent, a small window with the running task on the desktop, plugins, and applications for iOS and the web.
+What koppter does not have and Super Productivity has is, in the order of its use to someone who has koppter already: undo of a deletion, tasks below a task, a focus timer with break reminders, the issues of the issue trackers as tasks, time sheets from the time spent, a small window with the running task on the desktop, plugins, and applications for iOS and the web.
 Undo, tasks below a task and the small window are named by the comparisons with [SkedPal](#what-koppter-lacks) and [tuxedo](#tuxedo) as well.
 None of these is planned yet.
 
@@ -264,7 +264,7 @@ The comparison follows its pages on Pro, on its applications and its help of Dec
 | Calendar | Tasks as an iCalendar feed, which Google Calendar shows read-only | Reads calendars published as iCalendar files and the calendar of Outlook; writes the plan to `calendar.ics` and into Outlook |
 | Planning | None found on its pages | *Plan* gives each task times by priority, due date, duration, time map, limits, barrier and dependencies |
 | Completed tasks | Archived; those of the last seven days are kept, all with Pro | In the file for a week, then in `done.txt` |
-| Undo | A changed priority, from the status message | None; in a git repository, the history holds each change |
+| Undo | A changed priority, from the status message | The completion of a task, for ten seconds; in a git repository, the history holds each change |
 | Attachments | Files of Dropbox or Google Drive, with Pro | None; `note:` for a file of notes |
 | Other programs | Gmail, Evernote, Outlook (with Pro), IFTTT and Zapier (with Pro), scripts in MilkScript, an API, and an MCP endpoint in beta | Outlook; tags lead to a task of ContextSwitcher and a page of OneNote; a [skill](skills.md) for agents |
 | Widget and watch | Widgets and the Apple Watch, with Pro | A widget on Android; an application and a tile for Wear OS |

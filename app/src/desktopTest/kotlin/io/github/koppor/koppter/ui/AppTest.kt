@@ -704,6 +704,73 @@ class AppTest {
         onAllNodesWithTag("task").assertCountEquals(2)
     }
 
+    // [utest->dsn~undo-completion~1]
+    @Test
+    fun undoTakesTheCompletionBackAndLeavesTheFileAsItWas() = runComposeUiTest {
+        // The order of the second line is not the one that the application writes.
+        val text = "Post signs\n(A) due:2026-11-10 Water plants rec:1w @home\n"
+        storage.text = text
+        start()
+        onAllNodesWithTag("task-done")[0].performClick()
+        assertEquals(3, storage.text.trim().lines().size)
+        onNodeWithText("Undo").performClick()
+        assertEquals(text, storage.text)
+        onNodeWithText("Undo").assertDoesNotExist()
+    }
+
+    // [utest->dsn~undo-completion~1]
+    @Test
+    fun undoIsOfferedForSomeSecondsAndForTheLastCompletionOnly() = runComposeUiTest {
+        storage.text = "(A) Thank Mom\n(B) Post signs\n"
+        start()
+        onAllNodesWithTag("task-done")[0].performClick()
+        onNodeWithText("Done: Thank Mom").assertExists()
+        onAllNodesWithTag("task-done")[0].performClick()
+        onNodeWithText("Done: Thank Mom").assertDoesNotExist()
+        onNodeWithText("Done: Post signs").assertExists()
+        mainClock.advanceTimeBy(11_000)
+        onNodeWithText("Undo").assertDoesNotExist()
+    }
+
+    // [utest->dsn~undo-completion~1]
+    @Test
+    fun undoKeepsWhatAnotherProgramChangedSince() {
+        storage.text = "Thank Mom\nPost signs\n"
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
+        controller.load()
+        controller.toggle(controller.file.entries[0])
+        val first = controller.completion!!
+        storage.text = "Buy milk\nx Thank Mom\nPost signs\n"
+        controller.load()
+        controller.undo(first)
+        assertEquals("Buy milk\nThank Mom\nPost signs\n", storage.text)
+
+        controller.undo(first)
+        assertEquals("The task was changed since. Nothing was undone.", controller.error)
+        assertEquals("Buy milk\nThank Mom\nPost signs\n", storage.text)
+    }
+
+    // [utest->dsn~undo-completion~1]
+    @Test
+    fun undoLetsTheClockRunOnUnlessAnotherOneWasStarted() {
+        val running = "Thank Mom started:2026-11-12T09:00\nPost signs\n"
+        storage.text = running
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) }, minuteOfDay = { 9 * 60 + 20 })
+        controller.load()
+        controller.toggle(controller.file.entries[0])
+        assertEquals("2026-11-12 09:00-09:20 Thank Mom\n", storage.companions["timelog.txt"])
+        controller.undo(controller.completion!!)
+        assertEquals(running, storage.text)
+        assertEquals("", storage.companions["timelog.txt"])
+
+        controller.toggle(controller.file.entries[0])
+        val completion = controller.completion!!
+        controller.start(controller.file.entries[1])
+        controller.undo(completion)
+        assertEquals("Thank Mom spent:20m\nPost signs started:2026-11-12T09:20\n", storage.text)
+        assertEquals("2026-11-12 09:00-09:20 Thank Mom\n", storage.companions["timelog.txt"])
+    }
+
     // [utest->dsn~task-operations~1]
     @Test
     fun addingAndCompletingWriteDatesWhenSwitchedOn() = runComposeUiTest {
@@ -2863,6 +2930,11 @@ class AppTest {
         waitUntil { !storage.companions.getValue("calendar.txt").contains("Thank Mom") }
         assertEquals("2026-11-12 w46 Thu  09:00-10:00 Post signs\n", storage.companions.getValue("calendar.txt"))
         onNodeWithTag("agenda-due").assertDoesNotExist()
+
+        // [utest->dsn~undo-completion~1]
+        onNodeWithText("Undo").performClick()
+        waitUntil { storage.companions.getValue("calendar.txt").contains("Thank Mom") }
+        assertEquals("2026-11-12 w46 Thu  09:00-10:00 Thank Mom @phone\n2026-11-13 w46 Fri  09:00-10:00 Post signs\n", storage.companions.getValue("calendar.txt"))
     }
 
     // [utest->dsn~stale-blocks~1]
