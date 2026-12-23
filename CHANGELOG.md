@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Calendar Versioning](https://calver.org/) with the scheme `YYYY-0M-0D`.
 
+## [Unreleased]
+
+### Added
+
+- *Create* right of the field *ContextSwitcher task* in the edit dialog asks for a category, creates the task there and saves the task with its `cs:` tag. The links to OneNote and the web move to the task of ContextSwitcher; the link to an item of Outlook is copied, as koppter needs it to complete the item.
+
 ## [2026-12-21]
 
 ### Added
@@ -699,6 +705,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - The release of a day on GitHub carries the signed Android application as an APK file.
 - Project infrastructure: Gradle build with a Kotlin Multiplatform `core` module, requirements tracing, decision records and continuous integration.
 
+[Unreleased]: https://github.com/contextswitcher/koppter/compare/v2026-12-21...HEAD
 [2026-12-21]: https://github.com/contextswitcher/koppter/compare/v2026-12-20...v2026-12-21
 [2026-12-20]: https://github.com/contextswitcher/koppter/compare/v2026-12-19...v2026-12-20
 [2026-12-19]: https://github.com/contextswitcher/koppter/compare/v2026-12-17...v2026-12-19

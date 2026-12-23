@@ -62,6 +62,21 @@ koppter://task?url=https%3A%2F%2Fgithub.com%2Fowner%2Frepo%2Fpull%2F1&text=Revie
 * The link opens the edit dialog of the task whose line or note holds the address; a slash at its end does not count.
 * When several tasks hold it and none has the text, the list shows them, with the address as the text of the filter.
 
+## Create a task in ContextSwitcher
+
+Collect what belongs to a task in koppter first, and create its task in [ContextSwitcher](https://github.com/contextswitcher/contextswitcher) when you start to work on it.
+This needs ContextSwitcher on the same computer.
+
+1. Open the task and select *Create* right of the field *ContextSwitcher task*.
+2. Select the category. Categories whose `project:` is a project of the task stand first.
+
+koppter creates the task in that category, saves your task with the tag `cs:`, and closes the dialog.
+A click on the label of the tag switches to the new task.
+
+* Links to OneNote and addresses in the description move to the task of ContextSwitcher.
+* The link to an item of Outlook is copied and also stays in koppter, which needs it to complete the item in Outlook.
+* The note stays in koppter.
+
 ## Filter shared with ContextSwitcher
 
 On the desktop, koppter and [ContextSwitcher](https://github.com/contextswitcher/contextswitcher) can share the projects and contexts of their filters.

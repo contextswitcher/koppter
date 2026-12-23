@@ -91,6 +91,7 @@ import io.github.koppor.koppter.todotxt.withAncestors
 import io.github.koppor.koppter.todotxt.TodoFile
 import io.github.koppor.koppter.todotxt.filterOfLink
 import io.github.koppor.koppter.todotxt.SyncGuard
+import io.github.koppor.koppter.todotxt.ContextSwitcherTasks
 import io.github.koppor.koppter.todotxt.contextSwitcherLink
 import io.github.koppor.koppter.todotxt.selection
 import io.github.koppor.koppter.todotxt.syncOfLink
@@ -193,6 +194,8 @@ class TodoController(
      * needs not be sent again while it stays the same; `null` where the platform has no program for it.
      */
     private val oneNoteBacklinks: ((List<Backlink>) -> Boolean)? = null,
+    /** Creates tasks of ContextSwitcher; `null` where it is not installed, as on Android. */
+    val contextSwitcherTasks: ContextSwitcherTasks? = null,
     /** The name of this computer, under which koppter.yml keeps its accounts of Outlook; `null` where the platform has no Outlook. */
     val host: String? = null,
 ) {

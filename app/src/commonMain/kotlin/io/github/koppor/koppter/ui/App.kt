@@ -844,6 +844,7 @@ controller::search,
             takePhoto = takePhoto,
             imageOf = controller::imageOf,
             linkTitle = controller.linkTitle,
+            contextSwitcherTasks = controller.contextSwitcherTasks,
             others = remember(entry, controller.file) { controller.file.entries.filter { it != entry } },
             onSave = { task, note, images, changed ->
                 if (entry == null) {

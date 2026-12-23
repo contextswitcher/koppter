@@ -1,5 +1,8 @@
 package io.github.koppor.koppter.ui
 
+import io.github.koppor.koppter.todotxt.ContextSwitcherTasks
+import io.github.koppor.koppter.todotxt.ContextSwitcherTask
+import io.github.koppor.koppter.todotxt.ContextSwitcherCategory
 import androidx.compose.ui.test.assert
 import io.github.koppor.koppter.todotxt.webAddresses
 import androidx.compose.ui.text.TextRange
@@ -2191,6 +2194,50 @@ class AppTest {
         controller.add(Task.parse("Call cs:missing"))
         onAllNodesWithTag("label-cs", useUnmergedTree = true)[1].performClick()
         onNodeWithText("Not opened: contextswitcher://switch/missing").assertExists()
+    }
+
+    // [utest->dsn~context-switcher-create~1]
+    @Test
+    fun createAsksForTheCategoryAndMovesTheLinksOfTheTaskToContextSwitcher() = runComposeUiTest {
+        val created = mutableListOf<String>()
+        var failure: String? = null
+        val tasks = object : ContextSwitcherTasks {
+            override fun categories() = listOf(ContextSwitcherCategory("admin"), ContextSwitcherCategory("papers", project = "Paper"))
+            override fun create(category: ContextSwitcherCategory, task: ContextSwitcherTask): String {
+                failure?.let { error(it) }
+                created += task.text(category)
+                return "${category.name}/${task.name}"
+            }
+        }
+        storage.text = "Read the review https://example.org/r +Paper>Survey\n"
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) }, contextSwitcherTasks = tasks)
+        setContent { App(controller, "todo.txt") }
+        runOnUiThread { controller.load() }
+        fun choose(category: String) {
+            onNodeWithTag("edit-cs-create").performScrollTo().performClick()
+            waitUntil { onAllNodesWithTag("edit-cs-category-$category").fetchSemanticsNodes().isNotEmpty() }
+            // The category of the project above that of the task stands before the others.
+            assertTrue(onNodeWithTag("edit-cs-category-papers").getBoundsInRoot().top < onNodeWithTag("edit-cs-category-admin").getBoundsInRoot().top)
+            onNodeWithTag("edit-cs-category-$category").performClick()
+        }
+        onNodeWithText("Read the review", substring = true, useUnmergedTree = true).performTouchInput { click(Offset(5f, 5f)) }
+
+        // A failure leaves the dialog open and the task as it is.
+        failure = "the disk is full"
+        choose("papers")
+        waitUntil { onAllNodesWithTag("edit-cs-message").fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithTag("edit-cs-message").assertTextEquals("Not created: the disk is full")
+        assertEquals("Read the review https://example.org/r +Paper>Survey", storage.text.trim())
+
+        failure = null
+        choose("papers")
+        waitUntil { onAllNodesWithTag("edit-dialog").fetchSemanticsNodes().isEmpty() }
+        assertEquals("Read the review +Paper>Survey cs:papers/2026-11-12-read-the-review", storage.text.trim())
+        assertTrue("https://example.org/r" in created.single())
+
+        // A task that names one already gets no second one.
+        openTask("Read the review")
+        onNodeWithTag("edit-cs-create").assertIsNotEnabled()
     }
 
     // [utest->dsn~label-links~1]

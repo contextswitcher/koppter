@@ -1,5 +1,8 @@
 package io.github.koppor.koppter.ui
 
+import io.github.koppor.koppter.todotxt.ContextSwitcherCategory
+import io.github.koppor.koppter.todotxt.ContextSwitcherTask
+import io.github.koppor.koppter.todotxt.ContextSwitcherTasks
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
@@ -229,10 +232,10 @@ class ScreenshotTest {
         override fun sideline(entryId: String, on: Boolean) = Unit
     }
 
-    private fun DesktopComposeUiTest.start(settings: Settings = Settings(), homeScreen: Boolean? = null, members: Boolean = false, update: (() -> Unit)? = null, updateLabel: String = "Restart to update", updateNews: List<Pair<String, String>> = emptyList(), withOutlook: Boolean = false, link: String? = null) {
+    private fun DesktopComposeUiTest.start(settings: Settings = Settings(), homeScreen: Boolean? = null, members: Boolean = false, update: (() -> Unit)? = null, updateLabel: String = "Restart to update", updateNews: List<Pair<String, String>> = emptyList(), withOutlook: Boolean = false, link: String? = null, contextSwitcherTasks: ContextSwitcherTasks? = null) {
         val shown = if (members) SharedLists(storage, family) else storage
         // With members, the settings have the field for their calendars, which a platform that reads calendars shows.
-        val controller = TodoController(settings, { shown }, today = { LocalDate(2026, 11, 12) }, minuteOfDay = { 14 * 60 + 10 }, fetch = if (members) ({ "" }) else if (settings.calendars.isNotBlank()) ({ LECTURES }) else ({ error("HTTP 404") }), outlook = outlook.takeIf { withOutlook }, host = "OFFICE-PC".takeIf { withOutlook })
+        val controller = TodoController(settings, { shown }, today = { LocalDate(2026, 11, 12) }, minuteOfDay = { 14 * 60 + 10 }, fetch = if (members) ({ "" }) else if (settings.calendars.isNotBlank()) ({ LECTURES }) else ({ error("HTTP 404") }), outlook = outlook.takeIf { withOutlook }, host = "OFFICE-PC".takeIf { withOutlook }, contextSwitcherTasks = contextSwitcherTasks)
         // As many as a device has, so that the list is cut, and a name that is too long for its place.
         val apps = (
             "Books Calculator Calendar Camera Chrome Clock Contacts Drive evcc Files Gallery Gmail Health Hue Keep Maps Messages Music News Notes Phone Photos Podcasts Radio " +
@@ -399,11 +402,11 @@ class ScreenshotTest {
 
     private fun reviewScreens(size: String, width: Int, height: Int) {
         // Each dialog in an application of its own: a dialog taller than the window is not closed reliably by a click in a test.
-        fun screen(name: String, homeScreen: Boolean? = null, members: Boolean = false, settings: Settings = Settings(), updateLabel: String? = null, updateNews: List<Pair<String, String>> = emptyList(), extra: String = "", withOutlook: Boolean = false, link: String? = null, plan: String? = null, open: DesktopComposeUiTest.() -> Unit) = runDesktopComposeUiTest(width = width, height = height) {
+        fun screen(name: String, homeScreen: Boolean? = null, members: Boolean = false, settings: Settings = Settings(), updateLabel: String? = null, updateNews: List<Pair<String, String>> = emptyList(), extra: String = "", withOutlook: Boolean = false, link: String? = null, plan: String? = null, contextSwitcherTasks: ContextSwitcherTasks? = null, open: DesktopComposeUiTest.() -> Unit) = runDesktopComposeUiTest(width = width, height = height) {
             storage.extra = extra
             val shared = storage.companions.getValue("calendar.txt")
             plan?.let { storage.companions["calendar.txt"] = it }
-            start(settings, homeScreen = homeScreen, members = members, update = updateLabel?.let { {} }, updateLabel = updateLabel.orEmpty(), updateNews = updateNews, withOutlook = withOutlook, link = link)
+            start(settings, homeScreen = homeScreen, members = members, update = updateLabel?.let { {} }, updateLabel = updateLabel.orEmpty(), updateNews = updateNews, withOutlook = withOutlook, link = link, contextSwitcherTasks = contextSwitcherTasks)
             open()
             save("review/$size-$name.png")
             storage.companions["calendar.txt"] = shared
@@ -642,6 +645,31 @@ class ScreenshotTest {
                 if (failed) {
                     onNodeWithTag("edit-link-titles").performClick()
                     waitUntil { onAllNodesWithTag("edit-link-titles-message").fetchSemanticsNodes().isNotEmpty() }
+                }
+            }
+        }
+        // Only on the desktop: Android has no ContextSwitcher.
+        // [utest->dsn~context-switcher-create~1]
+        if (size == "laptop") {
+            for (state in listOf("", "-menu", "-failed")) {
+                val tasks = object : ContextSwitcherTasks {
+                    override fun categories() = listOf("admin", "household", "lecture", "papers", "team", "website").map { ContextSwitcherCategory(it, project = if (it == "team") "Work" else null) }
+                    override fun create(category: ContextSwitcherCategory, task: ContextSwitcherTask): String = error("ContextSwitcher no longer has the category \"team\"")
+                }
+                screen("edit-cs-create$state", contextSwitcherTasks = tasks) {
+                    onNodeWithTag("list-switch").performClick()
+                    onNodeWithTag("task-list").performScrollToNode(hasText("Submit the travel expense report", substring = true))
+                    onNodeWithText("Submit the travel expense report", substring = true, useUnmergedTree = true).performClick()
+                    onNodeWithTag("edit-cs-create").performScrollTo()
+                    if (state.isNotEmpty()) {
+                        onNodeWithTag("edit-cs-create").performClick()
+                        waitUntil { onAllNodesWithTag("edit-cs-category-team").fetchSemanticsNodes().isNotEmpty() }
+                    }
+                    if (state == "-failed") {
+                        onNodeWithTag("edit-cs-category-team").performClick()
+                        waitUntil { onAllNodesWithTag("edit-cs-message").fetchSemanticsNodes().isNotEmpty() }
+                        onNodeWithTag("edit-cs-message").performScrollTo()
+                    }
                 }
             }
         }

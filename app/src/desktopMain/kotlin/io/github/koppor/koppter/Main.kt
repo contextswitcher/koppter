@@ -12,6 +12,7 @@ import androidx.compose.ui.window.rememberWindowState
 import io.github.koppor.koppter.plan.fetchCalendar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import io.github.koppor.koppter.storage.ContextSwitcherFolder
 import io.github.koppor.koppter.storage.SettingsFile
 import io.github.koppor.koppter.storage.SharedLists
 import io.github.koppor.koppter.storage.logToFile
@@ -234,6 +235,8 @@ fun main(args: Array<String>) {
                     .onFailure { Logger.warn(it, "ContextSwitcher did not take the filter") }
             }
         },
+        // [impl->dsn~context-switcher-create~1]
+        contextSwitcherTasks = ContextSwitcherFolder.of(Path(System.getProperty("user.home"))),
         // [impl->dsn~outlook-accounts-per-host~1]
         // Outlook runs on Windows, which always sets the variable; asking the network for the name could block the start.
         host = System.getenv("COMPUTERNAME"),

@@ -92,6 +92,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.SuggestionChipDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -129,6 +131,9 @@ import io.github.koppor.koppter.todotxt.noteImages
 import io.github.koppor.koppter.todotxt.oneNoteLinks
 import io.github.koppor.koppter.todotxt.Entry
 import io.github.koppor.koppter.todotxt.Task
+import io.github.koppor.koppter.todotxt.movedToContextSwitcher
+import io.github.koppor.koppter.todotxt.ContextSwitcherTasks
+import io.github.koppor.koppter.todotxt.ContextSwitcherCategory
 import io.github.koppor.koppter.todotxt.bareAddresses
 import io.github.koppor.koppter.todotxt.withLinkTitle
 import io.github.koppor.koppter.todotxt.waitingFor
@@ -143,6 +148,8 @@ import com.kez.picker.PickerDefaults
 import com.kez.picker.PickerItemFormat
 import com.kez.picker.duration.rememberDurationPickerState
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
@@ -193,6 +200,8 @@ fun EditDialog(
     imageOf: (String) -> ByteArray? = { null },
     /** Reads the title of the page at an address, `null` for a page without one; `null` itself on a platform that reads no pages. */
     linkTitle: (suspend (String) -> String?)? = null,
+    /** Creates tasks of ContextSwitcher; `null` where it is not installed. */
+    contextSwitcherTasks: ContextSwitcherTasks? = null,
     /** What the dialog of a new task starts with instead of [original]. */
     draft: Draft? = null,
     /** Called when the dialog of a new task closes without saving: with what *Cancel* keeps, with `null` when it is discarded. */
@@ -219,6 +228,7 @@ fun EditDialog(
     var spent by remember(base) { mutableStateOf(base.tag(Task.SPENT).orEmpty()) }
     var by by remember(base) { mutableStateOf(base.tag(Task.BY).orEmpty()) }
     var contextSwitcher by remember(base) { mutableStateOf(base.tag(Task.CONTEXT_SWITCHER).orEmpty()) }
+    var contextSwitcherMessage by remember { mutableStateOf("") }
     var projects by remember(base) { mutableStateOf(base.projects) }
     var contexts by remember(base) { mutableStateOf(base.contexts) }
     var hashtags by remember(base) { mutableStateOf(base.hashtags) }
@@ -522,14 +532,33 @@ fun EditDialog(
                         }
 
                         // [impl->dsn~context-switcher-tag~1]
-                        OutlinedTextField(
-                            value = contextSwitcher,
-                            onValueChange = { contextSwitcher = it },
-                            label = { Text("ContextSwitcher task") },
-                            placeholder = { Text("category/task or a copied link") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth().testTag("edit-cs"),
-                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedTextField(
+                                value = contextSwitcher,
+                                onValueChange = { contextSwitcher = it },
+                                label = { Text("ContextSwitcher task") },
+                                placeholder = { Text("category/task or a copied link") },
+                                singleLine = true,
+                                modifier = Modifier.weight(1f).testTag("edit-cs"),
+                            )
+                            // [impl->dsn~context-switcher-create~1]
+                            contextSwitcherTasks?.let { tasks ->
+                                CreateInContextSwitcher(
+                                    tasks,
+                                    projects = projects,
+                                    enabled = valid && result.tag(Task.CONTEXT_SWITCHER) == null,
+                                    onError = { contextSwitcherMessage = it },
+                                ) { category ->
+                                    val (moved, created) = result.movedToContextSwitcher(today)
+                                    val id = withContext(Dispatchers.Default) { tasks.create(category, created) }
+                                    // The task exists from here on, so this one is saved with its tag at once: Cancel could not take it back.
+                                    onSave(moved.withTag(Task.CONTEXT_SWITCHER, id), if (originalNote == null) null else note.text, images, changed)
+                                }
+                            }
+                        }
+                        if (contextSwitcherMessage.isNotEmpty()) {
+                            Text(contextSwitcherMessage, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("edit-cs-message"))
+                        }
 
                         // [impl->dsn~edit-related-names~2]
                         // A task below a context is in that context too, so `@errands>city` marks the projects of `@errands`.
@@ -682,6 +711,77 @@ private fun NoteImage(name: String, bytes: ByteArray?) {
         Image(bitmap, contentDescription = "Image $name", modifier = Modifier.height(96.dp).testTag("edit-image-$name"))
     } else {
         Text("$name is not shown", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("edit-image-missing-$name"))
+    }
+}
+
+/** The button *Create*: it asks for the category and hands it to [create]; what fails goes to [onError]. */
+// [impl->dsn~context-switcher-create~1]
+@Composable
+private fun CreateInContextSwitcher(
+    tasks: ContextSwitcherTasks,
+    projects: List<String>,
+    enabled: Boolean,
+    onError: (String) -> Unit,
+    create: suspend (ContextSwitcherCategory) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    var categories by remember { mutableStateOf<List<ContextSwitcherCategory>?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    fun run(action: suspend () -> Unit) {
+        busy = true
+        onError("")
+        scope.launch {
+            try {
+                action()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onError("Not created: ${e.message ?: e}")
+            } finally {
+                busy = false
+            }
+        }
+    }
+    // The outline of a field starts below the room for its label, so the middle of the row is above the middle of the outline.
+    Box(Modifier.padding(top = 8.dp)) {
+        WithHelp("Creates the task in ContextSwitcher, moves the links of this task there, and saves this task.") {
+            TextButton(
+                onClick = {
+                    run {
+                        // A category for the project of the task, or for one above it, stands first.
+                        val held = projects.flatMap { it.withAncestors() }.toSet()
+                        categories = withContext(Dispatchers.Default) { tasks.categories() }.sortedBy { it.project !in held }
+                            .ifEmpty { throw IllegalStateException("ContextSwitcher has no category") }
+                    }
+                },
+                enabled = enabled && !busy,
+                modifier = Modifier.testTag("edit-cs-create"),
+            ) { Text("Create") }
+        }
+        DropdownMenu(categories != null, onDismissRequest = { categories = null }, modifier = Modifier.testTag("edit-cs-categories")) {
+            Text(
+                "Create in category",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+            )
+            // A click on a category takes effect at once, which the menu has to say.
+            Text(
+                "Saves this task and moves its links there",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 12.dp),
+            )
+            for (category in categories.orEmpty()) {
+                DropdownMenuItem(
+                    text = { Text(category.name) },
+                    onClick = {
+                        categories = null
+                        run { create(category) }
+                    },
+                    modifier = Modifier.testTag("edit-cs-category-${category.name}"),
+                )
+            }
+        }
     }
 }
 

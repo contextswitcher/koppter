@@ -184,6 +184,18 @@ Covers:
 
 Needs: dsn
 
+### New task of ContextSwitcher
+`req~context-switcher-create~1`
+
+The user collects what belongs to a task in koppter first, and creates the task of ContextSwitcher when the work on it starts.
+From the edit dialog, the user creates it in a category of ContextSwitcher, and the links of the task move there.
+
+Covers:
+
+* `feat~extensions~1`
+
+Needs: dsn
+
 ### Page of OneNote
 `req~onenote-link~1`
 
@@ -822,6 +834,31 @@ Covers:
 
 * `req~context-switcher-link~1`
 * `adr~context-switcher-tag~1`
+
+Needs: impl, utest
+
+### Creating a task of ContextSwitcher
+`dsn~context-switcher-create~1`
+
+The button *Create* stands right of the field for the tag `cs:` where `~/.contextswitcher/settings.yaml` exists; Android has none.
+It is disabled while the task names a task of ContextSwitcher or cannot be saved.
+A click opens a menu of the categories, the folders of the directory of the tasks; those whose `project:` is a project of the task, or one above it, stand first.
+A category with the key `auto:` is left out, as ContextSwitcher fills it itself.
+
+A click on a category writes the file of the task (`ContextSwitcherFolder`), named by the date and the description as ContextSwitcher names it, and never overwrites one: a number is added to a name that exists.
+The new task is suspended, so that switching to it starts its session, and takes over the `remote:` of the category.
+Creating takes effect at once and cannot be undone by *Cancel*, so the task of koppter is saved with it and the dialog closes.
+A failure is shown below the field; the dialog stays open and the task of koppter stays as it is.
+
+`Task.movedToContextSwitcher` moves the tags `onenote:`, of which the first becomes the note, and the addresses of the web and of AnchorHub in the description, of which a Markdown link leaves its text.
+A description that is nothing but an address keeps it.
+The tag `ol:` stays and its link is copied: without the tag, the item of Outlook would be listed as a second task, and completing the task would not complete the item.
+The note of koppter stays with the task.
+
+Covers:
+
+* `req~context-switcher-create~1`
+* `adr~context-switcher-task-files~1`
 
 Needs: impl, utest
 
