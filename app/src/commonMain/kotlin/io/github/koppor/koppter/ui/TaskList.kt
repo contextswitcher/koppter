@@ -201,7 +201,13 @@ fun TaskList(
                             }
                         }
                         Box(Modifier.cardDrag(drag, group.title to entry) { target()?.let { (target, before) -> onDrop(entry, target.second, before) } }) {
-                            TaskCard(entry, today, onToggle = { onToggle(entry) }, onOpen = { onOpen(entry) }, selection = selection) {
+                            TaskCard(entry, today, onToggle = { onToggle(entry) }, onOpen = { onOpen(entry) }, selection = selection, onMenu = {
+                                // As in the lists of Windows: otherwise the marked tasks were not those that the menu acts on.
+                                if (entry !in selection) {
+                                    picked = emptyList()
+                                    anchor = null
+                                }
+                            }) {
                                 Column {
                                     StepButton(Icons.Default.KeyboardArrowUp, "Move up", "task-up", step(up = true))
                                     StepButton(Icons.Default.KeyboardArrowDown, "Move down", "task-down", step(up = false))
@@ -427,17 +433,22 @@ fun TaskCard(
     onOpen: () -> Unit,
     /** The selected tasks of the list: the menu of a selected card acts on all of them. */
     selection: List<Entry> = emptyList(),
+    /** Called when a secondary click or a long press opens the menu. */
+    onMenu: () -> Unit = {},
     trailing: @Composable () -> Unit = {},
 ) {
     val task = entry.task
-    val selected = entry in selection
-    val menuEntries = if (selected) selection else listOf(entry)
+    val menuEntries = if (entry in selection) selection else listOf(entry)
     var dueMenu by remember { mutableStateOf(false) }
+    // The open menu marks its card, as it covers the cards below and does not name the task.
+    val selected = entry in selection || dueMenu
+    val menuOpened by rememberUpdatedState(onMenu)
     val haptics = LocalHapticFeedback.current
     // Where the secondary click was, in the coordinates of the card; `null` while the menu belongs to the label of the due date.
     var menuAt by remember { mutableStateOf<IntOffset?>(null) }
     // [impl->dsn~due-menu~1]
     val secondaryClick = Modifier.opensMenu(haptics) {
+        menuOpened()
         menuAt = it
         dueMenu = true
     }

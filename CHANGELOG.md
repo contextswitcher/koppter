@@ -11,6 +11,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 - *Create* right of the field *ContextSwitcher task* in the edit dialog asks for a category, creates the task there and saves the task with its `cs:` tag. The links to OneNote and the web move to the task of ContextSwitcher; the link to an item of Outlook is copied, as koppter needs it to complete the item.
 
+### Changed
+
+- A task is highlighted while its menu is open, so that it shows which task the menu belongs to; the menu of a selected task keeps the selection, and a click with the right mouse button on another task ends it.
+
 ## [2026-12-21]
 
 ### Added
