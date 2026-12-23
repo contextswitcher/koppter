@@ -383,6 +383,38 @@ class AppTest {
         card("Post signs").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected))
     }
 
+    // [utest->dsn~due-menu~1]
+    // [utest->dsn~multi-select~1]
+    @Test
+    fun theOpenMenuMarksTheTasksItActsOn() = runComposeUiTest {
+        start()
+        fun card(description: String) = onNode(hasTestTag("task") and hasText(description, substring = true))
+        fun assertNotSelected(description: String) = card(description).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected))
+        card("Post signs").performMouseInput { rightClick() }
+        card("Post signs").assertIsSelected()
+        assertNotSelected("Thank Mom")
+        onNodeWithTag("main-screen").performMouseInput { click(Offset(2f, 2f)) }
+        onNodeWithTag("due-menu").assertDoesNotExist()
+        assertNotSelected("Post signs")
+        // The menu of a selected task keeps the selection, also after it is closed.
+        onNodeWithTag("task-list").performKeyInput { keyDown(Key.ShiftLeft) }
+        card("Thank Mom").performMouseInput { click(center) }
+        card("Schedule pickup").performMouseInput { click(center) }
+        onNodeWithTag("task-list").performKeyInput { keyUp(Key.ShiftLeft) }
+        card("Thank Mom").performMouseInput { rightClick() }
+        onNodeWithTag("menu-selection").assertTextEquals("2 selected tasks")
+        onNodeWithTag("main-screen").performMouseInput { click(Offset(2f, 2f)) }
+        onNodeWithTag("due-menu").assertDoesNotExist()
+        card("Thank Mom").assertIsSelected()
+        card("Schedule pickup").assertIsSelected()
+        // The menu of another task ends it.
+        card("Post signs").performMouseInput { rightClick() }
+        onNodeWithTag("menu-selection").assertDoesNotExist()
+        card("Post signs").assertIsSelected()
+        assertNotSelected("Thank Mom")
+        assertNotSelected("Schedule pickup")
+    }
+
     // [utest->dsn~skip-occurrence~1]
     @Test
     fun skippingARecurringTaskLeavesItsNextOccurrenceWithoutCompletingIt() = runComposeUiTest {

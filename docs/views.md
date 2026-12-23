@@ -25,11 +25,13 @@ After a task is ticked off in any view, a message at the bottom offers *Undo* fo
 Later, the box of the completed task reopens it.
 
 A click with the right mouse button on a task, or a click on the label of its due date, opens a menu that moves the due date to today, tomorrow, this weekend, in three days, next weekend, in two weeks or in a month, or removes it; a weekend stands for its Sunday.
+The task is highlighted while its menu is open.
 For a recurring task, the menu ends with [*Skip this time*](format.md#skipping-an-occurrence).
 
 To move several tasks at once, such as overdue reading, hold Shift and drag the mouse from the first task to the last one: the selected tasks are highlighted.
 A click with Shift extends the selection to the clicked task; a click without Shift or Esc ends it.
 The menu of a selected task then acts on all selected tasks: it moves their due date, removes it, or archives them when all are completed, in one change of the file.
+A click with the right mouse button on another task ends the selection and opens the menu of that task alone.
 A phone has no Shift key and selects no tasks.
 
 The edit dialog offers the same days as chips above the due date, which is the way to them on a phone for a task without a due date.
