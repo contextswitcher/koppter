@@ -15,6 +15,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 - A task is highlighted while its menu is open, so that it shows which task the menu belongs to; the menu of a selected task keeps the selection, and a click with the right mouse button on another task ends it.
 
+### Fixed
+
+- The title of a link is that of the page that a redirect leads to, no longer *301 Moved Permanently*, where a site redirects from `http` to `https`. Calendars follow such redirects as well.
+
 ## [2026-12-21]
 
 ### Added

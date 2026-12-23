@@ -638,6 +638,7 @@ Needs: impl, utest
 `dsn~link-titles~1`
 
 After the edit dialog saves a task, `addLinkTitles` reads the page of each address of the web in it that is not yet part of a Markdown link, in the background.
+Redirects are followed, also from HTTP to HTTPS, so that the title is that of the page they lead to; the address in the task stays as it was entered.
 The title of the page (`pageTitle`) replaces the address in the file by the Markdown link `[title](address)` (`withLinkTitle`).
 Brackets in the title become parentheses, and a word of the title that would be a project, context, hashtag or tag loses that form, so that the link stays one link and adds no label.
 A page that cannot be read or has no title leaves the address, and so does a task that changed in the meantime.
