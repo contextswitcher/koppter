@@ -877,7 +877,7 @@ controller::search,
         )
     }
     planning?.let {
-        PlanDialog(settings = it, calendars = controller.calendars, onPlan = controller::planWithCalendars, onSaveTimeMaps = controller::saveTimeMaps, onDismiss = { planning = null }, today = controller.today(), outlookNote = controller.planOutlookNote)
+        PlanDialog(settings = it, calendars = controller.calendars, onPlan = controller::planWithCalendars, onSaveTimeMaps = controller::saveTimeMaps, onDismiss = { planning = null }, today = controller.today(), outlookNote = controller.planOutlookNote, unplaced = controller.unplaced, onOpen = { entry -> editing = Editing(entry) })
     }
     // [impl->dsn~member-plan~1]
     timesOf?.let { member ->

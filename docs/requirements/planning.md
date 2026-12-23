@@ -922,8 +922,25 @@ Needs: impl, utest
 `PlanDialog`, opened with the button *Plan* of the top bar, edits the time maps, the time maps of contexts, the barriers and the limits as lines of the form `name = value`.
 Each field has its title above it and shows what the configuration holds; all of them may stay empty, and an empty one shows an example in pale letters.
 *Save and plan* makes `TodoController.plan` save them, plan from the current time rounded up to a quarter of an hour, and write `calendar.txt` and `calendar.ics` as one change of the storage.
-The dialog then tells how many tasks were planned and until when, what of the configuration and of the dependencies was not understood, and the tasks that do not fit before their barrier.
+The dialog then tells how many tasks were planned and until when, what of the configuration and of the dependencies was not understood, and the tasks that do not fit before their barrier (`dsn~plan-unplaced~1`).
+This result stands above the settings, below the sentences on what planning does, and the dialog scrolls to it.
 A switch above the tasks opens the dialog if the storage keeps files next to the todo.txt file.
+
+Covers:
+
+* `req~plan~1`
+* `req~barriers~1`
+
+Needs: impl, utest
+
+### Tasks that do not fit in the plan dialog
+`dsn~plan-unplaced~1`
+
+`PlanDialog` lists the tasks that the last plan left out (`TodoController.unplaced`) above the settings, also when it is opened again after that plan, whether the dialog or another action started it.
+A text below the heading tells that these tasks are not planned, why, and what gives them a time.
+Each task is a link that opens its edit dialog above the plan dialog; closing it leads back to the plan dialog, whose fields keep what was typed.
+As a block of the plan, a task is found by its text: one that was completed, deleted or given another text since is no longer listed, and any other edit leaves it in the list until the next plan.
+The list is kept until the application ends.
 
 Covers:
 

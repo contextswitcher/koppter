@@ -754,6 +754,14 @@ class ScreenshotTest {
             onNodeWithTag("settings-plan-member-nobody").performScrollTo()
         }
         screen("plan") { onNodeWithTag("open-plan").performClick() }
+        // [utest->dsn~plan-unplaced~1]
+        screen("plan-unplaced", extra = "Write the second chapter +Thesis @research dur:2000h\nSort the photos of the summer +Family @home dur:2000h\nPrepare the tax return @home dur:2000h\n") {
+            onNodeWithTag("open-plan").performClick()
+            onNodeWithTag("plan-update").performClick()
+            onNodeWithTag("plan-close").performClick()
+            onNodeWithTag("open-plan").performClick()
+            onNodeWithTag("plan-unplaced-help").assertExists()
+        }
         // Without a configuration, the empty fields show their examples.
         storage.companions.remove("koppter.yml").let { config ->
             screen("plan-empty") {

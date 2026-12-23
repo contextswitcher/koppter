@@ -40,10 +40,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import io.github.koppor.koppter.plan.CalendarTxt
 import io.github.koppor.koppter.plan.Holidays
 import io.github.koppor.koppter.storage.ConfigFile
+import io.github.koppor.koppter.todotxt.Entry
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
@@ -51,7 +53,10 @@ import kotlinx.datetime.LocalDate
 data class PlanSettings(val timeMaps: String, val contextMaps: String, val barriers: String, val limits: String = "", val sideline: String = "")
 
 /** What a run of the planner did, as texts for the user. */
-data class PlanResult(val summary: String, val problems: List<String>, val unplaced: List<String>)
+data class PlanResult(val summary: String, val problems: List<String>)
+
+/** An open task that the last plan left out, as its time does not fit before [barrier]. */
+data class Unplaced(val entry: Entry, val barrier: LocalDate)
 
 /**
  * Edits the time maps, the time maps of the contexts and the barriers, and plans the open tasks into `calendar.txt`.
@@ -70,6 +75,10 @@ fun PlanDialog(
     today: LocalDate,
     /** Whether the appointments of Outlook count as busy, and how they would; `null` where Outlook plays no part. */
     outlookNote: String? = null,
+    /** What the last plan left out, also when the dialog was closed since. */
+    unplaced: List<Unplaced> = emptyList(),
+    /** Opens the task above this dialog, which keeps what its fields hold. */
+    onOpen: (Entry) -> Unit = {},
 ) {
     var timeMaps by remember { mutableStateOf(settings.timeMaps) }
     var contextMaps by remember { mutableStateOf(settings.contextMaps) }
@@ -112,8 +121,8 @@ fun PlanDialog(
     GuardedDialog(changed = state != saved, onDismiss = onDismiss) {
         Surface(shape = MaterialTheme.shapes.large, tonalElevation = 6.dp, modifier = Modifier.fillMaxWidth().testTag("plan-dialog")) {
             val scroll = rememberScrollState()
-            // The result stands below the settings, out of view of the button in the heading that starts the planning.
-            LaunchedEffect(result) { if (result != null) scroll.animateScrollTo(scroll.maxValue) }
+            // The result stands above the settings, which may be scrolled when the button in the heading starts the planning.
+            LaunchedEffect(result) { if (result != null) scroll.animateScrollTo(0) }
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 DialogHeading("Plan") {
                     TextButton(onClick = onDismiss, modifier = Modifier.testTag("plan-close")) { Text("Close") }
@@ -154,6 +163,38 @@ fun PlanDialog(
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.testTag("plan-outlook-note"),
                         )
+                    }
+                    result?.let { shown ->
+                        Text(shown.summary, modifier = Modifier.testTag("plan-summary"))
+                        for (problem in shown.problems) {
+                            Text(problem, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("plan-problem"))
+                        }
+                    }
+                    // [impl->dsn~plan-unplaced~1]
+                    if (unplaced.isNotEmpty()) {
+                        Column {
+                            heading("Not planned (${unplaced.size})")
+                            Text(
+                                "These tasks have no time in the plan: too little is free up to their barrier, the last day on which they may be planned, or they wait for a task listed here. " +
+                                    "To give them a time, shorten them, raise their priority or move the barrier, and plan again.",
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(bottom = 4.dp).testTag("plan-unplaced-help"),
+                            )
+                            for ((entry, barrier) in unplaced) {
+                                Text(
+                                    buildAnnotatedString {
+                                        withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline)) {
+                                            append(entry.task.description)
+                                        }
+                                        entry.task.contexts.firstOrNull()?.let { append(" @$it") }
+                                        // The date stays with its word where the line breaks.
+                                        append(" (barrier\u00A0$barrier)")
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.fillMaxWidth().clickable { onOpen(entry) }.padding(vertical = 12.dp).testTag("plan-unplaced"),
+                                )
+                            }
+                        }
                     }
                     // [impl->dsn~time-map-editor~1]
                     val maps = ConfigFile.parseLines(timeMaps)
@@ -263,18 +304,6 @@ fun PlanDialog(
                             "but tasks are planned into their time. A repeating event counts with all its occurrences.",
                         "plan-sideline",
                     )
-                    result?.let { shown ->
-                        Text(shown.summary, modifier = Modifier.testTag("plan-summary"))
-                        for (problem in shown.problems) {
-                            Text(problem, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("plan-problem"))
-                        }
-                        if (shown.unplaced.isNotEmpty()) {
-                            Text("Do not fit before their barrier", style = MaterialTheme.typography.titleSmall)
-                            for (task in shown.unplaced) {
-                                Text(task, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("plan-unplaced"))
-                            }
-                        }
-                    }
                 }
             }
         }

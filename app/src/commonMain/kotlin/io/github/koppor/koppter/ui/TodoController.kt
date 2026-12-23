@@ -1361,6 +1361,14 @@ class TodoController(
     /** The blocks of the last plan of this run of the application, for the calendar of Outlook. */
     private var plannedBlocks: List<Block> = emptyList()
 
+    /** What the last plan left out, by the names of the plan as the blocks are, with the barriers. */
+    // ponytail: kept for this run of the application only; a file next to calendar.txt when the list is missed after a restart.
+    private var unplacedNames by mutableStateOf<List<Pair<String, LocalDate>>>(emptyList())
+
+    /** The tasks that the last plan of this run of the application left out and that are still open under their text. */
+    // [impl->dsn~plan-unplaced~1]
+    val unplaced: List<Unplaced> get() = unplacedNames.mapNotNull { (name, barrier) -> entryNamed(name)?.let { Unplaced(it, barrier) } }
+
     /** The account whose calendar of Outlook is meant; `null` for the default account. */
     private val outlookCalendar: String? get() = settingsWithOutlook.outlookCalendar.trim().ifEmpty { null }
 
@@ -1450,10 +1458,8 @@ class TodoController(
             result = PlanResult(
                 if (plan.blocks.isEmpty()) "Nothing was planned." else "Planned $tasks tasks until ${plan.blocks.last().date}.",
                 problems + planConfig.problems + plan.problems,
-                plan.unplaced.map { entry ->
-                    "${entry.task.description}${entry.task.contexts.firstOrNull()?.let { " @$it" }.orEmpty()} (barrier ${planConfig.barrierOf(entry.task, today())})"
-                },
             )
+            unplacedNames = plan.unplaced.mapNotNull { entry -> planNames[entry]?.let { it to planConfig.barrierOf(entry.task, today()) } }
         }
         loadConfig()
         return result

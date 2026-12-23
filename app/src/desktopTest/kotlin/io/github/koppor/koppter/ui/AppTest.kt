@@ -2974,6 +2974,34 @@ class AppTest {
         onNodeWithTag("edit-due").assertTextContains("2026-11-13")
     }
 
+    // [utest->dsn~plan-unplaced~1]
+    @Test
+    fun thePlanDialogKeepsTheTasksThatDoNotFitAndOpensThem() = runComposeUiTest {
+        storage.text = "Thank Mom @phone dur:1h\nPaint the fence @home dur:2000h\nBuild a boat dur:2000h\n"
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) }, minuteOfDay = { 9 * 60 })
+        setContent { App(controller, "todo.txt") }
+        onNodeWithTag("open-plan").performClick()
+        onNodeWithTag("plan-unplaced-help").assertDoesNotExist()
+        onNodeWithTag("plan-update").performClick()
+        onAllNodesWithTag("plan-unplaced").assertCountEquals(2)
+
+        onNodeWithTag("plan-close").performClick()
+        onNodeWithTag("open-plan").performClick()
+        onNodeWithTag("plan-unplaced-help").assertIsDisplayed()
+        onAllNodesWithTag("plan-unplaced").assertCountEquals(2)
+
+        // The task opens above the dialog, which keeps what was typed and not saved.
+        onNodeWithTag("plan-barriers").performScrollTo().performTextInput("default = year")
+        onAllNodesWithTag("plan-unplaced")[0].assertTextContains("Paint the fence", substring = true).performScrollTo().performClick()
+        onNodeWithTag("edit-dialog").assertIsDisplayed()
+        onNodeWithTag("edit-cancel").performClick()
+        onNodeWithTag("plan-barriers").assertTextContains("default = year")
+
+        // A task that was completed since is no longer listed.
+        runOnIdle { controller.toggle(controller.file.entries.first { it.task.description == "Paint the fence" }) }
+        onNodeWithTag("plan-unplaced").assertTextEquals("Build a boat (barrier\u00A02026-12-31)")
+    }
+
     // [utest->dsn~plan-state~1]
     @Test
     fun planningWritesTheCalendarAndMarksTheTasksWithTheStateOfTheirPlan() = runComposeUiTest {
@@ -2994,7 +3022,7 @@ class AppTest {
 
         onNodeWithTag("plan-summary").performScrollTo().assertTextEquals("Planned 2 tasks until 2026-11-13.")
         onNodeWithTag("plan-problem").assertTextEquals("Evenings: \"Noday\" is neither days nor times")
-        onNodeWithTag("plan-unplaced").assertTextEquals("Paint the fence @home (barrier 2026-11-15)")
+        onNodeWithTag("plan-unplaced").assertTextEquals("Paint the fence @home (barrier\u00A02026-11-15)")
         assertEquals(
             // An hour of the garage sale a day.
             "2026-11-12 w46 Thu  09:15-10:15 Thank Mom @phone. 10:15-11:15 Post signs +GarageSale\n" +
