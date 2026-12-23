@@ -28,6 +28,7 @@ An address of the web in the text of a task is a link that opens in the browser.
 A long address is cut after 50 characters; the whole one appears when the pointer of the mouse rests on it, and the edit dialog shows it as well.
 *Add title to link* at the end of the edit dialog replaces an address by a link with the title of its page.
 The path of a folder or file, such as `C:\Users\me\Projects` or `/home/me/projects`, is a link as well, which opens it in the file manager on the desktop; a path ends at a blank.
+A link of AnchorHub (`anchor://`), ContextSwitcher (`contextswitcher://`) or OneNote (`onenote:`) opens in its program; one of AnchorHub shows the title that it carries, such as the subject of a mail.
 
 ![Task list with the filter panel on the left](screenshots/list.png)
 
@@ -119,6 +120,7 @@ The dialog offers all known projects, contexts and hashtags, and typing into *Ad
 With a mouse, the handle at its right edge makes the dialog wider or narrower; the width is kept.
 The calendar of the deadline has the button *Use due date*.
 The link to a page that OneNote copies, pasted into the note, becomes a list of two Markdown links: *OneNote Desktop* and *OneNote Web*.
+The links of the note are listed below it, where a click opens them.
 
 ![Edit dialog of a task](screenshots/edit.png)
 

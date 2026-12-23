@@ -91,6 +91,7 @@ Needs: dsn
 
 On a computer, the user reads the note of a task by resting the mouse on its card, follows a link in it, and ticks off an item of its checklist without opening the task.
 On a phone, which has no mouse, a tap on the label of the note on the card does the same.
+In the edit dialog, the user follows the links of the note as well.
 
 Covers:
 
@@ -1134,6 +1135,21 @@ A click or a tap on that label opens the same popup below it, as following a lin
 Opened with a finger, its lines stand 14 dp apart instead of 2 dp, so that the finger hits the link or the item it means.
 This popup stays when the finger is lifted, so that several items can be ticked off, and closes with a click or a tap beside it, with Esc, and with back on Android, which close nothing else.
 A note that is empty opens no popup.
+
+Covers:
+
+* `req~note-preview~1`
+
+Needs: impl, utest
+
+### Links of a note in the edit dialog
+`dsn~edit-note-links~1`
+
+As the field of the note shows its text to edit, where a click places the cursor, the edit dialog lists the links of the note below the field, each one once and as `LinkedText` shows it.
+The list follows what is typed, and a note without a link has none.
+A click opens the link and leaves the dialog and what was entered in it as they are.
+A link that cannot be opened is reported below the list, as the message of the application stands behind the dialog.
+Without a keyboard, the links stand 14 dp apart, as in the note that a finger opens.
 
 Covers:
 

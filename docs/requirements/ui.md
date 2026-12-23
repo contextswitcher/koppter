@@ -620,6 +620,20 @@ Covers:
 
 Needs: impl, utest
 
+### Links to other programs
+`dsn~app-addresses~1`
+
+`LinkedText` also shows the addresses of AnchorHub (`anchor://`), ContextSwitcher (`contextswitcher://`) and OneNote (`onenote:`) as links (`appAddresses`), bare or as a Markdown link, whose address may stand in angle brackets.
+Addresses of further schemes stay text, so that a click starts no program that koppter does not work with.
+A bare address of AnchorHub shows the title that it carries (`anchorTitle`), such as the subject of the mail, as its identifier says nothing to the user; the tooltip shows the address.
+A click passes the address to the `UriHandler` of the application, which opens an item of Outlook as `dsn~outlook-tag~1` describes and reports an address that no program opens.
+
+Covers:
+
+* `req~links~1`
+
+Needs: impl, utest
+
 ### Links of folders
 `dsn~folder-links~1`
 

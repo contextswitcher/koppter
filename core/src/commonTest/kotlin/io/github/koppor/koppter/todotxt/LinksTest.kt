@@ -26,6 +26,26 @@ class LinksTest {
         assertEquals(listOf(MarkdownLink(4..31, "Old", "https://example.org/a")), markdownLinks(text))
     }
 
+    // [utest->dsn~app-addresses~1]
+    @Test
+    fun addressesOfOtherProgramsAreFound() {
+        val anchor = "anchor://outlook/message/00AB?x-store=00FF&title=Final%20Report&v=1"
+        val text = "$anchor, (contextswitcher://task/k3f) onenote:https://example.org/a#b file:///etc/passwd https://example.org/c"
+        assertEquals(listOf(anchor, "contextswitcher://task/k3f", "onenote:https://example.org/a#b"), appAddresses(text).map(text::substring))
+        assertEquals(listOf("https://example.org/c"), bareAddresses(text).map(text::substring))
+        assertEquals("Final Report", anchorTitle(anchor))
+        assertNull(anchorTitle("anchor://outlook/message/00AB?v=1"))
+        assertNull(anchorTitle("https://example.org/?title=a"))
+    }
+
+    // [utest->dsn~app-addresses~1]
+    @Test
+    fun aMarkdownLinkLeadsToAnotherProgram() {
+        val text = "- [OneNote Desktop](<onenote:https://example.org/a(b)c>) [Mail](anchor://outlook/message/00AB?v=1)"
+        assertEquals(listOf("onenote:https://example.org/a(b)c", "anchor://outlook/message/00AB?v=1"), markdownLinks(text).map { it.address })
+        assertEquals(emptyList(), appAddresses(text) + bareAddresses(text))
+    }
+
     // [utest->dsn~folder-links~1]
     @Test
     fun pathsOfFoldersAreFound() {

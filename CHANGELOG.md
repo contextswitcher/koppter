@@ -10,6 +10,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 ### Added
 
 - *Create* right of the field *ContextSwitcher task* in the edit dialog asks for a category, creates the task there and saves the task with its `cs:` tag. The links to OneNote and the web move to the task of ContextSwitcher; the link to an item of Outlook is copied, as koppter needs it to complete the item.
+- The edit dialog lists the links of the note below it, where a click opens them.
 
 ### Changed
 
@@ -18,6 +19,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 ### Fixed
 
 - The title of a link is that of the page that a redirect leads to, no longer *301 Moved Permanently*, where a site redirects from `http` to `https`. Calendars follow such redirects as well.
+- Links of AnchorHub (`anchor://`), ContextSwitcher (`contextswitcher://`) and OneNote (`onenote:`) in a note or a description can be clicked. A link of AnchorHub shows its title, such as the subject of a mail, instead of its long address.
 
 ## [2026-12-21]
 

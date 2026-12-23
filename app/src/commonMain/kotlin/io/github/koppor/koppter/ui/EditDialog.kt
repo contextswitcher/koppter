@@ -36,6 +36,8 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import kotlin.math.roundToInt
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -105,6 +107,7 @@ import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -127,6 +130,7 @@ import androidx.compose.ui.unit.dp
 import io.github.koppor.koppter.sync.TaskDates
 import io.github.koppor.koppter.todotxt.Recurrence
 import io.github.koppor.koppter.todotxt.imageName
+import io.github.koppor.koppter.todotxt.markdownLinks
 import io.github.koppor.koppter.todotxt.noteImages
 import io.github.koppor.koppter.todotxt.oneNoteLinks
 import io.github.koppor.koppter.todotxt.Entry
@@ -134,6 +138,7 @@ import io.github.koppor.koppter.todotxt.Task
 import io.github.koppor.koppter.todotxt.movedToContextSwitcher
 import io.github.koppor.koppter.todotxt.ContextSwitcherTasks
 import io.github.koppor.koppter.todotxt.ContextSwitcherCategory
+import io.github.koppor.koppter.todotxt.appAddresses
 import io.github.koppor.koppter.todotxt.bareAddresses
 import io.github.koppor.koppter.todotxt.withLinkTitle
 import io.github.koppor.koppter.todotxt.waitingFor
@@ -200,6 +205,8 @@ fun EditDialog(
     imageOf: (String) -> ByteArray? = { null },
     /** Reads the title of the page at an address, `null` for a page without one; `null` itself on a platform that reads no pages. */
     linkTitle: (suspend (String) -> String?)? = null,
+    /** What the application reports as failed, shown here for a link of the note: the list below the dialog is dimmed. */
+    failure: String? = null,
     /** Creates tasks of ContextSwitcher; `null` where it is not installed. */
     contextSwitcherTasks: ContextSwitcherTasks? = null,
     /** What the dialog of a new task starts with instead of [original]. */
@@ -604,6 +611,7 @@ fun EditDialog(
                                 maxLines = 8,
                                 modifier = Modifier.fillMaxWidth().focusRequester(noteFocus).testTag("edit-note"),
                             )
+                            NoteLinks(note.text, failure)
                             // [impl->dsn~note-images~1]
                             if (pickImage != null || takePhoto != null) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1327,3 +1335,34 @@ private const val TOP_NAMES = 3
 
 /** The number of contexts of the other tasks of a project that are marked as related to it. */
 private const val RELATED_CONTEXTS = 3
+
+/** The links of a note, below the field that shows the note as text to edit, where a click only places the cursor. */
+// [impl->dsn~edit-note-links~1]
+@Composable
+private fun NoteLinks(note: String, failure: String?) {
+    val links = remember(note) {
+        (markdownLinks(note).map { it.range } + bareAddresses(note) + appAddresses(note)).sortedBy { it.first }.map(note::substring).distinct()
+    }
+    if (links.isEmpty()) return
+    val application = LocalUriHandler.current
+    // A failure that has nothing to do with a link, such as one of the synchronization, is not shown here.
+    var followed by remember { mutableStateOf(false) }
+    val handler = remember(application) {
+        object : UriHandler {
+            override fun openUri(uri: String) {
+                followed = true
+                application.openUri(uri)
+            }
+        }
+    }
+    // As far apart as in the note that a finger opens.
+    Column(Modifier.testTag("edit-note-links"), verticalArrangement = Arrangement.spacedBy(if (LocalKeyboard.current) 2.dp else 14.dp)) {
+        Text("Links in the note", style = MaterialTheme.typography.labelMedium)
+        CompositionLocalProvider(LocalUriHandler provides handler) {
+            for (link in links) LinkedText(link)
+        }
+        if (followed && failure != null) {
+            Text(failure, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("edit-note-links-message"))
+        }
+    }
+}

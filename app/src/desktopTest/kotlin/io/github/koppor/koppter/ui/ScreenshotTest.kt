@@ -461,6 +461,22 @@ class ScreenshotTest {
             onAllNodesWithTag("label-note", useUnmergedTree = true).onLast().performTouchInput { click() }
             onNodeWithTag("note-preview").assertExists()
         }
+        // [utest->dsn~edit-note-links~1]
+        val linkedNote = "- anchor://outlook/message/00000000AB12CD34EF56AB12CD34EF56?x-store=0000FF&title=Seating%20plan&v=1\n- contextswitcher://task/k3f9x2\n"
+        screen("note-app-links", extra = "Comment on the seating plan +Family note:sea.md\n") {
+            storage.companions["notes/sea.md"] = linkedNote
+            onNodeWithTag("list-switch").performClick()
+            onNodeWithTag("task-list").performScrollToNode(hasText("Comment on the seating plan", substring = true))
+            onAllNodesWithTag("label-note", useUnmergedTree = true).onLast().performTouchInput { click() }
+            onNodeWithTag("note-preview").assertExists()
+        }
+        screen("edit-note-links", extra = "Comment on the seating plan +Family note:sea.md\n") {
+            storage.companions["notes/sea.md"] = linkedNote
+            onNodeWithTag("list-switch").performClick()
+            onNodeWithTag("task-list").performScrollToNode(hasText("Comment on the seating plan", substring = true))
+            onNodeWithText("Comment on the seating plan", substring = true, useUnmergedTree = true).performClick()
+            onNodeWithTag("edit-note-links").performScrollTo()
+        }
         // [utest->dsn~latex-todos~1]
         screen("latex-todo", extra = "Cite the survey on remote work +Paper #latex tex:1x2y3z\n") {
             onNodeWithTag("list-switch").performClick()

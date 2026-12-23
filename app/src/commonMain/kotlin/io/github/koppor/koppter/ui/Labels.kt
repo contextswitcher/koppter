@@ -56,6 +56,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.LinkAnnotation
 import io.github.koppor.koppter.todotxt.MarkdownLink
 import io.github.koppor.koppter.todotxt.Periods
+import io.github.koppor.koppter.todotxt.anchorTitle
+import io.github.koppor.koppter.todotxt.appAddresses
 import io.github.koppor.koppter.todotxt.bareAddresses
 import io.github.koppor.koppter.todotxt.folderPaths
 import io.github.koppor.koppter.todotxt.markdownLinks
@@ -133,7 +135,7 @@ internal fun shortened(address: String): String =
     if (address.length > ADDRESS_LENGTH) address.take(ADDRESS_LENGTH - 1) + "\u2026" else address
 
 /**
- * The text with its addresses of the web as links, which open in the browser.
+ * The text with its addresses as links: those of the web open in the browser, those of another program in that program.
  * A long address is cut, and the whole one appears when the pointer of the mouse rests on it.
  */
 // [impl->dsn~links~1]
@@ -153,12 +155,16 @@ fun LinkedText(
         var end = 0
         // [impl->dsn~link-titles~1]
         // [impl->dsn~folder-links~1]
-        val links = (markdownLinks(text) + (bareAddresses(text) + folderPaths(text)).map { MarkdownLink(it, shortened(text.substring(it)), text.substring(it)) })
-            .sortedBy { it.range.first }
+        // [impl->dsn~app-addresses~1]
+        val paths = folderPaths(text)
+        val links = (markdownLinks(text) + (bareAddresses(text) + appAddresses(text) + paths).map { range ->
+            val address = text.substring(range)
+            MarkdownLink(range, shortened(anchorTitle(address) ?: address), address)
+        }).sortedBy { it.range.first }
         for (link in links) {
             append(text.substring(end, link.range.first))
             val start = length
-            withLink(LinkAnnotation.Url(if (link.address.startsWith("http")) link.address else FOLDER_LINK + link.address, linkStyle)) { append(link.label) }
+            withLink(LinkAnnotation.Url(if (link.range in paths) FOLDER_LINK + link.address else link.address, linkStyle)) { append(link.label) }
             // A title hides its address as a cut address does.
             if (link.label != link.address) cut += (start until length) to link.address
             end = link.range.last + 1

@@ -11,7 +11,13 @@ private val FOLDER_PATH = Regex("(?<![^\\s(\\[])(?:[A-Za-z]:\\\\|\\\\\\\\|~?/)\\
 // [impl->dsn~folder-links~1]
 fun folderPaths(text: String): List<IntRange> = FOLDER_PATH.findAll(text).map { it.range }.toList()
 
-private val MARKDOWN_LINK = Regex("\\[([^\\]]*)]\\((https?://[^)\\s]+)\\)")
+// Only the programs that koppter works with: a click must not start whatever else has registered a scheme.
+private const val APP_SCHEME = "(?:anchor://|contextswitcher://|onenote:(?:https?:)?//)"
+
+private val APP_ADDRESS = Regex("(?<!\\w)$APP_SCHEME\\S*[^\\s.,;:!?)\\]]")
+
+// An address with a parenthesis stands in angle brackets.
+private val MARKDOWN_LINK = Regex("\\[([^\\]]*)]\\((?:<((?:https?://|$APP_SCHEME)[^>\\s]+)>|((?:https?://|$APP_SCHEME)[^)\\s]+))\\)")
 
 /** The parts of a text that are addresses of the web, also those inside a Markdown link. */
 // [impl->dsn~links~1]
@@ -22,12 +28,24 @@ data class MarkdownLink(val range: IntRange, val label: String, val address: Str
 
 // [impl->dsn~link-titles~1]
 fun markdownLinks(text: String): List<MarkdownLink> =
-    MARKDOWN_LINK.findAll(text).map { MarkdownLink(it.range, it.groupValues[1], it.groupValues[2]) }.toList()
+    MARKDOWN_LINK.findAll(text).map { MarkdownLink(it.range, it.groupValues[1], it.groupValues[2].ifEmpty { it.groupValues[3] }) }.toList()
 
-/** The addresses of the web that are not part of a Markdown link. */
+/** The addresses of AnchorHub, ContextSwitcher and OneNote that are not part of a Markdown link. */
+// [impl->dsn~app-addresses~1]
+fun appAddresses(text: String): List<IntRange> {
+    val links = markdownLinks(text).map { it.range }
+    return APP_ADDRESS.findAll(text).map { it.range }.filter { address -> links.none { address.first in it } }.toList()
+}
+
+/** The title that a link of AnchorHub carries, such as the subject of a mail; `null` for another address or one without a title. */
+// [impl->dsn~app-addresses~1]
+fun anchorTitle(address: String): String? =
+    if (address.startsWith("anchor://")) linkValues(address.substringAfter('?', "")).lastOrNull { it.first == "title" }?.second?.ifBlank { null } else null
+
+/** The addresses of the web that are part neither of a Markdown link nor of an address such as `onenote:https://…`. */
 // [impl->dsn~link-titles~1]
 fun bareAddresses(text: String): List<IntRange> {
-    val links = markdownLinks(text).map { it.range }
+    val links = markdownLinks(text).map { it.range } + appAddresses(text)
     return webAddresses(text).filter { address -> links.none { address.first in it } }
 }
 

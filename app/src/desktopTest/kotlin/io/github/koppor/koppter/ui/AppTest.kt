@@ -1328,6 +1328,40 @@ class AppTest {
         onNode(hasTestTag("label-checklist") and hasAnyDescendant(hasText("1/1")), useUnmergedTree = true).assertExists()
     }
 
+    // [utest->dsn~app-addresses~1]
+    // [utest->dsn~edit-note-links~1]
+    @Test
+    fun theLinksOfANoteToOtherProgramsAreFollowedFromThePopupAndTheDialog() = runComposeUiTest {
+        storage.text = "Comment on the thesis note:abc.md\n"
+        storage.companions["notes/abc.md"] = "- anchor://outlook/message/00AB?x-store=00FF&title=Final%20Report&v=1\n- contextswitcher://task/k3f\n"
+        val opened = mutableListOf<String>()
+        val links = object : UriHandler {
+            override fun openUri(uri: String) {
+                if (opened.isNotEmpty()) error("no handler")
+                opened += uri
+            }
+        }
+        val outlook = FakeOutlook()
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) }, outlook = outlook)
+        setContent { CompositionLocalProvider(LocalUriHandler provides links) { App(controller, "todo.txt") } }
+
+        onNodeWithTag("label-note", useUnmergedTree = true).performClick()
+        onNodeWithText("Final Report").performFirstLinkClick()
+        onNodeWithText("contextswitcher://task/k3f").performFirstLinkClick()
+        assertEquals(listOf("00AB"), outlook.opened)
+        assertEquals(listOf("contextswitcher://task/k3f"), opened)
+        onNodeWithText("Comment on the thesis").performTouchInput { click() }
+
+        openTask("Comment on the thesis")
+        onNodeWithText("Final Report").performScrollTo().performFirstLinkClick()
+        assertEquals(listOf("00AB", "00AB"), outlook.opened)
+        onNodeWithTag("edit-note-links-message").assertDoesNotExist()
+        onNodeWithText("contextswitcher://task/k3f").performFirstLinkClick()
+        onNodeWithTag("edit-note-links-message").assertTextEquals("Not opened: contextswitcher://task/k3f")
+        onNodeWithTag("edit-note").performTextReplacement("no link")
+        onNodeWithTag("edit-note-links").assertDoesNotExist()
+    }
+
     // [utest->dsn~note-preview~1]
     @Test
     fun theMenuOfATaskKeepsItsNoteClosed() = runComposeUiTest {
