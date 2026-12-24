@@ -26,7 +26,9 @@ while :; do
     # Tells the application which commit it runs, and that its exit with 55 starts it again.
     KOPPTER_RUN_LOOP=$(git rev-parse HEAD)
     export KOPPTER_RUN_LOOP
-    ./gradlew :app:createDistributable
+    # No file system watching: it starts by listing every mount and can hang on an unreachable network one.
+    # No daemon: the next build is a restart away, so an idle one would only hold memory.
+    ./gradlew --no-daemon --no-watch-fs :app:createDistributable
     # The window may open on another desktop; the line tells that the application runs.
     echo "Running koppter..."
     set +e

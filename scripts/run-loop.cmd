@@ -23,7 +23,9 @@ if not defined restarted if %errorlevel% equ 1 (
 :build
 rem Tells the application which commit it runs, and that its exit with 55 starts it again.
 for /f %%c in ('git rev-parse HEAD') do set KOPPTER_RUN_LOOP=%%c
-call gradlew.bat :app:createDistributable || exit /b 1
+rem No file system watching: it starts by listing every drive and hangs on an unreachable network one.
+rem No daemon: the next build is a restart away, so an idle one would only hold memory.
+call gradlew.bat --no-daemon --no-watch-fs :app:createDistributable || exit /b 1
 rem The window may open on another desktop; the line tells that the application runs.
 echo Running koppter...
 app\build\compose\binaries\main\app\koppter\koppter.exe
