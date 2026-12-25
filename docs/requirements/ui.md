@@ -973,8 +973,8 @@ Needs: impl, utest
 `dsn~date-picker-context~1`
 
 The calendar of a field of `EditDialog` names the field in its title.
-For the start date and the deadline, the title also names the due date, as the calendar marks only today and the chosen day, and without a date of the field the calendar opens on the month of the due date.
-The buttons that write a value, such as *1 week before due*, stand between the calendar and the buttons *No date* and *OK*.
+For the start date and the deadline, the title also names the due date behind a small ring, the calendar shows it with a ring in another color than that of today (`DueRing`), and without a date of the field the calendar opens on the month of the due date.
+The buttons that write a value, such as *1 week before*, stand between the calendar and the buttons *No date* and *OK*.
 
 Covers:
 
@@ -1002,7 +1002,7 @@ The field *Start date* of `EditDialog` takes a date or the distance before the d
 Below the field, the dialog shows the other form: *Starts* and the date for a distance, the distance for a date.
 While the dialog is open, a distance follows a change of the due date; the file gets the date, as other todo.txt tools read only a date in `t:`, and a recurrence keeps the distance from then on.
 A distance without a due date is an error of the field.
-The calendar of the field and its context menu offer *1 week before due* and *3 days before due*, which write the distance into the field, each with a sentence on its meaning while the pointer rests on it.
+The calendar of the field and its context menu offer *1 week before*, *3 days before* and *Use due date*, which write the distance into the field (`0d` for the due date itself), each with a sentence on its meaning while the pointer rests on it.
 
 Covers:
 

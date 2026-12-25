@@ -1,5 +1,20 @@
 package io.github.koppor.koppter.ui
 
+import androidx.compose.foundation.LocalOverscrollFactory
+import androidx.compose.foundation.OverscrollEffect
+import androidx.compose.foundation.OverscrollFactory
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.node.DelegatableNode
+import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.foundation.layout.heightIn
 import io.github.koppor.koppter.todotxt.toggleItem
 import io.github.koppor.koppter.todotxt.checklist
@@ -1057,13 +1072,13 @@ internal expect fun plainText(text: String): ClipEntry
 /** A button of the calendar of a [DateField], the value that it writes into the field and the sentence shown while the pointer rests on it. */
 internal data class Shortcut(val title: String, val value: String, val help: String? = null)
 
-/** The distances before the due date that the start date offers. */
+/** The distances before the due date that the start date offers, the earliest day first; the titles are short enough for one row of the calendar. */
 private val startChoices = listOf(7 to "1w", 3 to "3d").map { (days, value) ->
     Shortcut(
-        "${if (days == 7) "1 week" else "$days days"} before due", value,
+        "${if (days == 7) "1 week" else "$days days"} before", value,
         "The task appears $days days before its due date, and again so after each recurrence ($value).",
     )
-}
+} + Shortcut("Use due date", "0d", "The task appears on its due date, and again so after each recurrence (0d).")
 
 /** The other form of the start date below its field: the date for a distance, the distance for a date; the error for a distance without due date. */
 private fun startNote(text: String, start: LocalDate?, due: LocalDate?): String? = when {
@@ -1150,22 +1165,76 @@ internal fun DateChooser(
         dismissButton = { TextButton(onClick = { onChange(""); onClose() }) { Text("No date") } },
     ) {
         // [impl->dsn~date-picker-context~1]
-        // The calendar marks only today and the chosen day: the due date that the field depends on stands in the title.
+        // The due date that the field depends on stands in the title and has a ring in the calendar.
         Column {
-            DatePicker(
-                state,
-                title = { Text(label + (due?.let { " \u00b7 due $it" } ?: ""), Modifier.padding(start = 24.dp, end = 12.dp, top = 16.dp).testTag("date-picker-title")) },
-                // Measured after the shortcuts, which would otherwise find no room on a low screen.
-                modifier = Modifier.weight(1f, fill = false),
-            )
+            val dueRing = due?.let { DueRing(state, it, MaterialTheme.colorScheme.tertiary) }
+            CompositionLocalProvider(LocalOverscrollFactory provides (dueRing ?: LocalOverscrollFactory.current)) {
+                DatePicker(
+                    state,
+                    title = {
+                        val title = buildAnnotatedString {
+                            append(label)
+                            if (dueRing != null) {
+                                append(" \u00b7 ")
+                                // The ring of the calendar, which tells what it stands for.
+                                withStyle(SpanStyle(color = dueRing.color, fontWeight = FontWeight.Bold)) { append("\u25cb") }
+                                append(" due $due")
+                            }
+                        }
+                        Text(title, Modifier.padding(start = 24.dp, end = 12.dp, top = 16.dp).testTag("date-picker-title"))
+                    },
+                    // Measured after the shortcuts, which would otherwise find no room on a low screen.
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+            }
             // Above the buttons that close the calendar, as they close it as well.
             FlowRow(Modifier.padding(horizontal = 12.dp)) {
                 for (shortcut in shortcuts) {
                     val button = @Composable {
-                        TextButton(onClick = { onChange(shortcut.value); onClose() }, modifier = Modifier.testTag("date-shortcut-${shortcut.value}")) { Text(shortcut.title) }
+                        TextButton(
+                            onClick = { onChange(shortcut.value); onClose() },
+                            // Narrower than the default, so that three buttons fit into the fixed width of the calendar.
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                            modifier = Modifier.testTag("date-shortcut-${shortcut.value}"),
+                        ) { Text(shortcut.title) }
                     }
                     if (shortcut.help == null) button() else WithHelp(shortcut.help, button)
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Draws a ring around the [due] date in the calendar of Material, which marks no day besides today and the chosen one.
+ * The overscroll effect is the only part of its list of months that can be replaced from outside:
+ * drawn there, the ring follows the size of the list and stays below the list of years.
+ */
+// [impl->dsn~date-picker-context~1]
+// ponytail: the ring stands still while a month slides in or out; a calendar of our own if that disturbs.
+@OptIn(ExperimentalMaterial3Api::class)
+private data class DueRing(val state: DatePickerState, val due: LocalDate, val color: Color) : OverscrollFactory {
+    override fun createOverscrollEffect(): OverscrollEffect = object : OverscrollEffect {
+        override fun applyToScroll(delta: Offset, source: NestedScrollSource, performScroll: (Offset) -> Offset) = performScroll(delta)
+
+        override suspend fun applyToFling(velocity: Velocity, performFling: suspend (Velocity) -> Velocity) {
+            performFling(velocity)
+        }
+
+        override val isInProgress = false
+
+        override val node: DelegatableNode = object : Modifier.Node(), DrawModifierNode {
+            override fun ContentDrawScope.draw() {
+                drawContent()
+                val cell = 48.dp.toPx()
+                val month = LocalDate.fromEpochDays((state.displayedMonthMillis / MILLIS_PER_DAY).toInt())
+                // The list of years is higher than the six weeks of a month and has an effect of its own.
+                if (month.year != due.year || month.month != due.month || size.height > 6 * cell + 1) return
+                val index = LocalDate(due.year, due.month, 1).dayOfWeek.ordinal + due.day - 1
+                val column = if (layoutDirection == LayoutDirection.Rtl) 6 - index % 7 else index % 7
+                // On a low screen, the weeks keep their height and are centered in the list.
+                val center = Offset(size.width * (column + 0.5f) / 7, size.height / 2 + (index / 7 - 2.5f) * cell)
+                drawCircle(color, radius = 19.dp.toPx(), center = center, style = Stroke(2.dp.toPx()))
             }
         }
     }

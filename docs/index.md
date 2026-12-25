@@ -118,7 +118,7 @@ The line can be edited as text as well: the fields follow what is typed there.
 The dialog offers all known projects, contexts and hashtags, and typing into *Add project* and the like narrows them.
 
 With a mouse, the handle at its right edge makes the dialog wider or narrower; the width is kept.
-The calendar of the deadline has the button *Use due date*.
+The calendars of the deadline and the start date show the due date with a ring of its own color and have the button *Use due date*.
 The link to a page that OneNote copies, pasted into the note, becomes a list of two Markdown links: *OneNote Desktop* and *OneNote Web*.
 The links of the note are listed below it, where a click opens them.
 

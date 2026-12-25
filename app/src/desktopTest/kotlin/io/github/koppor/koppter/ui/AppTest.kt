@@ -29,6 +29,10 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
@@ -476,7 +480,7 @@ class AppTest {
         onNodeWithText("7 days before due").assertExists()
         // The context menu offers the distances.
         onNodeWithTag("edit-threshold").performMouseInput { rightClick() }
-        onNodeWithText("3 days before due").performClick()
+        onNodeWithText("3 days before").performClick()
         onNodeWithTag("edit-threshold").assertTextContains("3d")
         onNodeWithTag("edit-save").performClick()
         // The file gets the date.
@@ -1609,9 +1613,22 @@ class AppTest {
         start()
         openTask("Thank Mom")
         onNodeWithContentDescription("Choose Start date").performScrollTo().performClick()
-        onNodeWithTag("date-picker-title").assertTextEquals("Start date \u00b7 due 2026-11-20")
+        onNodeWithTag("date-picker-title").assertTextEquals("Start date \u00b7 \u25cb due 2026-11-20")
+        // The ring of the due date goes through the left edge of its day, and of no other one.
+        fun ringed(day: String): Boolean {
+            val pixels = onNode(hasText(day, substring = true) and hasClickAction() and hasAnyAncestor(isDialog())).captureToImage().toPixelMap()
+            return (0 until pixels.width / 4).any { pixels[it, pixels.height / 2] == colorScheme(ColorTheme.NORD, dark = false).tertiary }
+        }
+        assertTrue(ringed("November 20, 2026"))
+        assertFalse(ringed("November 19, 2026"))
+        assertFalse(ringed("November 27, 2026"))
         onNodeWithTag("date-shortcut-1w").performClick()
         onNodeWithTag("edit-threshold").assertTextContains("1w")
+
+        onNodeWithContentDescription("Choose Start date").performScrollTo().performClick()
+        onNodeWithText("Use due date").performClick()
+        onNodeWithTag("edit-threshold").assertTextContains("0d")
+        onNodeWithText("Starts 2026-11-20").assertExists()
     }
 
     // [utest->dsn~edit-help~1]

@@ -7,6 +7,15 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ## [Unreleased]
 
+### Added
+
+- The calendar and the context menu of the start date have the button *Use due date*, as the calendar of the deadline does.
+- The calendars of the start date and the deadline show the due date with a ring in another color than that of today.
+
+### Changed
+
+- The buttons *1 week before due* and *3 days before due* of the start date are now called *1 week before* and *3 days before*, so that all three fit in one row on a phone.
+
 ### Fixed
 
 - `just run-loop` no longer hangs at the start of the build when a network drive is unreachable, and no Gradle daemon stays in memory while koppter runs.
