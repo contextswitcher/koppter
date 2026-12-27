@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Calendar Versioning](https://calver.org/) with the scheme `YYYY-0M-0D`.
 
+## [Unreleased]
+
+### Fixed
+
+- The filter panel no longer opens by itself when a wide window is made narrow, and the mouse still works when a window with an open filter panel is made wide.
+
 ## [2026-12-24]
 
 ### Added
@@ -736,6 +742,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - The release of a day on GitHub carries the signed Android application as an APK file.
 - Project infrastructure: Gradle build with a Kotlin Multiplatform `core` module, requirements tracing, decision records and continuous integration.
 
+[Unreleased]: https://github.com/contextswitcher/koppter/compare/v2026-12-24...HEAD
 [2026-12-24]: https://github.com/contextswitcher/koppter/compare/v2026-12-23...v2026-12-24
 [2026-12-23]: https://github.com/contextswitcher/koppter/compare/v2026-12-22...v2026-12-23
 [2026-12-22]: https://github.com/contextswitcher/koppter/compare/v2026-12-21...v2026-12-22

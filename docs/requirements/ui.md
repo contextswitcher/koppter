@@ -1154,6 +1154,7 @@ The selected values, framed in the accent color, stand below the title of the cr
 While none is selected or excluded, the word *any* follows the title.
 Without a keyboard, the area of a label that reacts to a tap reaches 10 dp above and below it, instead of 5 dp.
 From a width of 840 dp on, the main screen places the panel beside the list; below that, the panel is the content of a navigation drawer and has a button that closes it.
+A window that crosses this width in either direction closes the drawer: in a wide window, an open one would keep the clicks from the main screen, and in a window that narrows, it would cover the list unasked.
 
 Covers:
 

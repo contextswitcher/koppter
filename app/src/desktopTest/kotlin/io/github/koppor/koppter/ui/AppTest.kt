@@ -67,6 +67,9 @@ import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -4379,6 +4382,41 @@ class AppTest {
         controller.filter = Filter(text = "no such task")
         onNodeWithTag("list-clear-filter").assertIsDisplayed()
         onNodeWithTag("list-edit-filter").assertDoesNotExist()
+    }
+
+    // [utest->dsn~filter-panel~2]
+    @Test
+    fun aWindowThatWidensClosesTheDrawerSoThatItsButtonsTakeClicks() = runDesktopComposeUiTest(width = 1280, height = 720) {
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
+        var width by mutableStateOf(412.dp)
+        setContent { Box(Modifier.width(width)) { App(controller, "todo.txt") } }
+
+        onNodeWithTag("open-filter").performClick()
+        onNodeWithTag("filter-close").assertIsDisplayed()
+        width = 1280.dp
+        onNodeWithTag("new-task").performClick()
+        onNodeWithTag("edit-dialog").assertIsDisplayed()
+    }
+
+    // [utest->dsn~filter-panel~2]
+    @Test
+    fun aWindowThatNarrowsShowsTheListAndNotTheDrawer() = runDesktopComposeUiTest(width = 1280, height = 720) {
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
+        var width by mutableStateOf(1280.dp)
+        setContent { Box(Modifier.width(width)) { App(controller, "todo.txt") } }
+
+        waitForIdle()
+        width = 412.dp
+        onNodeWithTag("open-filter").assertIsDisplayed()
+        onNodeWithTag("filter-close").assertIsNotDisplayed()
+
+        // Also after the drawer was open when the window widened.
+        onNodeWithTag("open-filter").performClick()
+        onNodeWithTag("filter-close").assertIsDisplayed()
+        width = 1280.dp
+        waitForIdle()
+        width = 412.dp
+        onNodeWithTag("filter-close").assertIsNotDisplayed()
     }
 
     // [utest->dsn~filter-matches~1]

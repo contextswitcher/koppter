@@ -577,6 +577,10 @@ controller::search,
         val wideNow = maxWidth >= WIDE
         val windowWidth = maxWidth
         SideEffect { wide = wideNow }
+        // [impl->dsn~filter-panel~2]
+        // An open drawer keeps the mouse from the screen, and in a wide window it shows nothing and no click closes it.
+        // In a window that narrows, the drawer gets its content back and would open by itself.
+        LaunchedEffect(wideNow) { drawer.snapTo(DrawerValue.Closed) }
         ModalNavigationDrawer(
             drawerState = drawer,
             gesturesEnabled = !wideNow,
