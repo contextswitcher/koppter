@@ -24,7 +24,7 @@ class TaskLinkTest {
         assertEquals(TaskLink("666AC41B-1C96-448D-AF38-3DEF10279206", "Call the dentist"), taskLinkOf(taskLink(task, page)))
         assertEquals(TaskLink("x", "Ärger"), taskLinkOf("koppter:task?onenote=x&text=%C3%84rger"))
         assertEquals(TaskLink("x", ""), taskLinkOf("koppter://task/?onenote=x"))
-        assertNull(taskLinkOf("koppter://task?text=Call"))
+        assertNull(taskLinkOf("koppter://task?text="))
         assertNull(taskLinkOf("koppter://filter?onenote=x"))
     }
 
@@ -58,6 +58,23 @@ class TaskLinkTest {
         assertEquals(tasks.take(2), link.find(tasks, { notes[it.tag(Task.NOTE)] }) { it })
         assertEquals(listOf(tasks[0]), link.find(tasks) { it })
         assertEquals(listOf(tasks[1]), link.copy(text = "Read the paper").find(tasks, { notes[it.tag(Task.NOTE)] }) { it })
+    }
+
+    // [utest->dsn~task-link-text~1]
+    @Test
+    fun aLinkByDescriptionNamesTheOpenTaskWithExactlyThatDescription() {
+        val tasks = listOf(
+            Task.parse("x 2026-11-20 Water the plants & herbs @home rec:1w"),
+            Task.parse("(B) Water the plants & herbs @home due:2026-11-27 rec:1w"),
+            Task.parse("Water the plants"),
+            Task.parse("x 2026-11-20 Send the slides"),
+        )
+        val link = taskLink(tasks[1])!!
+        assertEquals("koppter://task?text=Water%20the%20plants%20%26%20herbs", link)
+        assertEquals(listOf(tasks[1]), taskLinkOf(link)!!.find(tasks) { it })
+        assertEquals(listOf(tasks[3]), TaskLink("", "Send the slides").find(tasks) { it })
+        assertEquals(emptyList(), TaskLink("", "Water").find(tasks) { it })
+        assertNull(taskLink(Task.parse("+Health @phone")))
     }
 
     // [utest->dsn~onenote-backlinks~1]

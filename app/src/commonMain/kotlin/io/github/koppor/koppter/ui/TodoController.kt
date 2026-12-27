@@ -301,6 +301,7 @@ class TodoController(
      */
     // [impl->dsn~task-link~1]
     // [impl->dsn~task-link-url~1]
+    // [impl->dsn~task-link-text~1]
     private fun openTask(link: TaskLink) {
         val files = storage as? CompanionFiles
         val note = { task: Task ->
@@ -323,6 +324,7 @@ class TodoController(
                 }
                 error = when {
                     link.find(archived, note) { it }.isNotEmpty() -> "The task is completed and archived in done.txt: ${link.text.ifEmpty { link.key }}"
+                    link.byText -> "No task has this description any more: ${link.text}"
                     link.url.isNotEmpty() -> "No task refers to this page any more: ${link.text.ifEmpty { link.url }}"
                     else -> "No task refers to this page of OneNote any more, so its link goes at the next synchronization: ${link.text}"
                 }

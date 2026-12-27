@@ -4702,6 +4702,31 @@ class AppTest {
         assertEquals(listOf("Write the review"), sent.last().map { it.label })
     }
 
+    // [utest->dsn~task-link-text~1]
+    @Test
+    fun theMenuOfATaskCopiesTheLinkThatOpensIt() = runComposeUiTest {
+        storage.text = "Post signs +GarageSale\nBuy milk\n"
+        storage.companions["done.txt"] = "x 2026-10-01 Write the review\n"
+        var copied: String? = null
+        val clipboard = clipboard { copied = it }
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
+        setContent { CompositionLocalProvider(LocalClipboard provides clipboard) { App(controller, "todo.txt") } }
+
+        onNodeWithText("Post signs").performMouseInput { rightClick() }
+        onNodeWithTag("menu-copy-link").performClick()
+        waitUntil { copied == "koppter://task?text=Post%20signs" }
+        onNodeWithTag("due-menu").assertDoesNotExist()
+
+        runOnUiThread { controller.openLink(copied!!) }
+        onNodeWithTag("edit-description").assertTextContains("Post signs", substring = true)
+        onNodeWithTag("edit-cancel").performClick()
+
+        runOnUiThread { controller.openLink("koppter://task?text=Write%20the%20review") }
+        assertEquals("The task is completed and archived in done.txt: Write the review", controller.error)
+        runOnUiThread { controller.openLink("koppter://task?text=Gone") }
+        assertEquals("No task has this description any more: Gone", controller.error)
+    }
+
     // [utest->dsn~app-link-copy~1]
     @Test
     @Suppress("DEPRECATION")
