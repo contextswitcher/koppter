@@ -178,25 +178,7 @@ A click on an event, or a click with the right mouse button, opens a menu:
 
 ### Calendar of Outlook
 
-On Windows with the classic Outlook and [AnchorHub](integrations.md#tasks-of-outlook), planning also works with the main calendar of an Outlook account ([decision 0041](decisions/0041-plan-in-the-main-calendar-of-outlook.md)):
-
-* Its appointments are busy times, as those of the calendars above; whole-day appointments and those marked as free do not count.
-* *Week* and *Today* show its appointments next to the blocks of the plan, in the colors of their categories in Outlook; whole-day appointments are not shown.
-  A click on an appointment, or a click with the right mouse button, opens it in Outlook or puts it on the sideline: it stays in the calendar, but tasks are planned into its time, as with a word of *Sideline* in the plan dialog.
-  The menu also has *Sideline everything titled "…"*, as for the events of the calendars above.
-  The sideline is the category `Sideline` of the appointment in Outlook, for a recurring appointment of its whole series, so it can also be set in Outlook itself.
-* The plan of the next three weeks goes into it as appointments that are private and tentative, without reminder, whose subject ends with `[koppter]`.
-  Colleagues see the time as tentatively taken, not the task.
-* Each plan replaces the appointments that koppter wrote before; a block that is still in the plan stays as it is.
-* *Account of the calendar* in the settings names the account as Outlook shows it, such as its email address; empty for the default account.
-  *Weeks of the plan in Outlook* sets the three weeks; 0 writes nothing.
-* *Remove koppter's blocks from Outlook* in the settings shows the number of the appointments that koppter wrote and deletes them after a confirmation.
-  They go to the deleted items of Outlook.
-
-An appointment counts as koppter's only if AnchorHub created it: it carries a hidden property and the category `koppter`, which AnchorHub sets.
-An appointment of the user is never changed or deleted, whatever its subject says, and neither is a recurring appointment or a meeting.
-
-Do not enter the published address of the same calendar under *Calendars with busy times*: the published file has the blocks without their marks, so that the next plan would avoid them as busy times.
+On Windows, planning also works with the main calendar of an account of Outlook: its appointments are busy times, and the plan goes into it as tentative appointments; see [Calendar of Outlook](outlook.md#calendar).
 
 ### Limits of planning
 

@@ -26,7 +26,7 @@ Later, the box of the completed task reopens it.
 
 A click with the right mouse button on a task, or a click on the label of its due date, opens a menu that moves the due date to today, tomorrow, this weekend, in three days, next weekend, in two weeks or in a month, or removes it; a weekend stands for its Sunday.
 The task is highlighted while its menu is open.
-*Copy link* in the menu copies a [link to the task](integrations.md#link-to-one-task).
+*Copy link* in the menu copies a [link to the task](links.md#link-to-one-task).
 For a recurring task, the menu ends with [*Skip this time*](format.md#skipping-an-occurrence).
 
 To move several tasks at once, such as overdue reading, hold Shift and drag the mouse from the first task to the last one: the selected tasks are highlighted.

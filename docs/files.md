@@ -48,7 +48,7 @@ archive:
 
 * A line in `done.txt` carries the day on which the task was completed, and the day on which it was added if that is known: `x 2026-10-05 2026-09-01 Call Mom`.
 * A task whose day of completion is not known stays: one that was completed without a date in a file that is not in a git repository.
-* A task that stands for an [item of Outlook](integrations.md#tasks-of-outlook) or a TODO of a LaTeX document stays, as does one that an open task waits for and one of a shared list.
+* A task that stands for an [item of Outlook](outlook.md#tasks) or a TODO of a LaTeX document stays, as does one that an open task waits for and one of a shared list.
 * The application does not show the tasks of `done.txt`; to get one back, move its line to the `todo.txt` file.
 * A single file chosen through the document picker of Android has no archive.
 

@@ -20,7 +20,7 @@ The roadmap that followed from the idea, with its state:
 | 3. What the todo.txt format offers for the features of step 1 | Done feature by feature, in the context of each [decision](decisions/README.md) on a tag; not as one table |
 | 4. Extensions of the format where needed | Done as tags and as files next to the `todo.txt` file; see [Extensions of the todo.txt format](format.md#extensions-of-the-todotxt-format) |
 | 5. Planning with calendars | Done; see [Planning](planning.md) and [Calendars](planning.md#calendars) |
-| 6. Optional: import of existing tasks | Tasks of Outlook only; see [Tasks of Outlook](integrations.md#tasks-of-outlook) |
+| 6. Optional: import of existing tasks | Tasks of Outlook only; see [Tasks of Outlook](outlook.md#tasks) |
 | 7. Evaluation: the table of step 1 with a column for koppter | Begun: the tables of [SkedPal](#skedpal) have that column, and [What koppter lacks](#what-koppter-lacks) follows from them |
 
 ## SkedPal

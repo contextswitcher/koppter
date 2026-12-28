@@ -60,7 +60,12 @@ nav:
       - family-calendar.md
       - android.md
       - watch.md
-      - integrations.md
+      - Integrations:
+          - Overview: integrations.md
+          - outlook.md
+          - onenote.md
+          - contextswitcher.md
+          - links.md
       - skills.md
       - Method:
           - getting-things-done.md
