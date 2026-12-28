@@ -37,6 +37,19 @@ koppter://filter?project=Fair&context=phone
 * On macOS, the package declares the links, so they work once the application is installed.
 * On Android, the installed application opens the links.
 
+### Link to one task
+
+A right click on a task, or a long press on a touch screen, offers *Copy link*, which copies a link to that task:
+
+```text
+koppter://task?text=Call%20the%20dentist
+```
+
+* The link opens the edit dialog of the task.
+  You can also paste it into a session of Claude that uses the [skill for tasks](skills.md), to name the task that gets a note.
+* The link names the task by its description, so it no longer finds the task once you edit the description.
+* An open task goes before completed ones of the same description; when several open tasks have it, the list shows them.
+
 ## Links back from OneNote
 
 On Windows with OneNote and [AnchorHub](#tasks-of-outlook), a page of OneNote that a task refers to with the tag `onenote:` shows at its top a link to the task ([decision 0057](decisions/0057-link-to-a-task-by-its-page-of-onenote-and-its-text.md)):

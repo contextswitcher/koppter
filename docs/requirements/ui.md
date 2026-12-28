@@ -352,6 +352,7 @@ Needs: dsn
 A link in another program, such as a page of a notebook, opens the application with the tasks of a project, a context or a hashtag.
 If the application is open already, its window shows the tasks; no second window opens.
 The user copies the link of a project, a context or a hashtag from its label.
+A link can also open one task; the user copies it from the menu of the task, for example to name the task to an agent that adds notes to it.
 
 Covers:
 
@@ -824,7 +825,7 @@ A weekend and a week end on their Sunday, as in the dates that are typed in word
 Choosing a day calls `TodoController.setDue`, which sets the `due:` tag and leaves the rest of the line as it is.
 *Edit…* follows the days and opens the calendar of the due date of the edit dialog on the due date of the task, with the description of the task in its title, as the calendar covers the card; its *OK* sets the chosen day, its *No date* removes the tag, and Esc or a click beside it changes nothing.
 For a task that names an item of Outlook in its tag `ol:`, *Focus in Outlook* follows the days and shows the item in Outlook, as the label *Outlook* does.
-For a task with a due date, the menu ends with *No due date*, which removes the tag.
+For a task with a due date, the days end with *No due date*, which removes the tag.
 The cards of the board and of the agenda are the same `TaskCard` and have the menu as well.
 A long press with the finger vibrates, and lifting the finger then opens the menu where the finger was; a finger that moves instead drags the card where the card can be dragged.
 *Focus in Outlook* stands only where the bridge to Outlook runs, as the label *Outlook* opens the item only there.

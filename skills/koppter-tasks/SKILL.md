@@ -17,6 +17,13 @@ A task that is written well lands in the right area, shows up on the right day a
 
 The files next to it belong to it: `ice_recur.txt` (schedules), `notes/` (notes, and the images that a note shows as `![](k3f-1.jpg)`), `koppter.yml` (configuration), `task-templates.md` (templates of tasks, Markdown: a title `# Templates`, each section `## name` a template, its list items `- …` the tasks, and the lines indented below a task its note), `calendar.txt` (the plan, written by koppter: do not edit it), `done.txt` (the tasks completed more than a week ago, or the days under `archive` in `koppter.yml`, moved there by koppter).
 
+## Find the task of a link
+
+The user may name a task by a link that koppter copied, such as `koppter://task?text=Call%20the%20dentist`.
+Decode the value of `text`: it is the description of the task, which is its line without priority, dates, projects, contexts, hashtags and tags.
+Take the open task with exactly that description; if there is none or more than one, ask the user which task is meant.
+For notes, read the file that its tag `note:` names and add to it; without the tag, create the file and add the tag as the table below describes.
+
 ## Read before writing
 
 Look at what the file already uses before adding a line:

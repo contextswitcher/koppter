@@ -1,13 +1,17 @@
 package io.github.koppor.koppter.todotxt
 
 /**
- * The link to one task that refers to a page of OneNote or to a page of the web:
+ * The link to one task that refers to a page of OneNote or to a page of the web, or to any task by its description alone:
  * [oneNote] is the key of the page of OneNote (see [oneNoteKey]), or empty for a link by [url],
  * the address that the line of the task or its note holds; [text] is the description of the task when the link was made.
+ * With neither a page nor an address, [text] alone names the task.
  */
 data class TaskLink(val oneNote: String, val text: String, val url: String = "") {
-    /** The value that a filter shows the tasks of the link's page with. */
-    val key: String get() = url.ifEmpty { oneNote }
+    /** The value that a filter shows the tasks of the link with. */
+    val key: String get() = url.ifEmpty { oneNote }.ifEmpty { text }
+
+    /** Whether the link names its task by the description alone. */
+    val byText: Boolean get() = url.isEmpty() && oneNote.isEmpty()
 
     /** Whether the task has a tag `onenote:` for the page of this link, or holds its address in its line or in [note], the text of its note. */
     // [impl->dsn~task-link-url~1]
@@ -22,9 +26,16 @@ data class TaskLink(val oneNote: String, val text: String, val url: String = "")
      * The items whose task the link names: of those that refer to its page, the ones with its text,
      * or all of them when none has the text, as the task may have been edited since the link was made.
      * [note] gives the text of the note of a task, which a link by address also searches.
+     * A link by the description alone has no such fallback.
      */
     // [impl->dsn~task-link~1]
+    // [impl->dsn~task-link-text~1]
     fun <T> find(items: List<T>, note: (Task) -> String? = { null }, task: (T) -> Task): List<T> {
+        if (byText) {
+            val named = items.filter { task(it).description == text }
+            // The completed occurrences of a recurring task have the description of the open one, which is the one that is meant.
+            return named.filterNot { task(it).completed }.ifEmpty { named }
+        }
         val candidates = items.filter { item -> task(item).let { refersTo(it) { note(it) } } }
         return candidates.filter { task(it).description == text }.ifEmpty { candidates }
     }
@@ -54,18 +65,24 @@ fun Task.oneNoteLinks(): List<String> = tags.filter { it.first == Task.ONENOTE &
 fun taskLink(task: Task, oneNote: String): String =
     "koppter://task?$LINK_ONENOTE=${encoded(oneNoteKey(oneNote))}&$LINK_TEXT=${encoded(task.description)}"
 
+/** The link to the task by its description; `null` for a task without one. */
+// [impl->dsn~task-link-text~1]
+fun taskLink(task: Task): String? = task.description.ifEmpty { null }?.let { "koppter://task?$LINK_TEXT=${encoded(it)}" }
+
 /**
- * The link to a task that a text is, such as `koppter://task?onenote=…&text=…` or `koppter://task?url=…`;
- * `null` if it is none or names no page.
+ * The link to a task that a text is, such as `koppter://task?onenote=…&text=…`, `koppter://task?url=…` or `koppter://task?text=…`;
+ * `null` if it is none or names no task.
  */
 // [impl->dsn~task-link~1]
 // [impl->dsn~task-link-url~1]
+// [impl->dsn~task-link-text~1]
 fun taskLinkOf(link: String): TaskLink? {
     val query = TASK_LINK.matchEntire(link.trim())?.groupValues?.get(1) ?: return null
     val values = linkValues(query)
     val text = values.lastOrNull { it.first == LINK_TEXT }?.second.orEmpty()
     values.lastOrNull { it.first == LINK_ONENOTE }?.second?.let { return TaskLink(it, text) }
-    return values.lastOrNull { it.first == LINK_URL }?.second?.let { TaskLink("", text, it) }
+    values.lastOrNull { it.first == LINK_URL }?.second?.let { return TaskLink("", text, it) }
+    return TaskLink("", text).takeIf { text.isNotEmpty() }
 }
 
 /** A link on a page of OneNote back to a task that refers to the page: [note] is the link of OneNote with its scheme, [url] that of [taskLink]. */

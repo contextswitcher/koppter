@@ -49,6 +49,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.round
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalUriHandler
 import kotlin.math.roundToInt
 import androidx.compose.foundation.horizontalScroll
@@ -82,6 +83,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.focusable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
@@ -103,8 +105,10 @@ import io.github.koppor.koppter.todotxt.dueChoices
 import io.github.koppor.koppter.todotxt.Group
 import io.github.koppor.koppter.todotxt.Task
 import io.github.koppor.koppter.todotxt.nearDue
+import io.github.koppor.koppter.todotxt.taskLink
 import io.github.koppor.koppter.todotxt.urgency
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
 /**
@@ -569,6 +573,8 @@ private fun DueMenu(expanded: Boolean, entries: List<Entry>, today: LocalDate, o
     val archive = LocalArchive.current
     // Read outside the menu: its popup gets the handler of the platform, not the one of the application.
     val uriHandler = LocalUriHandler.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     // Outside the menu, which is gone once the calendar opens.
     var picking by remember { mutableStateOf(false) }
     // The calendar covers the card, so its title names the task.
@@ -623,6 +629,18 @@ private fun DueMenu(expanded: Boolean, entries: List<Entry>, today: LocalDate, o
                     setDue(entries, null)
                 },
                 modifier = Modifier.testTag("due-none"),
+            )
+        }
+        // [impl->dsn~task-link-text~1]
+        entry?.task?.let(::taskLink)?.let { link ->
+            HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text("Copy link") },
+                onClick = {
+                    onDismiss()
+                    scope.launch { clipboard.setClipEntry(plainText(link)) }
+                },
+                modifier = Modifier.testTag("menu-copy-link"),
             )
         }
         // [impl->dsn~archive-menu~1]

@@ -949,6 +949,25 @@ Covers:
 
 Needs: impl, utest
 
+### Link to one task by its description
+`dsn~task-link-text~1`
+
+`taskLink` without a page writes the link `koppter://task?text=<description>`, with the value encoded as by `linkTo`, and `taskLinkOf` reads it; a link with `onenote=` or `url=` is read as `dsn~task-link~1` and `dsn~task-link-url~1` describe.
+`TaskLink.find` takes the tasks with exactly that description, of these only the open ones if there are any, as the completed occurrences of a recurring task share its description.
+`TodoController.openLink` then behaves as for the other links to a task; when no task has the description, as it was edited since, the message says so.
+The todo.txt file gets no tag for the link, for the reasons of `adr~task-link-by-page-and-text~1`.
+
+*Copy link* in the menu of a task (`dsn~due-menu~1`) puts the link on the clipboard and closes the menu.
+It stands apart below the days, which are used more often, and is missing for several selected tasks and for a task without a description.
+On a phone, a long press on the task opens the same menu.
+
+Covers:
+
+* `req~app-links~1`
+* `adr~task-link-by-page-and-text~1`
+
+Needs: impl, utest
+
 ### Links back on the pages of OneNote
 `dsn~onenote-backlinks~1`
 
