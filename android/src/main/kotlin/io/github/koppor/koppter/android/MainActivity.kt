@@ -21,6 +21,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import io.github.koppor.koppter.sync.GitSetup
 import io.github.koppor.koppter.storage.logSince
 import io.github.koppor.koppter.ui.App
@@ -44,6 +46,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 
 /** The number of characters of the log that are shared: what an intent carries safely, and more than a report needs. */
 private const val SHARED_LOG_LENGTH = 60_000
@@ -163,9 +166,16 @@ class MainActivity : ComponentActivity() {
             // Only an APK of the release workflow has a version to compare; a build of a developer is never offered one.
             if (BuildConfig.VERSION_NAME != "0") {
                 LaunchedEffect(Unit) {
-                    while (true) {
-                        newerRelease = withContext(Dispatchers.IO) { latestReleaseTag() }?.takeIf { it != "v${BuildConfig.VERSION_NAME}" }
-                        delay(6.hours)
+                    // Again whenever the application comes to the foreground: the clock of delay stands still while the device sleeps,
+                    // so that six hours in the background can last for days.
+                    lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                        while (true) {
+                            val latest = withContext(Dispatchers.IO) { runCatching { latestReleaseTag() } }
+                            // A failed check says nothing about the releases: an update that is known stays on offer.
+                            latest.onSuccess { tag -> newerRelease = tag.takeIf { it != "v${BuildConfig.VERSION_NAME}" } }
+                                .onFailure { controller.report("Latest release not read", it) }
+                            delay(if (latest.isSuccess) 6.hours else 5.minutes)
+                        }
                     }
                 }
             }

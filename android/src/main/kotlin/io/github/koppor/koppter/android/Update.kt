@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -14,22 +15,25 @@ private const val RELEASES = "https://github.com/contextswitcher/koppter/release
 internal const val INSTALL_STATUS = "io.github.koppor.koppter.INSTALL_STATUS"
 
 /**
- * The tag of the latest release on GitHub, such as `v2026-11-20`; `null` when it cannot be read.
+ * The tag of the latest release on GitHub, such as `v2026-11-20`; fails when it cannot be read.
  * GitHub answers `/releases/latest` with a redirect to the page of the tag, which saves the API and its JSON.
  */
 // [impl->dsn~android-update~1]
-internal fun latestReleaseTag(): String? = runCatching {
+internal fun latestReleaseTag(): String {
     val connection = URL("$RELEASES/latest").openConnection() as HttpURLConnection
     connection.instanceFollowRedirects = false
     connection.requestMethod = "HEAD"
     connection.connectTimeout = 10_000
     connection.readTimeout = 10_000
     try {
-        connection.getHeaderField("Location")?.substringAfter("/releases/tag/", "")?.ifEmpty { null }
+        // Unlike getHeaderField, responseCode throws the cause when there is no connection.
+        val code = connection.responseCode
+        return connection.getHeaderField("Location")?.substringAfter("/releases/tag/", "")?.ifEmpty { null }
+            ?: throw IOException("No release in the answer of GitHub, status $code")
     } finally {
         connection.disconnect()
     }
-}.getOrNull()
+}
 
 /**
  * Downloads the APK of the release [tag] into an installer session and commits it.

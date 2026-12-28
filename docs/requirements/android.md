@@ -476,8 +476,8 @@ Needs: impl, utest
 ### Update from the latest release
 `dsn~android-update~1`
 
-An APK of the release workflow, whose version name is the date of its release, asks GitHub at its start and every six hours for the tag of the latest release, from the redirect of `/releases/latest`; a build with the version name `0`, as of a developer, does not ask.
-If the tag is not that of the running version, the top bar shows the button *Update*, a word, as no icon tells that the application is replaced; the top bar of a narrow window leaves out the name koppter while it has the button, as with *Apps*; whenever the tag cannot be read, nothing is shown.
+An APK of the release workflow, whose version name is the date of its release, asks GitHub whenever it comes to the foreground, and every six hours while it stays there, for the tag of the latest release, from the redirect of `/releases/latest`; a build with the version name `0`, as of a developer, does not ask.
+If the tag is not that of the running version, the top bar shows the button *Update*, a word, as no icon tells that the application is replaced; the top bar of a narrow window leaves out the name koppter while it has the button, as with *Apps*; when the tag cannot be read, the log names the cause, the button stays as it was, and the application asks again after five minutes.
 A click downloads `koppter-<date>.apk` of that release off the main thread into a session of the package installer, while the button says *Downloading update* and does nothing more.
 The system then asks the user, the first time also for the permission to install applications from koppter, and installs the APK over the application, which has the same key and so keeps its data.
 The answers to the flow: the update is rare and the button stands first in the top bar while there is one; Cancel in the dialog of the system leaves the application as it was and offers the update again; a download or an installation that fails is named with its cause in the message at the bottom of the window; nothing is kept in the settings.

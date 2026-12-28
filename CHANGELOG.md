@@ -11,6 +11,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 - *Copy link* in the context menu of a task copies a link `koppter://task?text=…` that opens the task, for example to tell Claude which task gets a note.
 
+### Fixed
+
+- The Android application looks for a newer release whenever it comes to the foreground, and again after five minutes when GitHub was not reached. Before, *Update* could stay away for days when the application was kept in the background.
+
 ## [2026-12-26]
 
 ### Fixed
