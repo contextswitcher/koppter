@@ -237,6 +237,44 @@ Covers:
 
 Needs: dsn
 
+### Tasks of OneNote
+`req~onenote-tasks~1`
+
+The settings list the notebooks that are open in OneNote, each with a checkbox; koppter reads the selected ones only, and none at the start.
+So a notebook that the user shares with others stays out unless it is selected.
+On Windows with OneNote and AnchorHub, the list shows each paragraph there that has an open checkbox, at any level, next to the tasks of the file, without writing it to the file.
+A paragraph below another one shows the text of the upper one in front of its own, unless the upper one has a checkbox itself.
+Paragraphs without a checkbox are not shown.
+A task has the notebook and the section as its project, or the project and the context that the user gave the notebook or section, and the hashtag `#onenote`.
+A click opens the paragraph in OneNote.
+
+Covers:
+
+* `feat~onenote-tasks~1`
+
+### Planning a task of OneNote
+`req~onenote-tasks-planned~1`
+
+When the user changes a task of OneNote, such as by giving it a deadline, a priority or a context, it is written to the file as a task that refers to the paragraph, which is then no longer shown on its own.
+OneNote leads for the text: a changed paragraph changes the text of the task, which keeps its dates, priority and labels.
+The paragraph shows a link back to the task at its end, instead of the one at the top of the page that other tasks get; the link is not part of the text of the task.
+A paragraph that is not planned in koppter gets no link, so that koppter changes no notes that the user did not plan.
+The task in the file is there on every device, also on those without OneNote.
+
+Covers:
+
+* `feat~onenote-tasks~1`
+
+### Completing a task of OneNote
+`req~onenote-tasks-completed~1`
+
+Completing a task of OneNote ticks off the checkbox of its paragraph, and ticking off the checkbox completes the task that refers to it.
+A paragraph that is gone, or whose page cannot be read, completes nothing.
+
+Covers:
+
+* `feat~onenote-tasks~1`
+
 ### TODOs of a LaTeX document
 `req~latex-todos~1`
 

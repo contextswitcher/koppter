@@ -111,3 +111,10 @@ Needs: req
 The application shows the TODOs of a LaTeX document as tasks of a project next to the tasks of the file.
 
 Needs: req
+
+## Tasks of OneNote
+`feat~onenote-tasks~1`
+
+The application shows the paragraphs of OneNote that have an open checkbox next to the tasks of the file.
+
+Needs: req
