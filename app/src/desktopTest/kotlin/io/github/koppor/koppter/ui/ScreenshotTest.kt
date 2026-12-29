@@ -515,6 +515,10 @@ class ScreenshotTest {
             onNodeWithTag("task-list").performKeyInput { keyUp(Key.ShiftLeft) }
             tasks[1].performMouseInput { rightClick() }
         }
+        screen("due-menu") {
+            onNodeWithTag("list-switch").performClick()
+            onAllNodesWithTag("task-description", useUnmergedTree = true)[0].performMouseInput { rightClick() }
+        }
         screen("due-edit") {
             onNodeWithTag("list-switch").performClick()
             onNodeWithTag("task-list").performScrollToNode(hasText("Water the plants", substring = true))

@@ -457,7 +457,7 @@ fun TaskCard(
         dueMenu = true
     }
     NotePreviewBox(entry) {
-        menuAt?.let { at -> Box(Modifier.offset { at }) { DueMenu(dueMenu, menuEntries, today) { dueMenu = false } } }
+        menuAt?.let { at -> Box(Modifier.offset { at }) { DueMenu(dueMenu, menuEntries, today, onOpen) { dueMenu = false } } }
         // [impl->dsn~near-due-accent~1]
         // The border grows stronger as the due date comes nearer, so that a task of a low priority is not overlooked.
         val nearDue = task.nearDue(today)
@@ -490,7 +490,7 @@ fun TaskCard(
                             })
                         }
                         // Without a size at the right end below the labels, so that the menu opens below the label of the due date.
-                        Box { if (menuAt == null) DueMenu(dueMenu, menuEntries, today) { dueMenu = false } }
+                        Box { if (menuAt == null) DueMenu(dueMenu, menuEntries, today, onOpen) { dueMenu = false } }
                         LinkedText(
                             task.description,
                             modifier = Modifier.padding(vertical = 3.dp).testTag("task-description"),
@@ -561,11 +561,15 @@ private fun GroupHeading(group: Group, priorities: Boolean, archive: ((List<Entr
     }
 }
 
-/** The menu that moves the due date of a task, or of the selected tasks. */
+/**
+ * The menu that moves the due date of a task, or of the selected tasks.
+ *
+ * @param onEdit opens the edit dialog of the task whose card has the menu; not offered for several tasks
+ */
 // [impl->dsn~due-menu~1]
 // [impl->dsn~multi-select~1]
 @Composable
-private fun DueMenu(expanded: Boolean, entries: List<Entry>, today: LocalDate, onDismiss: () -> Unit) {
+private fun DueMenu(expanded: Boolean, entries: List<Entry>, today: LocalDate, onEdit: () -> Unit, onDismiss: () -> Unit) {
     val setDue = LocalSetDue.current
     val entry = entries.singleOrNull()
     val skip = entry?.let { LocalSkip.current(it) }
@@ -602,7 +606,7 @@ private fun DueMenu(expanded: Boolean, entries: List<Entry>, today: LocalDate, o
             )
         }
         DropdownMenuItem(
-            text = { Text("Edit…") },
+            text = { Text("Edit date…") },
             onClick = {
                 onDismiss()
                 picking = true
@@ -631,9 +635,19 @@ private fun DueMenu(expanded: Boolean, entries: List<Entry>, today: LocalDate, o
                 modifier = Modifier.testTag("due-none"),
             )
         }
+        if (entry != null) {
+            HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text("Edit…") },
+                onClick = {
+                    onDismiss()
+                    onEdit()
+                },
+                modifier = Modifier.testTag("menu-edit"),
+            )
+        }
         // [impl->dsn~task-link-text~1]
         entry?.task?.let(::taskLink)?.let { link ->
-            HorizontalDivider()
             DropdownMenuItem(
                 text = { Text("Copy link") },
                 onClick = {

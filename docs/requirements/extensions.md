@@ -958,7 +958,7 @@ Needs: impl, utest
 The todo.txt file gets no tag for the link, for the reasons of `adr~task-link-by-page-and-text~1`.
 
 *Copy link* in the menu of a task (`dsn~due-menu~1`) puts the link on the clipboard and closes the menu.
-It stands apart below the days, which are used more often, and is missing for several selected tasks and for a task without a description.
+It stands below *Edit…*, apart from the days, which are used more often, and is missing for several selected tasks and for a task without a description.
 On a phone, a long press on the task opens the same menu.
 
 Covers:

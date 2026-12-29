@@ -823,9 +823,10 @@ While the menu is open, its card is marked like a selected one, so that it shows
 The menu offers the days of `dueChoices`: today, tomorrow, this weekend, in three days, next weekend, in two weeks and in a month, each day once and in the order of the days; a weekend stands for its Sunday.
 A weekend and a week end on their Sunday, as in the dates that are typed in words.
 Choosing a day calls `TodoController.setDue`, which sets the `due:` tag and leaves the rest of the line as it is.
-*Edit…* follows the days and opens the calendar of the due date of the edit dialog on the due date of the task, with the description of the task in its title, as the calendar covers the card; its *OK* sets the chosen day, its *No date* removes the tag, and Esc or a click beside it changes nothing.
+*Edit date…* follows the days and opens the calendar of the due date of the edit dialog on the due date of the task, with the description of the task in its title, as the calendar covers the card; its *OK* sets the chosen day, its *No date* removes the tag, and Esc or a click beside it changes nothing.
 For a task that names an item of Outlook in its tag `ol:`, *Focus in Outlook* follows the days and shows the item in Outlook, as the label *Outlook* does.
 For a task with a due date, the days end with *No due date*, which removes the tag.
+*Edit…* stands apart below the entries of the due date and opens the edit dialog of the task, as a click on the card does.
 The cards of the board and of the agenda are the same `TaskCard` and have the menu as well.
 A long press with the finger vibrates, and lifting the finger then opens the menu where the finger was; a finger that moves instead drags the card where the card can be dragged.
 *Focus in Outlook* stands only where the bridge to Outlook runs, as the label *Outlook* opens the item only there.
@@ -844,8 +845,8 @@ With a selection, a Shift click or a Shift drag extends it from the card where i
 These events are taken before the cards see them, so that the card neither opens nor is dragged.
 A selected card has the color `primaryContainer`, a border of `primary` in place of that of a near due date, and the semantic property *selected*.
 A click without Shift, Esc, and any change of the shown tasks end the selection; a change of the file thus ends it after an action of the menu.
-The menu of the due date of a selected card, from a secondary click or from the label of its due date, starts with the number of selected tasks and acts on all of them: its days, *Edit…* and *No due date* call `TodoController.setDue` with all of them, which writes one change for all; *Archive* stands when all are completed.
-*Focus in Outlook* and *Skip this time* stand only in the menu of one task.
+The menu of the due date of a selected card, from a secondary click or from the label of its due date, starts with the number of selected tasks and acts on all of them: its days, *Edit date…* and *No due date* call `TodoController.setDue` with all of them, which writes one change for all; *Archive* stands when all are completed.
+*Edit…*, *Focus in Outlook* and *Skip this time* stand only in the menu of one task.
 The menu of a card that is not selected acts on its task alone, and a secondary click that opens it ends the selection, so that only the tasks that the menu acts on are marked.
 Touch has no Shift, so the phone selects nothing; the board and the agenda select nothing either.
 
