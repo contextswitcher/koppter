@@ -79,6 +79,8 @@ val writeVersion by tasks.registering {
     doLast { file.get().asFile.writeText(line) }
 }
 kotlin.sourceSets.named("desktopMain") { resources.srcDir(writeVersion) }
+// The line changes with every commit and no test reads it: without this, each commit would run all tests again.
+normalization { runtimeClasspath { ignore("koppter-version.txt") } }
 
 // The version of a package is the day of the release as YY.M.D:
 // the formats of Windows and macOS take three numbers, of which the first is above 0 and below 256.

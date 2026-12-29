@@ -34,4 +34,6 @@ kotlin {
 // It also keeps the tests apart from the git configuration of whoever runs them.
 tasks.withType<Test>().configureEach {
     systemProperty("user.home", "")
+    // The author and committer of the environment would win over the one the tests expect.
+    environment.keys.removeAll { it.startsWith("GIT_AUTHOR_") || it.startsWith("GIT_COMMITTER_") }
 }
