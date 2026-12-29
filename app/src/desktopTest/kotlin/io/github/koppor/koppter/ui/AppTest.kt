@@ -896,7 +896,7 @@ class AppTest {
         assertEquals("(B) Post the signs +GarageSale custom:kept", storage.text.lines()[1])
     }
 
-    // [utest->dsn~edit-line-outlook~1]
+    // [utest->dsn~edit-line-links~1]
     @Test
     fun theTagOfOutlookInTheLineOfTheDialogOpensTheItem() = runComposeUiTest {
         storage.text = "ol:${Outlook.tag("00000000A1B2C3D4")} Answer the invitation\n"
@@ -945,7 +945,7 @@ class AppTest {
         onNodeWithTag("edit-description").assertTextContains("Answer the letter")
     }
 
-    // [utest->dsn~edit-line-outlook~1]
+    // [utest->dsn~edit-line-links~1]
     @Test
     fun theSecondRowOfALongTagOfOutlookOpensTheItemAsWell() = runDesktopComposeUiTest(width = 1280, height = 720) {
         val entryId = "00000000A1B2C3D4E5F60718293A4B5C6D7E8F900700F1E2D3C4B5A69788A1B2C3D4E5F60718293A4B5C6D7E8F900700F1E2D3C4B5A69788"
@@ -960,6 +960,53 @@ class AppTest {
         onNodeWithTag("edit-line-tooltip").assertExists()
         onNodeWithTag("edit-line").performMouseInput { click(Offset(40f, height - 8f)) }
         assertEquals(listOf(entryId), outlook.opened)
+    }
+
+    // [utest->dsn~edit-line-links~1]
+    @Test
+    fun theOtherLinksInTheLineOfTheDialogOpenAsWell() = runDesktopComposeUiTest(width = 1280, height = 720) {
+        val opened = mutableListOf<String>()
+        val links = object : UriHandler {
+            override fun openUri(uri: String) {
+                opened += uri
+            }
+        }
+        storage.text = "Call\n"
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
+        setContent { CompositionLocalProvider(LocalUriHandler provides links) { App(controller, "todo.txt") } }
+        openTask("Call")
+        val page = "onenote:https://d.docs.live.net/01/Work.one#Review&page-id={666AC41B-1C96-448D-AF38-3DEF10279206}&end"
+        for ((link, uri, hint) in listOf(
+            Triple(page, page, "Open the page in OneNote"),
+            Triple("cs:jabref/fix-npe", "contextswitcher://switch/jabref/fix-npe", "Switch to the task in ContextSwitcher"),
+            Triple("https://example.org/a", "https://example.org/a", "Open the page in the browser"),
+            Triple("[Post](https://example.org/b)", "https://example.org/b", "Open the page in the browser"),
+            Triple("anchor://file/1", "anchor://file/1", "Open the link"),
+        )) {
+            // At the start of the line, where its place is known.
+            onNodeWithTag("edit-line").performScrollTo().performTextReplacement("$link Call")
+            onNodeWithTag("edit-line").performMouseInput { moveTo(Offset(40f, 8f)) }
+            waitForIdle()
+            onNodeWithText(hint).assertExists()
+            onNodeWithTag("edit-line").performMouseInput { click(Offset(40f, 8f)) }
+            assertEquals(uri, opened.last())
+            onNodeWithTag("edit-line").performMouseInput { moveTo(Offset(700f, 8f)) }
+        }
+        assertEquals(5, opened.size)
+        // Without a program that opens it, the tag of Outlook is text.
+        onNodeWithTag("edit-line").performTextReplacement("ol:${Outlook.tag("00000000A1B2C3D4")} Call")
+        onNodeWithTag("edit-line").performMouseInput { click(Offset(40f, 8f)) }
+        onNodeWithTag("edit-line-tooltip").assertDoesNotExist()
+        assertEquals(5, opened.size)
+        // The path and the TODO of LaTeX are handled by the application, which cannot open them here.
+        onNodeWithTag("edit-line").performTextReplacement("/home/me/notes Call")
+        onNodeWithTag("edit-line").performMouseInput { click(Offset(40f, 8f)) }
+        onNodeWithTag("edit-line-message").assertTextEquals("Not opened: /home/me/notes")
+        onNodeWithTag("edit-line").performTextReplacement("tex:0123456789 Call")
+        onNodeWithTag("edit-line").performMouseInput { moveTo(Offset(40f, 8f)) }
+        waitForIdle()
+        onNodeWithText("Open the TODO in its document").assertExists()
+        assertEquals(5, opened.size)
     }
 
     // [utest->dsn~travel-time~1]

@@ -46,6 +46,15 @@ class LinksTest {
         assertEquals(emptyList(), appAddresses(text) + bareAddresses(text))
     }
 
+    // [utest->dsn~edit-line-links~1]
+    @Test
+    fun tagsAreFoundWithTheirPlace() {
+        val line = "ol:AAAA docs:x cs:jabref/fix due:2026-11-12 (cs:no) cs: onenote:https://example.org/a#b&end"
+        val places = tagPlaces(line, setOf("ol", "cs", "onenote"))
+        assertEquals(listOf("ol:AAAA", "cs:jabref/fix", "onenote:https://example.org/a#b&end"), places.map { line.substring(it.range) })
+        assertEquals(listOf("AAAA", "jabref/fix", "https://example.org/a#b&end"), places.map { it.value })
+    }
+
     // [utest->dsn~folder-links~1]
     @Test
     fun pathsOfFoldersAreFound() {

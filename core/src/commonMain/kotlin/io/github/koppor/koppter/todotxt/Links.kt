@@ -49,6 +49,16 @@ fun bareAddresses(text: String): List<IntRange> {
     return webAddresses(text).filter { address -> links.none { address.first in it } }
 }
 
+/** A tag `key:value` of a line and where it stands. */
+data class TagPlace(val range: IntRange, val key: String, val value: String)
+
+private val TAG_PLACE = Regex("(?<![^ ])([^ :]+):([^ ]+)")
+
+/** The tags of a line with one of the [keys]. */
+// [impl->dsn~edit-line-links~1]
+fun tagPlaces(line: String, keys: Set<String>): List<TagPlace> =
+    TAG_PLACE.findAll(line).map { TagPlace(it.range, it.groupValues[1], it.groupValues[2]) }.filter { it.key in keys }.toList()
+
 private val TITLE = Regex("<title[^>]*>([^<]*)</title>", RegexOption.IGNORE_CASE)
 
 /**

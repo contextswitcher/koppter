@@ -644,8 +644,8 @@ class ScreenshotTest {
         screen("task-link-missing", link = "koppter://task?onenote=00000000-0000-0000-0000-000000000000&text=Call%20the%20dentist") {
             waitUntil { onAllNodesWithText("No task refers", substring = true).fetchSemanticsNodes().isNotEmpty() }
         }
-        // [utest->dsn~edit-line-outlook~1]
-        screen("edit-line-outlook", withOutlook = true, extra = "Answer the invitation #outlook due:2026-11-12 ol:${Outlook.tag("00000000A1B2C3D4E5F60718293A4B5C6D7E8F900700F1E2D3C4B5A69788A1B2C3D4E5F60718293A4B5C6D7E8F900700F1E2D3C4B5A69788")}\n") {
+        // [utest->dsn~edit-line-links~1]
+        screen("edit-line-links", withOutlook = true, extra = "Answer the invitation #outlook due:2026-11-12 cs:admin/rooms ol:${Outlook.tag("00000000A1B2C3D4E5F60718293A4B5C6D7E8F900700F1E2D3C4B5A69788A1B2C3D4E5F60718293A4B5C6D7E8F900700F1E2D3C4B5A69788")}\n") {
             onNodeWithTag("list-switch").performClick()
             onNodeWithTag("task-list").performScrollToNode(hasText("Answer the invitation", substring = true))
             onNodeWithText("Answer the invitation", substring = true, useUnmergedTree = true).performClick()

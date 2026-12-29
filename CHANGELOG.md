@@ -9,7 +9,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 ### Added
 
-- The tag `ol:` in the line at the end of the edit dialog is a link: a click with the mouse opens the item in Outlook.
+- The addresses, the paths and the tags `ol:`, `onenote:`, `cs:` and `tex:` in the line at the end of the edit dialog are links: a click with the mouse opens them, such as an item in Outlook or a page in OneNote.
 
 ## [2026-12-27]
 

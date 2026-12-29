@@ -1142,21 +1142,21 @@ Covers:
 
 Needs: impl, utest
 
-### Item of Outlook in the line of the edit dialog
-`dsn~edit-line-outlook~1`
+### Links in the line of the edit dialog
+`dsn~edit-line-links~1`
 
-Where the application reaches Outlook, `LineField` shows the tag `ol:` of the line (`Outlook.tagRange`) as a link.
-The mouse on it gets the shape of a hand and the tooltip *Open the item in Outlook*, and a click opens the item as the label *Outlook* does.
+`LineField` shows as links in the line what a task card opens on a click: the tags `ol:`, `onenote:`, `cs:` and `tex:` (`tagPlaces`), the addresses of the web and of other programs, also as Markdown links, and the paths of folders and files.
+The tag `ol:` is a link only where the application reaches Outlook.
+The mouse on a link gets the shape of a hand and a tooltip that says what a click does, and a click opens the link as the card does.
 The dialog stays open and writes nothing.
 
-The line stays a text field: a click also places the cursor, and dragging over the tag selects it.
-A finger only places the cursor.
+The line stays a text field: a click also places the cursor, and dragging over a link selects its text.
+A finger only places the cursor, so on a device without a keyboard, nothing in the line looks like a link.
 A failure is shown below the line in the color of an error.
 
 Covers:
 
 * `req~edit-line~1`
-* `req~outlook-items~1`
 
 Needs: impl, utest
 

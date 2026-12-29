@@ -159,6 +159,8 @@ import io.github.koppor.koppter.todotxt.ContextSwitcherTasks
 import io.github.koppor.koppter.todotxt.ContextSwitcherCategory
 import io.github.koppor.koppter.todotxt.appAddresses
 import io.github.koppor.koppter.todotxt.bareAddresses
+import io.github.koppor.koppter.todotxt.folderPaths
+import io.github.koppor.koppter.todotxt.tagPlaces
 import io.github.koppor.koppter.todotxt.withLinkTitle
 import io.github.koppor.koppter.todotxt.waitingFor
 import io.github.koppor.koppter.todotxt.withAncestors
@@ -1419,29 +1421,54 @@ private const val TOP_NAMES = 3
 /** The number of contexts of the other tasks of a project that are marked as related to it. */
 private const val RELATED_CONTEXTS = 3
 
-/** The line of the task as text to edit, in which the mouse opens the item of Outlook that the tag `ol:` names. */
-// [impl->dsn~edit-line-outlook~1]
+/** A part of the line of the edit dialog that a click opens; [hint] says what the click does. */
+private data class LineLink(val range: IntRange, val uri: String, val hint: String)
+
+/** The links of a line: the tags that a task card shows as labels to click on, and the addresses and paths that it shows as links. */
+// [impl->dsn~edit-line-links~1]
+private fun lineLinks(line: String, opensOutlook: Boolean): List<LineLink> {
+    val tags = tagPlaces(line, setOf(Task.OUTLOOK, Task.ONENOTE, Task.CONTEXT_SWITCHER, Task.LATEX)).mapNotNull { (range, key, value) ->
+        when (key) {
+            Task.OUTLOOK -> Outlook.entryId(value)?.takeIf { opensOutlook }?.let { LineLink(range, Outlook.anchor(it), "Open the item in Outlook") }
+            Task.ONENOTE -> LineLink(range, "$key:$value", "Open the page in OneNote")
+            Task.CONTEXT_SWITCHER -> LineLink(range, Task.contextSwitcherLink(value), "Switch to the task in ContextSwitcher")
+            else -> LineLink(range, LATEX_LINK + value, "Open the TODO in its document")
+        }
+    }
+    fun address(range: IntRange, address: String) =
+        LineLink(range, address, if (address.startsWith("http")) "Open the page in the browser" else "Open the link")
+    val addresses = markdownLinks(line).map { address(it.range, it.address) } +
+        (bareAddresses(line) + appAddresses(line)).map { address(it, line.substring(it)) } +
+        folderPaths(line).map { LineLink(it, FOLDER_LINK + line.substring(it), "Open the folder or file") }
+    // The value of the tag `onenote:` is an address as well.
+    return tags + addresses.filter { link -> tags.none { link.range.first in it.range } }
+}
+
+/** The line of the task as text to edit, in which the mouse opens the links. */
+// [impl->dsn~edit-line-links~1]
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LineField(value: String, onValueChange: (String) -> Unit, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
-    val link = if (LocalOpensOutlook.current) Outlook.tagRange(value) else null
-    val currentLink by rememberUpdatedState(link)
-    val open by rememberUpdatedState {
-        link?.let { Outlook.entryId(value.substring(it).substringAfter(':')) }?.let {
-            onOpen()
-            uriHandler.openUri(Outlook.anchor(it))
-        }
+    // A finger places the cursor only, so nothing looks like a link to it.
+    val pointer = LocalKeyboard.current
+    val opensOutlook = LocalOpensOutlook.current
+    val links = remember(value, pointer, opensOutlook) { if (pointer) lineLinks(value, opensOutlook) else emptyList() }
+    val currentLinks by rememberUpdatedState(links)
+    val open by rememberUpdatedState { link: LineLink ->
+        onOpen()
+        uriHandler.openUri(link.uri)
     }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    var hovered by remember { mutableStateOf(false) }
+    var hovered by remember { mutableStateOf<LineLink?>(null) }
     val tooltip = rememberTooltipState(isPersistent = true)
-    val showsLink = hovered && link != null
-    LaunchedEffect(showsLink) { if (showsLink) tooltip.show() else tooltip.dismiss() }
+    // The line may have changed below the pointer.
+    val shown = hovered?.takeIf { it in links }
+    LaunchedEffect(shown) { if (shown != null) tooltip.show() else tooltip.dismiss() }
     val linkStyle = SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline)
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = { PlainTooltip(Modifier.testTag("edit-line-tooltip")) { Text("Open the item in Outlook") } },
+        tooltip = { PlainTooltip(Modifier.testTag("edit-line-tooltip")) { Text(shown?.hint.orEmpty()) } },
         state = tooltip,
         focusable = false,
         enableUserInput = false,
@@ -1451,37 +1478,39 @@ private fun LineField(value: String, onValueChange: (String) -> Unit, onOpen: ()
             onValueChange = onValueChange,
             textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            visualTransformation = remember(link, linkStyle) {
+            visualTransformation = remember(links, linkStyle) {
                 VisualTransformation { text ->
-                    val marked = if (link == null || link.last >= text.length) text else AnnotatedString.Builder(text).apply { addStyle(linkStyle, link.first, link.last + 1) }.toAnnotatedString()
+                    val marked = AnnotatedString.Builder(text).apply {
+                        for (link in links) if (link.range.last < text.length) addStyle(linkStyle, link.range.first, link.range.last + 1)
+                    }.toAnnotatedString()
                     TransformedText(marked, OffsetMapping.Identity)
                 }
             },
             onTextLayout = { layout = it },
             modifier = modifier
                 // The field has a pointer of its own, which would win.
-                .pointerHoverIcon(if (showsLink) PointerIcon.Hand else PointerIcon.Text, overrideDescendants = showsLink)
+                .pointerHoverIcon(if (shown != null) PointerIcon.Hand else PointerIcon.Text, overrideDescendants = shown != null)
                 .pointerInput(Unit) {
-                    fun onLink(position: Offset): Boolean {
-                        val range = currentLink ?: return false
-                        val text = layout ?: return false
+                    fun linkAt(position: Offset): LineLink? {
+                        val text = layout ?: return null
                         // The place between two characters that is nearest, also for a pointer beside the text.
                         val offset = text.getOffsetForPosition(position)
-                        return listOf(offset - 1, offset).any { it in range && it < text.layoutInput.text.length && text.getBoundingBox(it).contains(position) }
+                        val place = listOf(offset - 1, offset).firstOrNull { it in text.layoutInput.text.indices && text.getBoundingBox(it).contains(position) } ?: return null
+                        return currentLinks.firstOrNull { place in it.range }
                     }
                     awaitPointerEventScope {
                         var pressed: Offset? = null
                         while (true) {
-                            // Nothing is consumed: a click also places the cursor, and dragging selects the text of the tag.
+                            // Nothing is consumed: a click also places the cursor, and dragging selects the text of a link.
                             val event = awaitPointerEvent(PointerEventPass.Initial)
                             val pointer = event.changes.first()
                             val mouse = pointer.type == PointerType.Mouse
-                            hovered = mouse && event.type != PointerEventType.Exit && onLink(pointer.position)
+                            hovered = if (mouse && event.type != PointerEventType.Exit) linkAt(pointer.position) else null
                             when (event.type) {
-                                PointerEventType.Press -> pressed = pointer.position.takeIf { hovered && event.buttons.isPrimaryPressed }
+                                PointerEventType.Press -> pressed = pointer.position.takeIf { hovered != null && event.buttons.isPrimaryPressed }
                                 PointerEventType.Move -> pressed = pressed?.takeIf { (pointer.position - it).getDistance() <= viewConfiguration.touchSlop }
                                 PointerEventType.Release -> {
-                                    if (pressed != null && hovered) open()
+                                    if (pressed != null) hovered?.let(open)
                                     pressed = null
                                 }
                             }
