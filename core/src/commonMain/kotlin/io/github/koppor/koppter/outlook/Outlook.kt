@@ -44,6 +44,7 @@ interface OutlookBridge {
 object Outlook {
     private val BASE64 = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT)
     private val HEX = Regex("^(?:[0-9A-Fa-f]{2})+$")
+    private val TAG = Regex("(?<![^ ])${Task.OUTLOOK}:[^ ]+")
     private const val ANCHOR_PREFIX = "anchor://outlook/message/"
 
     /** The hashtag of an item, which shows where it comes from and lets a filter select the items; it stays in the line that is written for the item. */
@@ -57,6 +58,10 @@ object Outlook {
     @OptIn(ExperimentalStdlibApi::class)
     fun entryId(tag: String): String? =
         runCatching { BASE64.decode(tag) }.getOrNull()?.takeIf { it.isNotEmpty() }?.toHexString()?.uppercase()
+
+    /** The place of the tag `ol:` in a line of the file; `null` for a line without one or with a value that is no EntryID. */
+    // [impl->dsn~edit-line-outlook~1]
+    fun tagRange(line: String): IntRange? = TAG.find(line)?.takeIf { entryId(it.value.substringAfter(':')) != null }?.range
 
     /** The link of AnchorHub for the item; without the store, which AnchorHub then looks up. */
     fun anchor(entryId: String): String = "$ANCHOR_PREFIX$entryId?v=1"

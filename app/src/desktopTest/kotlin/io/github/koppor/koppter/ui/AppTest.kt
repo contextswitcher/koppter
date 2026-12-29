@@ -896,6 +896,72 @@ class AppTest {
         assertEquals("(B) Post the signs +GarageSale custom:kept", storage.text.lines()[1])
     }
 
+    // [utest->dsn~edit-line-outlook~1]
+    @Test
+    fun theTagOfOutlookInTheLineOfTheDialogOpensTheItem() = runComposeUiTest {
+        storage.text = "ol:${Outlook.tag("00000000A1B2C3D4")} Answer the invitation\n"
+        val before = storage.text
+        val outlook = FakeOutlook()
+        var failing = false
+        val bridge = object : OutlookBridge by outlook {
+            override fun open(entryId: String) = if (failing) error("ankd is missing") else outlook.open(entryId)
+        }
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) }, outlook = bridge)
+        setContent { App(controller, "todo.txt") }
+        openTask("Answer the invitation")
+        val line = onNodeWithTag("edit-line").performScrollTo()
+        val onTag = Offset(40f, 8f)
+
+        onNodeWithTag("edit-line-tooltip").assertDoesNotExist()
+        line.performMouseInput { moveTo(onTag) }
+        waitForIdle()
+        onNodeWithTag("edit-line-tooltip").assertExists()
+        line.performMouseInput { click(onTag) }
+        assertEquals(listOf("00000000A1B2C3D4"), outlook.opened)
+        // The dialog stays open, and nothing is written.
+        onNodeWithTag("edit-dialog").assertExists()
+        assertEquals(before, storage.text)
+
+        // Beside the tag, a click only places the cursor; dragging selects; the right button and a finger open nothing.
+        line.performMouseInput { click(Offset(width - 4f, 8f)) }
+        line.performMouseInput {
+            moveTo(onTag)
+            press()
+            moveBy(Offset(60f, 0f))
+            release()
+        }
+        line.performMouseInput { rightClick(onTag) }
+        line.performMouseInput { exit() }
+        line.performTouchInput { click(onTag) }
+        assertEquals(1, outlook.opened.size)
+
+        failing = true
+        onNodeWithTag("edit-line-message").assertDoesNotExist()
+        line.performMouseInput { click(onTag) }
+        onNodeWithTag("edit-line-message").assertTextContains("ankd is missing", substring = true)
+
+        // The line is still edited as text.
+        line.performTextReplacement("Answer the letter")
+        onNodeWithTag("edit-description").assertTextContains("Answer the letter")
+    }
+
+    // [utest->dsn~edit-line-outlook~1]
+    @Test
+    fun theSecondRowOfALongTagOfOutlookOpensTheItemAsWell() = runDesktopComposeUiTest(width = 1280, height = 720) {
+        val entryId = "00000000A1B2C3D4E5F60718293A4B5C6D7E8F900700F1E2D3C4B5A69788A1B2C3D4E5F60718293A4B5C6D7E8F900700F1E2D3C4B5A69788"
+        storage.text = "Answer the invitation #outlook due:2026-11-12 ol:${Outlook.tag(entryId)}\n"
+        val outlook = FakeOutlook()
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) }, outlook = outlook)
+        setContent { App(controller, "todo.txt") }
+        openTask("Answer the invitation")
+        onNodeWithTag("edit-delete").performScrollTo()
+        onNodeWithTag("edit-line").performMouseInput { moveTo(Offset(40f, height - 8f)) }
+        waitForIdle()
+        onNodeWithTag("edit-line-tooltip").assertExists()
+        onNodeWithTag("edit-line").performMouseInput { click(Offset(40f, height - 8f)) }
+        assertEquals(listOf(entryId), outlook.opened)
+    }
+
     // [utest->dsn~travel-time~1]
     @Test
     fun theDialogSetsTheTravelTime() = runComposeUiTest {

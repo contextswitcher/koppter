@@ -115,6 +115,7 @@ Details: [Recurring tasks](format.md#recurring-tasks).
 
 The edit dialog: the description without metadata at the top, the metadata below, then the note, the resulting line of the `todo.txt` file, and the date the task was added according to the git history.
 The line can be edited as text as well: the fields follow what is typed there.
+On Windows with Outlook, a click with the mouse on the tag `ol:` in the line opens the [item in Outlook](outlook.md#tasks).
 The dialog offers all known projects, contexts and hashtags, and typing into *Add project* and the like narrows them.
 
 With a mouse, the handle at its right edge makes the dialog wider or narrower; the width is kept.

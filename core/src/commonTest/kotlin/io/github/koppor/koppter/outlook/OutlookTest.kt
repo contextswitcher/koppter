@@ -24,6 +24,18 @@ class OutlookTest {
         assertNull(Outlook.entryId(""))
     }
 
+    // [utest->dsn~edit-line-outlook~1]
+    @Test
+    fun theTagIsFoundInALine() {
+        val tag = "ol:${Outlook.tag(entryId)}"
+        val line = "Ask about control:AAAA $tag due:2026-11-18"
+        assertEquals(tag, Outlook.tagRange(line)?.let(line::substring))
+        assertEquals(tag.indices, Outlook.tagRange(tag))
+        assertNull(Outlook.tagRange("Ask about control:AAAA"))
+        assertNull(Outlook.tagRange("Ask ol:not*base64"))
+        assertNull(Outlook.tagRange("Ask ol:"))
+    }
+
     // [utest->dsn~outlook-tag~1]
     @Test
     fun theAnchorNamesTheEntryIdWithoutTheStore() {

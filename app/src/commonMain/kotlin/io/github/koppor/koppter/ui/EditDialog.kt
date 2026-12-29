@@ -57,6 +57,8 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.rememberUpdatedState
 import kotlin.math.sign
@@ -134,6 +136,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
@@ -142,6 +145,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import io.github.koppor.koppter.outlook.Outlook
 import io.github.koppor.koppter.sync.TaskDates
 import io.github.koppor.koppter.todotxt.Recurrence
 import io.github.koppor.koppter.todotxt.imageName
@@ -647,19 +651,29 @@ fun EditDialog(
                             }
                         }
 
+                        // A failure that has nothing to do with the link is not shown below the line.
+                        var lineLinkFollowed by remember { mutableStateOf(false) }
                         Text("Line in todo.txt", style = MaterialTheme.typography.labelMedium)
                         // [impl->dsn~edit-line~1]
                         Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth()) {
-                            BasicTextField(
+                            LineField(
                                 value = line ?: result.toLine(),
                                 onValueChange = { typed ->
                                     line = typed.replace('\n', ' ')
                                     base = Task.parse(line!!)
                                 },
-                                textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant),
-                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                onOpen = { lineLinkFollowed = true },
                                 modifier = Modifier.padding(8.dp).fillMaxWidth().onFocusChanged { if (!it.isFocused) line = null }.testTag("edit-line"),
                             )
+                        }
+
+                        if (lineLinkFollowed && failure != null) {
+                            LaunchedEffect(failure) {
+                                // The line is often the last thing in view, so the message below it would not be seen.
+                                withFrameNanos {}
+                                scroll.animateScrollTo(scroll.maxValue)
+                            }
+                            Text(failure, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("edit-line-message"))
                         }
 
                         // [impl->dsn~dates-in-dialog~1]
@@ -1404,6 +1418,79 @@ private const val TOP_NAMES = 3
 
 /** The number of contexts of the other tasks of a project that are marked as related to it. */
 private const val RELATED_CONTEXTS = 3
+
+/** The line of the task as text to edit, in which the mouse opens the item of Outlook that the tag `ol:` names. */
+// [impl->dsn~edit-line-outlook~1]
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LineField(value: String, onValueChange: (String) -> Unit, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val uriHandler = LocalUriHandler.current
+    val link = if (LocalOpensOutlook.current) Outlook.tagRange(value) else null
+    val currentLink by rememberUpdatedState(link)
+    val open by rememberUpdatedState {
+        link?.let { Outlook.entryId(value.substring(it).substringAfter(':')) }?.let {
+            onOpen()
+            uriHandler.openUri(Outlook.anchor(it))
+        }
+    }
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    var hovered by remember { mutableStateOf(false) }
+    val tooltip = rememberTooltipState(isPersistent = true)
+    val showsLink = hovered && link != null
+    LaunchedEffect(showsLink) { if (showsLink) tooltip.show() else tooltip.dismiss() }
+    val linkStyle = SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline)
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = { PlainTooltip(Modifier.testTag("edit-line-tooltip")) { Text("Open the item in Outlook") } },
+        state = tooltip,
+        focusable = false,
+        enableUserInput = false,
+    ) {
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            visualTransformation = remember(link, linkStyle) {
+                VisualTransformation { text ->
+                    val marked = if (link == null || link.last >= text.length) text else AnnotatedString.Builder(text).apply { addStyle(linkStyle, link.first, link.last + 1) }.toAnnotatedString()
+                    TransformedText(marked, OffsetMapping.Identity)
+                }
+            },
+            onTextLayout = { layout = it },
+            modifier = modifier
+                // The field has a pointer of its own, which would win.
+                .pointerHoverIcon(if (showsLink) PointerIcon.Hand else PointerIcon.Text, overrideDescendants = showsLink)
+                .pointerInput(Unit) {
+                    fun onLink(position: Offset): Boolean {
+                        val range = currentLink ?: return false
+                        val text = layout ?: return false
+                        // The place between two characters that is nearest, also for a pointer beside the text.
+                        val offset = text.getOffsetForPosition(position)
+                        return listOf(offset - 1, offset).any { it in range && it < text.layoutInput.text.length && text.getBoundingBox(it).contains(position) }
+                    }
+                    awaitPointerEventScope {
+                        var pressed: Offset? = null
+                        while (true) {
+                            // Nothing is consumed: a click also places the cursor, and dragging selects the text of the tag.
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            val pointer = event.changes.first()
+                            val mouse = pointer.type == PointerType.Mouse
+                            hovered = mouse && event.type != PointerEventType.Exit && onLink(pointer.position)
+                            when (event.type) {
+                                PointerEventType.Press -> pressed = pointer.position.takeIf { hovered && event.buttons.isPrimaryPressed }
+                                PointerEventType.Move -> pressed = pressed?.takeIf { (pointer.position - it).getDistance() <= viewConfiguration.touchSlop }
+                                PointerEventType.Release -> {
+                                    if (pressed != null && hovered) open()
+                                    pressed = null
+                                }
+                            }
+                        }
+                    }
+                },
+        )
+    }
+}
 
 /** The links of a note, below the field that shows the note as text to edit, where a click only places the cursor. */
 // [impl->dsn~edit-note-links~1]
