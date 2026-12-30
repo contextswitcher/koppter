@@ -382,7 +382,7 @@ Needs: dsn
 `req~board~1`
 
 The application shows the tasks as a board with columns.
-The user chooses whether the columns are the priorities, the projects, the contexts, the hashtags or ranges of the due date.
+The user chooses whether the columns are the priorities, the projects, the contexts, the hashtags or ranges of the due date, or whether the board is the Eisenhower matrix of important and urgent tasks.
 The board shows the tasks that match the filter.
 
 Covers:
@@ -590,6 +590,28 @@ The columns contain the task cards of the list, with the same operations.
 Covers:
 
 * `req~board~1`
+
+Needs: impl, utest
+
+### Eisenhower matrix
+`dsn~board-matrix~1`
+
+The board has the choice *Eisenhower* with four quadrants, two by two: *Urgent and important* and *Important* above *Urgent* and *Neither*.
+A task is important with the priority A or B, and urgent if its due date or its deadline is at most `NEAR_DUE_DAYS` days away or has passed; a completed task stays in its quadrant.
+A line of its own below the switches of the board states this rule, with the names of the priorities.
+An empty quadrant stays; without any task to show, the board shows the message of an empty board.
+
+Dragging a task to another quadrant changes only what the quadrant asks for and the task lacks: the priority becomes B or C, and the due date the last day that is urgent or the first one that is not.
+A task whose deadline is near is not moved out of the urgent quadrants, as a deadline is not the choice of the user.
+
+A quadrant is at least 320 dp wide: on a phone, the matrix scrolls sideways and keeps its two rows, and each quadrant scrolls its tasks.
+The choice is kept with the other choices of the board, and the list does not offer it as groups.
+
+Covers:
+
+* `req~board~1`
+* `req~board-move~1`
+* `adr~matrix-from-priority-and-due-date~1`
 
 Needs: impl, utest
 

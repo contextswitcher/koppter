@@ -349,6 +349,8 @@ class ScreenshotTest {
         save("board-project.png")
         onNodeWithTag("group-FILTER").performClick()
         save("board-filter.png")
+        onNodeWithTag("group-MATRIX").performClick()
+        save("board-matrix.png")
     }
 
     @Test
@@ -546,6 +548,7 @@ class ScreenshotTest {
         screen("synchronizing") { storage.onStatus(SyncStatus(SyncState.RUNNING)) }
         screen("not-synchronized") { storage.onStatus(SyncStatus(SyncState.FAILED, "git@example.org:family/tasks.git: connection refused")) }
         screen("week") { onNodeWithTag("week-switch").performClick() }
+        screen("board-matrix", settings = Settings(view = "BOARD", boardGroup = "MATRIX")) {}
         val lectures = Settings(calendars = "# Lectures\nhttps://calendar.example.org/lectures.ics")
         screen("week-calendars", settings = lectures) { onNodeWithTag("week-switch").performClick() }
         screen("week-calendars-menu", settings = lectures) {

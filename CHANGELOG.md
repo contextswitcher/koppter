@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Calendar Versioning](https://calver.org/) with the scheme `YYYY-0M-0D`.
 
+## [Unreleased]
+
+### Added
+
+- The board shows the tasks as an Eisenhower matrix with the four quadrants *Urgent and important*, *Important*, *Urgent* and *Neither*. The priorities A and B are important, a due date or deadline within three days is urgent, and dragging a task to another quadrant changes its priority or due date.
+
 ## [2026-12-29]
 
 ### Added
@@ -774,6 +780,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - The release of a day on GitHub carries the signed Android application as an APK file.
 - Project infrastructure: Gradle build with a Kotlin Multiplatform `core` module, requirements tracing, decision records and continuous integration.
 
+[Unreleased]: https://github.com/contextswitcher/koppter/compare/v2026-12-29...HEAD
 [2026-12-29]: https://github.com/contextswitcher/koppter/compare/v2026-12-28...v2026-12-29
 [2026-12-28]: https://github.com/contextswitcher/koppter/compare/v2026-12-27...v2026-12-28
 [2026-12-27]: https://github.com/contextswitcher/koppter/compare/v2026-12-26...v2026-12-27

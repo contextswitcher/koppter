@@ -171,4 +171,48 @@ class GroupingTest {
         assertEquals(listOf("Q3 2027", "Q4 2027", "Q1 2028"), deadlineChoices(LocalDate(2027, 3, 31)).drop(3).map { it.first })
         assertEquals(LocalDate(2028, 3, 31), deadlineChoices(LocalDate(2027, 3, 31)).last().second)
     }
+
+    // [utest->dsn~board-matrix~1]
+    @Test
+    fun theMatrixHasFourQuadrantsByPriorityAndDueDate() {
+        val tasks = TodoFile.parse(
+            """
+            (A) Thank Mom due:2026-11-15
+            (B) Plan trip due:2026-11-16
+            (C) Pay bill due:2026-11-01
+            Post signs
+            (B) Apply due:2027-01-10 deadline:2026-11-13
+            x Call Dad due:2026-11-12
+            """.trimIndent(),
+        ).entries
+        assertEquals(
+            listOf(
+                "Urgent and important" to listOf("Thank Mom", "Apply"),
+                "Important" to listOf("Plan trip"),
+                "Urgent" to listOf("Pay bill", "Call Dad"),
+                "Neither" to listOf("Post signs"),
+            ),
+            groupEntries(tasks, GroupKey.MATRIX, today).map { group -> group.title to group.entries.map { it.task.description } },
+        )
+        assertEquals(listOf(1, 0, 0, 0), groupEntries(tasks.take(1), GroupKey.MATRIX, today).map { it.entries.size })
+        assertEquals(emptyList(), groupEntries(emptyList(), GroupKey.MATRIX, today))
+    }
+
+    // [utest->dsn~board-matrix~1]
+    @Test
+    fun aMoveInTheMatrixChangesOnlyWhatTheQuadrantAsksFor() {
+        fun moved(line: String, to: Int): String? {
+            val entries = TodoFile.parse(line).entries
+            val groups = groupEntries(entries, GroupKey.MATRIX, today)
+            return moveToGroup(entries.single().task, GroupKey.MATRIX, groups.single { it.entries.isNotEmpty() }, groups[to], today)?.toLine()
+        }
+        assertEquals("(B) Post signs due:2026-11-15", moved("Post signs", 0))
+        assertEquals("(A) Post signs due:2026-11-15", moved("(A) Post signs due:2026-12-24", 0))
+        assertEquals("(A) Pay bill due:2026-11-16", moved("(A) Pay bill due:2026-11-01", 1))
+        assertEquals("(C) Pay bill due:2026-11-01", moved("(A) Pay bill due:2026-11-01", 2))
+        assertEquals("(C) Post signs", moved("(A) Post signs", 3))
+        assertEquals(null, moved("(A) Post signs", 1))
+        // A deadline is not the user's to move by a drag.
+        assertEquals(null, moved("(A) Apply deadline:2026-11-13", 1))
+    }
 }

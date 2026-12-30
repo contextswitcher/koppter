@@ -14,6 +14,9 @@ enum class GroupKey(val label: String) {
     CONTEXT("Context"),
     HASHTAG("Hashtag"),
     DUE("Due date"),
+
+    /** The four quadrants of the Eisenhower matrix, a choice of the board only. */
+    MATRIX("Eisenhower"),
 }
 
 /**
@@ -75,7 +78,43 @@ fun groupEntries(entries: List<Entry>, key: GroupKey, today: LocalDate): List<Gr
             add(Group("No due date", entries.filter { it.task.due == null }))
             add(Group("Done", past.second, DONE))
         }
+        // An empty quadrant stays, as the place of a quadrant tells what it stands for.
+        GroupKey.MATRIX -> return if (entries.isEmpty()) emptyList() else Quadrant.entries.map { quadrant ->
+            Group(quadrant.title, entries.filter { it.task.isImportant == quadrant.important && it.task.isUrgent(today) == quadrant.urgent }, quadrant.name)
+        }
     }.filter { it.entries.isNotEmpty() }
+}
+
+/** The quadrants of the Eisenhower matrix, row by row. */
+private enum class Quadrant(val title: String, val important: Boolean, val urgent: Boolean) {
+    BOTH("Urgent and important", important = true, urgent = true),
+    IMPORTANT("Important", important = true, urgent = false),
+    URGENT("Urgent", important = false, urgent = true),
+    NEITHER("Neither", important = false, urgent = false),
+}
+
+/** The lowest priority that counts as important in the Eisenhower matrix. */
+// ponytail: fixed for every scale of priorities; a key in koppter.yml if a scale needs another border.
+const val LOWEST_IMPORTANT = 'B'
+
+// [impl->dsn~board-matrix~1]
+private val Task.isImportant: Boolean get() = priority.let { it != null && it <= LOWEST_IMPORTANT }
+
+// Unlike [nearDue], this holds for a completed task as well, which stays in its quadrant, and for a deadline apart from the due date.
+private fun Task.isUrgent(today: LocalDate): Boolean = isNear(due, today) || isNear(deadline, today)
+
+private fun isNear(date: LocalDate?, today: LocalDate): Boolean = date != null && date <= today.plus(DatePeriod(days = NEAR_DUE_DAYS))
+
+/** The task with the smallest change that brings it into the [quadrant]; `null` if only another deadline would do that. */
+// [impl->dsn~board-matrix~1]
+private fun moveToQuadrant(task: Task, quadrant: Quadrant, today: LocalDate): Task? {
+    val ranked = if (task.isImportant == quadrant.important) task else task.edit(priority = if (quadrant.important) LOWEST_IMPORTANT else LOWEST_IMPORTANT + 1)
+    return when {
+        task.isUrgent(today) == quadrant.urgent -> ranked
+        quadrant.urgent -> ranked.withTag(Task.DUE, today.plus(DatePeriod(days = NEAR_DUE_DAYS)).toString())
+        isNear(task.deadline, today) -> null
+        else -> ranked.withTag(Task.DUE, today.plus(DatePeriod(days = NEAR_DUE_DAYS + 1)).toString())
+    }
 }
 
 /**
@@ -160,7 +199,7 @@ fun deadlineChoices(today: LocalDate): List<Pair<String, LocalDate>> {
  * For due date ranges, a column sets its day, such as the Sunday for *this weekend*, *later* the day after the last of them,
  * and the column without due date removes the date.
  *
- * @return `null` if the move makes no sense: within a column, or into the column of overdue or of done tasks
+ * @return `null` if the move makes no sense: within a column, into the column of overdue or of done tasks, or out of the urgent ones against a deadline
  */
 // [impl->dsn~board-move~1]
 fun moveToGroup(task: Task, key: GroupKey, from: Group, to: Group, today: LocalDate): Task? {
@@ -176,5 +215,6 @@ fun moveToGroup(task: Task, key: GroupKey, from: Group, to: Group, today: LocalD
             LATER -> task.withTag(Task.DUE, dueChoices(today).last().second.plus(DatePeriod(days = 1)).toString())
             else -> task.withTag(Task.DUE, to.value)
         }
+        GroupKey.MATRIX -> to.value?.let { moveToQuadrant(task, Quadrant.valueOf(it), today) }
     }
 }

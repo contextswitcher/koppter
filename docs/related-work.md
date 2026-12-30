@@ -217,7 +217,7 @@ The comparison follows its README and the pages of its documentation in the repo
 | Platforms | Linux, macOS, Windows, Android, iOS and the browser | Android, Wear OS, and Windows, Linux and macOS desktops, and the browser without synchronization; no iOS |
 | Price | Free and open source | Free and open source |
 | Data | The store of the application on the device; an export and the automatic backups are files of JSON that restore the whole state | The `todo.txt` file and the files next to it |
-| Synchronization | SuperSync, its own service, which can be hosted, Dropbox, WebDAV or a local file; changes of two devices are merged field by field, else the newer one wins | git, a folder of the device, or a storage service through the platform; lines are merged three ways |
+| Synchronization | SuperSync, its own service, which can be hosted, Dropbox, WebDAV, Nextcloud, OneDrive (experimental) or a local file (deprecated); changes of two devices are merged field by field, else the newer one wins | git, a folder of the device, or a storage service through the platform; lines are merged three ways |
 | Capture | The line that adds a task, with `#tag`, `+project`, an estimate such as `1h`, `@` for a date or a recurrence, `!` for a deadline and `p1` to `p3`; links `superproductivity://`; a share extension | The line and the dialog that add a task, with the notation of todo.txt and dates in words; links `koppter://new`; sharing on Android |
 | Outline | Tasks below a task, projects and tags | No task below a task; projects and contexts have levels; the note of a task holds a checklist |
 | Plan of the day | Today's tasks are chosen in the planner; on the schedule, a task without a time flows in the order of the list into the free time of the work hours, around tasks with a time, events, the lunch break and repeating tasks, for up to 30 days | *Plan* gives each task times by priority, due date, duration, time map, limits, barrier and dependencies, up to the barrier |
@@ -228,7 +228,7 @@ The comparison follows its README and the pages of its documentation in the repo
 | Time spent | Tracked per task and per day; time sheets, work summaries and work logs sent to Jira, GitLab, OpenProject or Redmine | `spent:` per task, and `timelog.txt` with a line per stretch of work |
 | Focus | Pomodoro, Flowtime and countdown sessions, a break reminder, a reminder when idle, and a small window with the running task on the desktop | *Start* and *Stop*, *Away*, and a bar above every view |
 | Issue trackers | Jira, GitHub, GitLab, Gitea, OpenProject, Linear, ClickUp, Redmine, Trello, Nextcloud Deck and Azure DevOps import the issues assigned to the user | None; tags lead to a task of ContextSwitcher, an item of Outlook and a page of OneNote |
-| Boards | Kanban and Eisenhower matrix built in, others defined by the user | Board columns by filter expressions |
+| Boards | Kanban and Eisenhower matrix built in, by the tags `in-progress`, `urgent` and `important`; others defined by the user with rules on tags, dates, estimates, projects and more | Columns by an attribute or by filter expressions; the [Eisenhower matrix](views.md#board) by priority and due date; one set of columns by filter |
 | Completed tasks | Moved to an archive in the store | In the file for a week, then in `done.txt` |
 | Undo | A deleted task is restored for 30 days | The completion of a task, for ten seconds; in a git repository, the history holds each change |
 | Assistants | A local MCP endpoint of the desktop application reads and adds tasks; SuperSync takes tasks from assistants in the cloud | A [skill](skills.md) that tells an agent how to write tasks into the file |
@@ -237,7 +237,7 @@ The comparison follows its README and the pages of its documentation in the repo
 
 The two applications plan a day in a similar way: tasks with a time stay, the others fill the free time in order of the list.
 Super Productivity stops there and leaves the choice and the order of the tasks to the user, while koppter chooses and orders them by priority, due date, time maps and limits over weeks.
-What koppter does not have and Super Productivity has is, in the order of its use to someone who has koppter already: undo of a deletion, tasks below a task, a focus timer with break reminders, the issues of the issue trackers as tasks, time sheets from the time spent, a small window with the running task on the desktop, plugins, and applications for iOS and the web.
+What koppter does not have and Super Productivity has is, in the order of its use to someone who has koppter already: undo of a deletion, tasks below a task, a focus timer with break reminders, the issues of the issue trackers as tasks, time sheets from the time spent, a small window with the running task on the desktop, several boards with a name, plugins, and an application for iOS.
 Undo, tasks below a task and the small window are named by the comparisons with [SkedPal](#what-koppter-lacks) and [tuxedo](#tuxedo) as well.
 None of these is planned yet.
 

@@ -107,6 +107,13 @@ The arrow keys up and down mark another task, to leave one where it is.
 The board shows one column per priority, project, context, hashtag or due date range.
 Dragging a task to another column changes that attribute of the task; the column of a due date range sets its day, such as the Sunday for *This weekend*.
 
+*Eisenhower* shows the Eisenhower matrix, four quadrants instead of columns: *Urgent and important*, *Important*, *Urgent* and *Neither*.
+A task is important with the priority A or B, and urgent if its due date or its deadline is at most three days away or has passed ([decision 0075](decisions/0075-eisenhower-matrix-from-priority-and-due-date.md)).
+Dragging a task to another quadrant changes only what is needed: the priority becomes B or C, and the due date moves to three days from today, or to four days from today when the task leaves the urgent ones.
+A task whose deadline is near stays urgent.
+
+![Eisenhower matrix with four quadrants](screenshots/board-matrix.png)
+
 Columns can also be defined by filters, one per line as `title = filter`.
 They are entered in the settings and kept in `koppter.yml` next to the `todo.txt` file, so that they are synchronized with the tasks ([decision 0012](decisions/0012-board-columns-by-filter-in-a-file.md)):
 

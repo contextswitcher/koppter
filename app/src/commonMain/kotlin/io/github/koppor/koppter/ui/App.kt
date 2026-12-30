@@ -121,6 +121,8 @@ import io.github.koppor.koppter.storage.SyncState
 import io.github.koppor.koppter.storage.SyncStatus
 import io.github.koppor.koppter.todotxt.Entry
 import io.github.koppor.koppter.todotxt.GroupKey
+import io.github.koppor.koppter.todotxt.LOWEST_IMPORTANT
+import io.github.koppor.koppter.todotxt.NEAR_DUE_DAYS
 import io.github.koppor.koppter.todotxt.Task
 import io.github.koppor.koppter.todotxt.OVERVIEW_KEYS
 import io.github.koppor.koppter.todotxt.overviewStates
@@ -818,6 +820,7 @@ controller::search,
                                     onMove = controller::move,
                                     empty = empty,
                                     priorities = controller.groupKey == GroupKey.PRIORITY,
+                                    matrix = controller.groupKey == GroupKey.MATRIX,
                                 )
                             } else {
                                 TaskList(
@@ -1047,7 +1050,7 @@ private fun ViewOptions(controller: TodoController, actions: (@Composable RowSco
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            for (key in if (overview) OVERVIEW_KEYS else GroupKey.entries) {
+            for (key in if (overview) OVERVIEW_KEYS else GroupKey.entries - GroupKey.MATRIX) {
                 FilterChip(
                     colors = selectedChipColors(),
                     selected = when {
@@ -1085,6 +1088,25 @@ private fun ViewOptions(controller: TodoController, actions: (@Composable RowSco
                     modifier = Modifier.testTag("group-FILTER"),
                 )
             }
+            // [impl->dsn~board-matrix~1]
+            if (controller.board) {
+                FilterChip(
+                    colors = selectedChipColors(),
+                    selected = controller.groupKey == GroupKey.MATRIX,
+                    onClick = { controller.groupKey = GroupKey.MATRIX },
+                    label = { Text(GroupKey.MATRIX.label) },
+                    modifier = Modifier.testTag("group-MATRIX"),
+                )
+            }
+        }
+        if (controller.board && controller.groupKey == GroupKey.MATRIX) {
+            // The titles of the quadrants do not tell what puts a task there; at the end of the row, a laptop would cut this line.
+            Text(
+                "Important: priority ${controller.priorityNames.name('A')} to ${controller.priorityNames.name(LOWEST_IMPORTANT)}. Urgent: due within $NEAR_DUE_DAYS days.",
+                Modifier.padding(horizontal = 4.dp).padding(bottom = 4.dp).testTag("matrix-rule"),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

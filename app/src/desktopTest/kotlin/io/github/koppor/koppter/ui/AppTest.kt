@@ -5361,6 +5361,34 @@ class AppTest {
         onNodeWithTag("edit-dialog").assertDoesNotExist()
     }
 
+    // [utest->dsn~board-matrix~1]
+    @Test
+    fun draggingACardToAnotherQuadrantOfTheMatrixChangesTheTask() = runComposeUiTest {
+        start()
+        // The list has no such groups.
+        onNodeWithTag("group-MATRIX").assertDoesNotExist()
+        onNodeWithTag("board-switch").performClick()
+        onNodeWithTag("group-MATRIX").performClick()
+        onAllNodesWithTag("board-column").assertCountEquals(4)
+        onNodeWithTag("matrix-rule").assertTextEquals("Important: priority A to B. Urgent: due within 3 days.")
+        val quadrants = onAllNodesWithTag("board-column").fetchSemanticsNodes().map { it.boundsInRoot }
+        // Two by two: the second beside the first, the third below it.
+        assertEquals(quadrants[0].top, quadrants[1].top)
+        assertEquals(quadrants[0].left, quadrants[2].left)
+
+        val card = onNodeWithText("Schedule pickup").fetchSemanticsNode().boundsInRoot
+        val way = quadrants[3].center - card.center
+        onNodeWithText("Schedule pickup").performMouseInput {
+            moveTo(center)
+            press()
+            moveBy(way * 0.1f)
+            moveBy(way * 0.9f)
+        }
+        onNodeWithTag("board").performMouseInput { release() }
+        assertEquals("(C) Schedule pickup +GarageSale @phone", storage.text.lines()[0])
+        assertEquals("Move task to Neither: Schedule pickup", storage.changes.last())
+    }
+
     // [utest->dsn~board-defined-columns~1]
     // [utest->dsn~settings-dialog~1]
     @Test

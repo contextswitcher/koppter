@@ -1,7 +1,9 @@
 package io.github.koppor.koppter.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -98,6 +100,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.koppor.koppter.outlook.Outlook
 import io.github.koppor.koppter.todotxt.Entry
@@ -709,6 +712,7 @@ private fun StepButton(icon: ImageVector, description: String, tag: String, onCl
  *
  * @param moved the task of a card as it is after a move to another column; `null` if the column does not take it
  * @param onMove called when a card is dropped on a column that takes it, or next to a card of its own column
+ * @param matrix whether the groups are the quadrants of the Eisenhower matrix, which stand two by two
  */
 // [impl->dsn~board~1]
 // [impl->dsn~board-drag~1]
@@ -723,6 +727,7 @@ fun Board(
     empty: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     priorities: Boolean = false,
+    matrix: Boolean = false,
 ) {
     if (groups.isEmpty()) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -764,41 +769,66 @@ fun Board(
             area = it.boundsInRoot()
         },
     ) {
-        Row(
-            Modifier.fillMaxSize().horizontalScroll(columns).padding(horizontal = 8.dp).testTag("board"),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            groups.forEachIndexed { index, group ->
-                // A column of another title is another column: it starts at its top instead of where its predecessor was scrolled to.
-                key(group.title) {
-                    Column(
-                        Modifier.width(320.dp).fillMaxHeight()
-                            .onGloballyPositioned { columnBounds[index] = it.boundsInRoot() }
-                            .background(
-                                if (group == target) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
-                                MaterialTheme.shapes.medium,
-                            )
-                            .testTag("board-column"),
+        // A column of another title is another column: it starts at its top instead of where its predecessor was scrolled to.
+        val column: @Composable (Int, Modifier, Dp) -> Unit = { index, size, below ->
+            val group = groups[index]
+            key(group.title) {
+                Column(
+                    size
+                        .onGloballyPositioned { columnBounds[index] = it.boundsInRoot() }
+                        .background(
+                            if (group == target) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
+                            MaterialTheme.shapes.medium,
+                        )
+                        .testTag("board-column"),
+                ) {
+                    val archive = LocalArchive.current?.takeIf { group.entries.isNotEmpty() && group.entries.all { it.task.completed } }
+                    GroupHeading(group, priorities, archive, Modifier.padding(horizontal = 4.dp, vertical = 6.dp).testTag("board-column-title"))
+                    val list = rememberLazyListState()
+                    DragScroll(drag, list) { columnBounds[index] }
+                    LazyColumn(
+                        state = list,
+                        contentPadding = PaddingValues(bottom = below),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        GroupHeading(group, priorities, LocalArchive.current?.takeIf { group.entries.all { it.task.completed } }, Modifier.padding(horizontal = 4.dp, vertical = 6.dp).testTag("board-column-title"))
-                        val list = rememberLazyListState()
-                        DragScroll(drag, list) { columnBounds[index] }
-                        LazyColumn(
-                            state = list,
-                            contentPadding = PaddingValues(bottom = LocalFloatingButtonsRoom.current + LocalMessageRoom.current),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            items(group.entries, key = { it.index }) { entry ->
-                                val source = Modifier.cardDrag(drag, index to entry) {
-                                    drop()?.let { (to, card, before) -> onMove(entry, group, to, card?.second, before) }
-                                }
-                                Box(source) {
-                                    TaskCard(entry, today, onToggle = { onToggle(entry) }, onOpen = { onOpen(entry) })
-                                }
+                        items(group.entries, key = { it.index }) { entry ->
+                            val source = Modifier.cardDrag(drag, index to entry) {
+                                drop()?.let { (to, card, before) -> onMove(entry, group, to, card?.second, before) }
+                            }
+                            Box(source) {
+                                TaskCard(entry, today, onToggle = { onToggle(entry) }, onOpen = { onOpen(entry) })
                             }
                         }
                     }
                 }
+            }
+        }
+        val room = LocalFloatingButtonsRoom.current + LocalMessageRoom.current
+        if (matrix) {
+            // [impl->dsn~board-matrix~1]
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                // Half of a phone is too narrow for a card, so the matrix scrolls sideways there and keeps its two rows.
+                val width = maxOf(320.dp, (maxWidth - 24.dp) / 2)
+                Column(
+                    Modifier.fillMaxSize().horizontalScroll(columns).padding(horizontal = 8.dp).testTag("board"),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    groups.indices.chunked(2).forEachIndexed { row, indices ->
+                        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            for (index in indices) {
+                                val frame = Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)
+                                column(index, Modifier.width(width).fillMaxHeight().then(frame).padding(horizontal = 6.dp), if (row == 0) 6.dp else room)
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            Row(
+                Modifier.fillMaxSize().horizontalScroll(columns).padding(horizontal = 8.dp).testTag("board"),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for (index in groups.indices) column(index, Modifier.width(320.dp).fillMaxHeight(), room)
             }
         }
         DragMarks(drag, drag.dragged?.second?.task?.description, drop?.second?.let { card -> drag.cards[card]?.let { it to drop.third } })
