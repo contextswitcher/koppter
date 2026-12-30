@@ -22,6 +22,8 @@ kotlin {
         commonMain.dependencies {
             api(libs.kotlinx.datetime)
             implementation(libs.kaml)
+            // The JSON elements need no compiler plugin.
+            implementation(libs.kotlinx.serialization.json)
         }
         jvmMain.dependencies {
             implementation(libs.jgit)

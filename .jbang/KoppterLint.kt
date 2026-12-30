@@ -6,6 +6,7 @@
 //JAVA 21+
 //DEPS org.jetbrains.kotlinx:kotlinx-datetime-jvm:0.8.0
 //DEPS com.charleskorn.kaml:kaml-jvm:0.104.0
+//DEPS org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.13.0
 //SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/latex/Latex.kt
 //SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/outlook/Outlook.kt
 //SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/outlook/OutlookCalendar.kt
@@ -23,7 +24,9 @@
 //SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/storage/KeyValueStorage.kt
 //SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/storage/Settings.kt
 //SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/storage/SharedLists.kt
+//SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/storage/TaskFlow.kt
 //SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/storage/TodoStorage.kt
+//SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/storage/Zip.kt
 //SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/sync/LineMerge.kt
 //SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/sync/TaskHistory.kt
 //SOURCES ../core/src/commonMain/kotlin/io/github/koppor/koppter/todotxt/Archive.kt

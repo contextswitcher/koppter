@@ -6,12 +6,16 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import io.github.koppor.koppter.storage.KeyValueStorage
 import io.github.koppor.koppter.storage.KeyValues
+import io.github.koppor.koppter.storage.TaskFlow
+import io.github.koppor.koppter.storage.zipEntries
+import io.github.koppor.koppter.storage.zipOf
 import io.github.koppor.koppter.ui.App
 import io.github.koppor.koppter.ui.BROWSER_FILE_NOTE
 import io.github.koppor.koppter.ui.TodoController
 import kotlinx.coroutines.await
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlin.io.encoding.Base64
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsArray
 import kotlin.js.JsString
@@ -34,24 +38,61 @@ private object LocalStorage : KeyValues {
         check(setItem(key, value)) { "Not saved: the browser keeps no more data of this page" }
 
     override fun remove(key: String) = removeItem(key)
+
+    override fun keys(): List<String> = (0 until keyCount()).mapNotNull(::keyAt)
 }
 
-/** The name and the text of a file that the user picks, or `null` if the user canceled. */
-private fun pickTextFile(): Promise<JsArray<JsString>?> = js(
+/** The name and the content, in Base64, of a file that the user picks, or `null` if the user canceled. */
+private fun pickFile(): Promise<JsArray<JsString>?> = js(
     """new Promise((resolve, reject) => {
         const input = document.createElement('input');
         input.type = 'file';
-        input.accept = '.txt,text/plain';
+        input.accept = '.txt,.zip,.json,text/plain,application/zip,application/json';
         input.oncancel = () => resolve(null);
-        input.onchange = () => input.files.length ? input.files[0].text().then(text => resolve([input.files[0].name, text]), reject) : resolve(null);
+        input.onchange = () => {
+            if (!input.files.length) return resolve(null);
+            const reader = new FileReader();
+            reader.onload = () => resolve([input.files[0].name, reader.result.slice(reader.result.indexOf(',') + 1)]);
+            reader.onerror = () => reject(reader.error);
+            reader.readAsDataURL(input.files[0]);
+        };
         input.click();
     })""",
 )
 
-private fun downloadText(name: String, text: String): Unit = js(
+/** Decompresses Deflate, from Base64 to Base64; `null` for damaged data. */
+private fun inflate(base64: String): Promise<JsString?> = js(
+    """new Response(new Blob([Uint8Array.from(atob(base64), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()
+        .then(blob => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.slice(reader.result.indexOf(',') + 1));
+            reader.onerror = () => reject(reader.error);
+            reader.readAsDataURL(blob);
+        })).catch(() => null)""",
+)
+
+/** The files that a picked file stands for: those of a ZIP archive, those made from an export of TaskFlow, or itself as the todo.txt file. */
+// [impl->dsn~web-import~1]
+private suspend fun filesOf(bytes: ByteArray): Map<String, ByteArray> = when {
+    bytes.size >= 4 && bytes.decodeToString(0, 2) == "PK" && bytes[2] < 9 && bytes[3] < 9 -> zipEntries(bytes).associate { entry ->
+        entry.path to entry.checked(
+            if (!entry.deflated) entry.data
+            else Base64.decode(requireNotNull(inflate(Base64.encode(entry.data)).await<JsString?>()) { "The ZIP archive is damaged: ${entry.path}" }.toString()),
+        )
+    }
+    bytes.decodeToString().removePrefix("\uFEFF").trimStart().startsWith("{") -> TaskFlow.import(bytes.decodeToString(), now().date)
+    else -> mapOf(KeyValueStorage.DEFAULT_FILE to bytes)
+}
+
+private fun keyCount(): Int = js("localStorage.length")
+
+private fun keyAt(index: Int): String? = js("localStorage.key(index)")
+
+/** Saves a file whose content is given in Base64, as an array of bytes does not pass to JavaScript. */
+private fun download(name: String, base64: String): Unit = js(
     """{
         const link = document.createElement('a');
-        link.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+        link.href = URL.createObjectURL(new Blob([Uint8Array.from(atob(base64), c => c.charCodeAt(0))]));
         link.download = name;
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 60000);
@@ -68,7 +109,9 @@ private fun now() = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDef
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
     fun fileOf(todoFile: String) = todoFile.ifBlank { KeyValueStorage.DEFAULT_FILE }
-    val controller = TodoController(
+    lateinit var controller: TodoController
+    fun shown() = KeyValueStorage(LocalStorage, fileOf(controller.settings.todoFile))
+    controller = TodoController(
         settings = KeyValueStorage.loadSettings(LocalStorage),
         storageFor = { KeyValueStorage(LocalStorage, fileOf(it.todoFile)) },
         saveSettings = { KeyValueStorage.saveSettings(LocalStorage, it) },
@@ -81,9 +124,22 @@ fun main() {
             controller,
             KeyValueStorage.DEFAULT_FILE,
             // [impl->dsn~web-files~1]
-            chooseFile = { pickTextFile().await()?.let { file -> KeyValueStorage.import(LocalStorage, file[0].toString(), file[1].toString()) } },
+            chooseFile = {
+                pickFile().await<JsArray<JsString>?>()?.let { file ->
+                    KeyValueStorage.import(LocalStorage, file[0].toString().removeSuffix(".zip").removeSuffix(".json"), filesOf(Base64.decode(file[1].toString())))
+                }
+            },
             chooseFileNote = BROWSER_FILE_NOTE,
-            downloadFile = { fileOf(controller.settings.todoFile).let { downloadText(it, KeyValueStorage(LocalStorage, it).read()) } },
+            // [impl->dsn~web-export~1]
+            downloads = listOf(
+                "Download todo.txt" to { download("todo.txt", Base64.encode(shown().read().encodeToByteArray())) },
+                "Download all as ZIP" to { download("koppter-${now().date}.zip", Base64.encode(zipOf(shown().files(), now()))) },
+                // [impl->dsn~taskflow-json~1]
+                "Download for TaskFlow" to {
+                    val json = TaskFlow.export(shown().files(), Clock.System.now(), TimeZone.currentSystemDefault().id)
+                    download("taskflow-${now().date}.json", Base64.encode(json.encodeToByteArray()))
+                },
+            ),
             keyboard = hasKeyboard(),
         )
     }

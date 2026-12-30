@@ -27,7 +27,7 @@ How is koppter offered in a browser, and where are the tasks kept?
 Chosen option: "Compose Multiplatform for WebAssembly, with the files in the local storage of the browser", because the shared code compiles for it as it is and no server has to be run.
 
 The page is published next to the documentation on GitHub Pages.
-The user takes the `todo.txt` file in and out by choosing and downloading it.
+The user takes the `todo.txt` file in by choosing it, and downloads it alone or with the files next to it.
 
 ### Consequences
 

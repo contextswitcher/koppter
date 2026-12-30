@@ -257,7 +257,7 @@ class ScreenshotTest {
                     "todo.txt",
                     chooseFile = { null },
                     chooseFileNote = BROWSER_FILE_NOTE,
-                    downloadFile = {},
+                    downloads = listOf("Download todo.txt" to {}, "Download all as ZIP" to {}, "Download for TaskFlow" to {}),
                 )
                 else App(controller, "todo.txt", git = git, homeScreen = homeScreen, apps = { apps }, update = update, updateLabel = updateLabel, updateNews = updateNews)
             }

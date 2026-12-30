@@ -1478,10 +1478,52 @@ Needs: impl, utest
 ### Files in and out of a browser
 `dsn~web-files~1`
 
-*Choose file* copies a file into the local storage under its own name, with a number if that name is taken, and shows it.
-*Download file* stands next to it and saves the todo.txt file that is shown.
-A note below the buttons says that clearing the data of the site deletes the tasks, that a chosen file replaces nothing, and that the download leaves out the files next to the todo.txt file.
+*Choose file* copies what the user picks into the local storage as a list under the name of the file, with a number if that name is taken, and shows it.
+Above the buttons, in bold, stands that clearing the data of the site deletes the tasks; a note at *Choose file* says that a chosen file replaces nothing.
+The field for the file is named as the name of the list, as a browser has no paths.
 The settings leave out what they say about git and the shared lists where the platform has no git and no folders.
+
+Covers:
+
+* `req~web-version~1`
+
+Needs: impl, utest
+
+### Import into a browser
+`dsn~web-import~1`
+
+The content of the picked file decides, not its name: a ZIP archive, an export of TaskFlow, or else a todo.txt file.
+`zipEntries` reads an archive, and the browser inflates its files.
+The todo.txt file that lies least deep in the archive is taken with the files of its folder; hidden files, such as those of git, are left out.
+An import that fails, such as for lack of space, leaves nothing behind.
+
+Covers:
+
+* `req~web-version~1`
+
+Needs: impl, utest
+
+### Exchange with TaskFlow
+`dsn~taskflow-json~1`
+
+`TaskFlow` reads and writes version 1 of the JSON file that the web application TaskFlow exports.
+A folder with its parents is a project with its levels, the description is the note, an edge between two tasks is a dependency, and high, medium and low are the priorities A, B and C.
+A dropped task is a completed one with the hashtag `#dropped`; a paused one has `#paused`.
+What TaskFlow has no field for stays in the title, from where an import reads it again.
+
+Covers:
+
+* `req~web-version~1`
+
+Needs: impl, utest
+
+### Export from a browser
+`dsn~web-export~1`
+
+The buttons for the export stand in a row of their own below *Choose file*, with what the ZIP archive holds.
+*Download todo.txt* saves the todo.txt file that is shown.
+*Download all as ZIP* saves it with its notes and the other files next to it as `koppter-<date>.zip`, with the paths that the application on the desktop reads.
+`zipOf` writes the archive without compression.
 
 Covers:
 

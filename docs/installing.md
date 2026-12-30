@@ -25,11 +25,29 @@ The [web version](https://contextswitcher.github.io/koppter/app/) needs no insta
 It keeps the tasks in the storage of the browser: they are there again at the next visit in the same browser, and nowhere else.
 Clearing the data of the site deletes them.
 
-*Download file* in the settings saves the `todo.txt` file; notes and the other files next to it stay in the browser.
-*Choose file* copies a `todo.txt` file into the browser and shows it; the file itself does not change.
-The tasks that were there before are kept: an empty *todo.txt file* in the settings shows them again.
+*Download todo.txt* in the settings saves the `todo.txt` file alone.
+*Download all as ZIP* saves it with its notes and the other files next to it; unpacked into a folder, the desktop application opens them with *Choose folder*.
+*Choose file* copies a `todo.txt` file, or such a ZIP archive, into the browser and shows it; the file itself does not change.
+The tasks that were there before are kept: an empty *Name of the list in this browser* in the settings shows them again, and the name of a list shows that list.
 
 The web version has no synchronization, no shared lists and no images from the device, and it reads neither calendars by their address nor Outlook, OneNote and LaTeX documents.
+
+### Exchange with TaskFlow
+
+*Choose file* also takes the file that [TaskFlow](https://taskflow.pluto-han.workers.dev) saves with *Export workspace JSON*, and *Download for TaskFlow* saves one that TaskFlow imports.
+
+| TaskFlow | koppter |
+| --- | --- |
+| Folder in a folder | [Project](format.md) with levels, such as `+Work>Report` |
+| Description | Note |
+| Priority high, medium, low | Priority A, B, C; on the way to TaskFlow, every lower priority is low |
+| Estimate, start, due | `dur:`, `t:`, `due:` with `dueby:` |
+| Time in the calendar | `at:`, if it is on the day on which the task is due or the task has no due date |
+| Order of two tasks | `id:` and `p:` |
+| Dropped, paused | `#dropped` on a completed task, `#paused` |
+
+The begin of a due period, a time in the calendar on another day, and the icons and colors of folders are lost on the way to koppter.
+Contexts, hashtags and other tags stay in the title of the task in TaskFlow.
 
 ## Settings
 

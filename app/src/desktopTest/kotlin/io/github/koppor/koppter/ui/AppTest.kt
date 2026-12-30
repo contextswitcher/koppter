@@ -4439,21 +4439,23 @@ class AppTest {
         onNodeWithTag("open-settings").performClick()
         onNodeWithText("The files next to the todo.txt file belong to it", substring = true).assertExists()
         onNodeWithTag("settings-choose-file-note").assertTextEquals("A chosen file is opened alone.")
-        onNodeWithTag("settings-download-file").assertDoesNotExist()
+        onNodeWithTag("settings-download-0").assertDoesNotExist()
     }
 
     // [utest->dsn~web-files~1]
     @Test
     fun aPlatformThatKeepsTheFileToItselfOffersACopyAndSaysNothingAboutGit() = runComposeUiTest {
         val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
-        var copies = 0
-        setContent { App(controller, "todo.txt", chooseFile = { null }, downloadFile = { copies++ }) }
+        val copies = mutableListOf<String>()
+        setContent { App(controller, "todo.txt", chooseFile = { null }, downloads = listOf("One" to { copies += "one" }, "All" to { copies += "all" })) }
 
         onNodeWithTag("open-settings").performClick()
         onNodeWithText("git repository", substring = true).assertDoesNotExist()
         onNodeWithText("Shared lists").assertDoesNotExist()
-        onNodeWithTag("settings-download-file").performScrollTo().performClick()
-        assertEquals(1, copies)
+        onNodeWithTag("settings-browser-warning").assertExists()
+        onNodeWithTag("settings-download-0").performScrollTo().performClick()
+        onNodeWithTag("settings-download-1").performScrollTo().assertTextEquals("All").performClick()
+        assertEquals(listOf("one", "all"), copies)
     }
 
     // [utest->dsn~keyboard-shortcuts~1]

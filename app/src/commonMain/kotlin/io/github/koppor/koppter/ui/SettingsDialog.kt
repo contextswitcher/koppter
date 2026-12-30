@@ -51,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.koppor.koppter.storage.defaultCommitterEmail
 import io.github.koppor.koppter.storage.defaultCommitterName
@@ -171,8 +172,8 @@ fun SettingsDialog(
     chooseFolder: (suspend () -> String?)?,
     /** What the user has to know about a file chosen with [chooseFile]; `null` if there is nothing. */
     chooseFileNote: String?,
-    /** Saves a copy of the todo.txt file outside the application; `null` on a platform where the user reaches the file itself. */
-    downloadFile: (() -> Unit)?,
+    /** Save copies of the files outside the application, by the words of their buttons; none on a platform where the user reaches the files themselves. */
+    downloads: List<Pair<String, () -> Unit>>,
     git: GitSetupActions?,
     /** Passes the log to another application; `null` on a platform where the user reaches the log file. */
     shareLog: (() -> Unit)?,
@@ -331,7 +332,7 @@ fun SettingsDialog(
                                 value = todoFile,
                                 // A pasted address, which arrives at once, is converted; one that is typed is left alone until it is cloned.
                                 onValueChange = { todoFile = if (git != null && it.length > todoFile.length + 1) sshAddress(it) else it },
-                                label = { Text(if (git == null) "todo.txt file" else "todo.txt file or address of a git repository") },
+                                label = { Text(if (downloads.isNotEmpty()) "Name of the list in this browser" else if (git == null) "todo.txt file" else "todo.txt file or address of a git repository") },
                                 placeholder = { Text(defaultTodoFile) },
                                 supportingText = {
                                     Text(
@@ -352,6 +353,14 @@ fun SettingsDialog(
                                     style = MaterialTheme.typography.bodySmall,
                                     color = if (fileFailed) MaterialTheme.colorScheme.error else Color.Unspecified,
                                     modifier = Modifier.testTag("settings-file-message"),
+                                )
+                            }
+                            if (downloads.isNotEmpty()) {
+                                Text(
+                                    "The tasks are kept in this browser only. Clearing the data of this site deletes them: download them regularly.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.testTag("settings-browser-warning"),
                                 )
                             }
                             if (chooseFile != null || git != null) {
@@ -378,8 +387,6 @@ fun SettingsDialog(
                                             Text(title)
                                         }
                                     }
-                                    // [impl->dsn~web-files~1]
-                                    if (downloadFile != null) OutlinedButton(onClick = downloadFile, modifier = Modifier.testTag("settings-download-file")) { Text("Download file") }
                                     if (git != null) {
                                         // [impl->dsn~git-setup-dialog~1]
                                         OutlinedButton(
@@ -432,6 +439,15 @@ fun SettingsDialog(
                                     }
                                 }
                                 if (chooseFileNote != null) Text(chooseFileNote, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("settings-choose-file-note"))
+                                // [impl->dsn~web-files~1]
+                                if (downloads.isNotEmpty()) {
+                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        downloads.forEachIndexed { index, (title, download) ->
+                                            OutlinedButton(onClick = download, modifier = Modifier.testTag("settings-download-$index")) { Text(title) }
+                                        }
+                                    }
+                                    Text("The ZIP archive holds the todo.txt file with its notes and the other files next to it.", style = MaterialTheme.typography.bodySmall)
+                                }
                             }
                             // [impl->dsn~shared-lists-setting~1]
                             // [impl->dsn~web-files~1]

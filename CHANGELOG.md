@@ -10,7 +10,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 ### Added
 
 - *Edit…* in the context menu of a task opens its edit dialog, as a click on the task does.
-- koppter runs in the browser at <https://contextswitcher.github.io/koppter/app/>, without an installation. The browser keeps the tasks; *Choose file* and *Download file* in the settings take a `todo.txt` file in and out.
+- koppter runs in the browser at <https://contextswitcher.github.io/koppter/app/>, without an installation. The browser keeps the tasks; *Choose file* in the settings takes in a `todo.txt` file, a ZIP archive of it with its notes and the other files next to it, or an export of the web application TaskFlow; three buttons download the same.
 - The settings offer the colors of the web application TaskFlow, light or dark.
 
 ### Changed
