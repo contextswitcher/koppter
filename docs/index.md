@@ -6,7 +6,7 @@ koppter is a to-do list for your phone and your computer.
 It fits your tasks into the free times of your week, around your appointments, so that you see what to do next.
 It needs no account: your tasks stay in a file of your own.
 It runs on Android, Windows, Linux and macOS; [Installing](installing.md) tells how to get it.
-To try it, open the [web version](installing.md#in-the-browser).
+To try it without an installation, open the [web version](https://contextswitcher.github.io/koppter/app/); the browser keeps the tasks, see [In the browser](installing.md#in-the-browser).
 
 Behind the scenes, that file is plain text with one task per line, such as:
 

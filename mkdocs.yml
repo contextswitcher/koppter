@@ -49,6 +49,7 @@ validation:
 nav:
   - Overview: index.md
   - Installing: installing.md
+  - Web version: https://contextswitcher.github.io/koppter/app/
   - Guide:
       - views.md
       - overview.md
