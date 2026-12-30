@@ -196,6 +196,7 @@ The receipt of the van:
 ## Dates in words
 
 The description in the dialog of a task may name its dates in words instead of tags; the dialog marks these words.
+They replace the [default due date](configuration.md#defaults-for-new-tasks) of a new task, but not a date that was set in the dialog.
 `Write the report next week` is written as `Write the report t:2026-11-16 due:2026-11-22`.
 The phrases are those that [SkedPal](https://docs.skedpal.com/planning/setting-a-plan-for-a-task) reads in the title of a task; the examples are typed on Friday, November 13, 2026.
 

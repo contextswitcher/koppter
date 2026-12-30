@@ -17,6 +17,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 
 - The entry of the context menu of a task that opens the calendar of the due date is now called *Edit date…*.
 
+### Fixed
+
+- A date in words, such as `tomorrow`, replaces the default due date of a new task. Before, the words disappeared and the default stayed.
+
 ## [2026-12-28]
 
 ### Added

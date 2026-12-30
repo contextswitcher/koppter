@@ -246,6 +246,8 @@ fun EditDialog(
     var untouched by remember(base) { mutableStateOf(base.description) }
     var priority by remember(base) { mutableStateOf(base.priority) }
     var due by remember(base) { mutableStateOf(base.tag(Task.DUE).orEmpty()) }
+    /** Whether the user set the due date in the dialog; until then, that of a new task is only the default of the settings. */
+    var dueChosen by remember(base) { mutableStateOf(false) }
     var deadline by remember(base) { mutableStateOf(base.tag(Task.DEADLINE).orEmpty()) }
     var threshold by remember(base) { mutableStateOf(base.tag(Task.THRESHOLD).orEmpty()) }
     var recurrence by remember(base) { mutableStateOf(base.tag(Task.RECURRENCE).orEmpty()) }
@@ -323,7 +325,14 @@ fun EditDialog(
         .let { if (originalNote == null) it else it.withTag(Task.NOTE, if (note.text.isBlank()) null else base.tag(Task.NOTE) ?: newNoteName) }
     // [impl->dsn~edit-dates~1]
     // Words of a description that was not touched stay words: they were there when the task was written.
-    val dated = if (description.text == untouched) fields else fields.withDates(today)
+    // A day in words replaces the default due date of a new task, but not one that the user chose; a time alone leaves it.
+    val worded = if (description.text == untouched || !isNew || dueChosen || due.isBlank() || due.trim() != original.tag(Task.DUE)) null
+    else fields.withTag(Task.DUE, null).withDates(today)
+        .takeIf { it.tag(Task.DUE) != null || it.tag(Task.THRESHOLD) != fields.tag(Task.THRESHOLD) }
+        // A start given as a distance counts from the new due date.
+        ?.let { task -> Task.parseDate(task.tag(Task.DUE).orEmpty())?.let { Task.startBefore(threshold.trim(), it) }?.let { task.withTag(Task.THRESHOLD, it.toString()) } ?: task }
+    val dated = worded ?: if (description.text == untouched) fields else fields.withDates(today)
+    val shownDue = if (worded == null) due else worded.tag(Task.DUE).orEmpty()
     /** Where the words that became dates start in the description; `null` if there are none. */
     val phraseStart = dated.description.length.takeIf { dated != fields && description.text.startsWith(dated.description) }
     // [impl->dsn~edit-dependencies~1]
@@ -482,8 +491,11 @@ fun EditDialog(
                             for ((title, date) in dueChoices(today)) {
                                 FilterChip(
                                     colors = selectedChipColors(),
-                                    selected = due.trim() == date.toString(),
-                                    onClick = { due = if (due.trim() == date.toString()) "" else date.toString() },
+                                    selected = shownDue.trim() == date.toString(),
+                                    onClick = {
+                                        due = if (shownDue.trim() == date.toString()) "" else date.toString()
+                                        dueChosen = true
+                                    },
                                     label = { Text(title) },
                                     modifier = Modifier.testTag("edit-due-$date"),
                                 )
@@ -492,7 +504,7 @@ fun EditDialog(
                         // A flow row: three fields side by side on the desktop, wrapped on a phone.
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             val field = Modifier.width(165.dp)
-                            WithHelp("The day by which the task is to be done (due:).") { DateField("Due date", due, { due = it }, dueValid, field.testTag("edit-due")) }
+                            WithHelp("The day by which the task is to be done (due:).") { DateField("Due date", shownDue, { due = it; dueChosen = true }, dueValid, field.testTag("edit-due")) }
                             // [impl->dsn~due-time~1]
                             WithHelp("The time of the due date by which the task is to be done (dueby:).") {
                                 TimeField("Due time", "14:00", by, { by = it }, byValid, field.testTag("edit-by"))

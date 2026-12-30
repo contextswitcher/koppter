@@ -1795,6 +1795,28 @@ class AppTest {
         onNodeWithTag("edit-line").performScrollTo().assertTextEquals("Plan next week due:2026-11-13")
     }
 
+    // [utest->dsn~edit-dates~1]
+    @Test
+    fun aDayInWordsReplacesTheDefaultDueDateOfANewTaskButNotAChosenOne() = runComposeUiTest {
+        storage.companions.remove("koppter.yml")
+        start()
+        onNodeWithTag("new-task").performClick()
+        fun typed(text: String, line: String) {
+            onNodeWithTag("edit-description").performScrollTo().performTextReplacement(text)
+            onNodeWithTag("edit-line").performScrollTo().assertTextEquals(line)
+        }
+        typed("Water plants tomorrow @home", "(C) Water plants @home due:2026-11-13")
+        onNodeWithTag("edit-due-2026-11-13").performScrollTo().assertIsSelected()
+        typed("Water plants in 4 days", "(C) Water plants t:2026-11-16")
+        // A time names no day, and without words the default is back.
+        typed("Water plants at 3pm", "(C) Water plants due:2026-11-22 at:15:00")
+        typed("Water plants", "(C) Water plants due:2026-11-22")
+        typed("Water plants tomorrow", "(C) Water plants due:2026-11-13")
+        // The day of the default counts as well once it is chosen.
+        onNodeWithTag("edit-due-2026-11-22").performScrollTo().performClick()
+        onNodeWithTag("edit-line").performScrollTo().assertTextEquals("(C) Water plants due:2026-11-22")
+    }
+
     @Test
     fun aFieldOfOneLineKeepsItsHeightWhenTextIsTyped() = runComposeUiTest {
         start()

@@ -932,7 +932,9 @@ Needs: impl, utest
 
 `EditDialog` applies `Task.withDates` to the task that its fields give, once the description differs from that of the task: words that a task was written with stay words.
 The dialog marks the words that become dates with a background and says below the field what the mark means; the resulting line shows the tags.
-A date in a field of the dialog wins over the words.
+A date that the user set in a field of the dialog wins over the words.
+The default due date of a new task does not: a day in words, be it a due or a start date, replaces it, and the field and the shortcuts show the new date.
+A time alone leaves the default.
 
 Covers:
 
