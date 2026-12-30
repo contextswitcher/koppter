@@ -1,10 +1,10 @@
 name: Daily release
 
-# Every morning: merge experimental into main and, when CHANGELOG.md has an
-# [Unreleased] section, turn it into the CalVer release of the previous day,
-# the day the changes were made. Each release tag gets a release on GitHub with
-# its section of the changelog, the signed Android APK and the packages of the
-# desktop application.
+# Every morning, when CHANGELOG.md has an [Unreleased] section: turn it into the
+# CalVer release of the previous day, the day the changes were made, and merge
+# experimental into main. Without a release, main stays as it is.
+# Each release tag gets a release on GitHub with its section of the changelog,
+# the signed Android APK and the packages of the desktop application.
 # [impl->adr~calver-changelog~1]
 on:
   schedule:
@@ -37,36 +37,33 @@ jobs:
           repo="https://github.com/$GITHUB_REPOSITORY"
           d=$(date -u -d yesterday +%F)
 
-          if [ -z "$(git rev-list origin/main..HEAD)" ] && ! grep -q '^## \[Unreleased\]' CHANGELOG.md; then
-            echo "nothing to merge or release"; exit 0
+          if ! grep -q '^## \[Unreleased\]' CHANGELOG.md; then
+            echo "nothing to release"; exit 0
+          fi
+          if git rev-parse -q --verify "refs/tags/v$d" >/dev/null; then
+            echo "v$d is released already; the changes since wait for the next release"; exit 0
           fi
 
-          tag=
-          if grep -q '^## \[Unreleased\]' CHANGELOG.md && ! git rev-parse -q --verify "refs/tags/v$d" >/dev/null; then
-            previous=$(git tag --list 'v[0-9]*' --sort=-version:refname | head -n 1)
-            if [ -n "$previous" ]; then
-              link="$repo/compare/$previous...v$d"
-            else
-              link="$repo/releases/tag/v$d"
-            fi
-            sed -i -e "s/^## \[Unreleased\]\$/## [$d]/" \
-                   -e "s|^\[Unreleased\]: .*\$|[$d]: $link|" CHANGELOG.md
-            jbang trust add https://github.com/nbbrd/
-            jbang heylogs@nbbrd check CHANGELOG.md
-            git commit -am "Release $d"
-            git push origin HEAD:experimental
-            tag="v$d"
+          previous=$(git tag --list 'v[0-9]*' --sort=-version:refname | head -n 1)
+          if [ -n "$previous" ]; then
+            link="$repo/compare/$previous...v$d"
+          else
+            link="$repo/releases/tag/v$d"
           fi
+          sed -i -e "s/^## \[Unreleased\]\$/## [$d]/" \
+                 -e "s|^\[Unreleased\]: .*\$|[$d]: $link|" CHANGELOG.md
+          jbang trust add https://github.com/nbbrd/
+          jbang heylogs@nbbrd check CHANGELOG.md
+          git commit -am "Release $d"
+          git push origin HEAD:experimental
 
           git switch main
           # Fast-forward only: a merge commit would exist only on main and leave
           # experimental "behind" it forever.
           git merge --ff-only experimental
           git push origin main
-          if [ -n "$tag" ]; then
-            git tag "$tag" main
-            git push origin "$tag"
-          fi
+          git tag "v$d" main
+          git push origin "v$d"
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
