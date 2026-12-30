@@ -47,9 +47,10 @@ exclude_docs: |
 validation:
   anchors: warn
 nav:
-  - Overview: index.md
+  - Overview:
+      - Overview: index.md
+      - Web: https://contextswitcher.github.io/koppter/app/
   - Installing: installing.md
-  - Web version: https://contextswitcher.github.io/koppter/app/
   - Guide:
       - views.md
       - overview.md
