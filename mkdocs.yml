@@ -47,10 +47,10 @@ exclude_docs: |
 validation:
   anchors: warn
 nav:
-  - Overview:
-      - Overview: index.md
-      - Web: https://contextswitcher.github.io/koppter/app/
+  - Overview: index.md
   - Installing: installing.md
+  # One word: the entries of the top bar stand apart by a gap only.
+  - Web: https://contextswitcher.github.io/koppter/app/
   - Guide:
       - views.md
       - overview.md
