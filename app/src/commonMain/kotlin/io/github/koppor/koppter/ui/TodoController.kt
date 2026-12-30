@@ -12,6 +12,8 @@ import io.github.koppor.koppter.outlook.Outlook
 import io.github.koppor.koppter.outlook.OutlookItem
 import io.github.koppor.koppter.outlook.OutlookBridge
 import io.github.koppor.koppter.outlook.OutlookBusy
+import io.github.koppor.koppter.caldav.CalDav
+import io.github.koppor.koppter.caldav.CalDavBridge
 import io.github.koppor.koppter.outlook.OutlookCalendar
 import io.github.koppor.koppter.plan.Block
 import io.github.koppor.koppter.todotxt.Periods
@@ -198,6 +200,8 @@ class TodoController(
     val contextSwitcherTasks: ContextSwitcherTasks? = null,
     /** The name of this computer, under which koppter.yml keeps its accounts of Outlook; `null` where the platform has no Outlook. */
     val host: String? = null,
+    /** Reads and writes the calendars of a CalDAV server; `null` where the platform cannot, as in a browser. */
+    val calDav: CalDavBridge? = null,
 ) {
     var settings by mutableStateOf(settings)
         private set
@@ -742,7 +746,21 @@ class TodoController(
 
     /** The addresses of the calendars with busy times, each with the comment that names it, see [calendarAddresses]. */
     private val calendarLines: List<Pair<String, String?>>
-        get() = if (fetch == null) emptyList() else calendarAddresses(settings.calendars)
+        get() = (if (fetch == null) emptyList() else calendarAddresses(settings.calendars)) + calDavLines
+
+    /** The calendars of the CalDAV server with busy times, by address and name as [calendarLines]. */
+    // [impl->dsn~caldav-busy~1]
+    private val calDavLines: List<Pair<String, String?>>
+        get() = if (calDav == null) emptyList() else settings.calDav.calendars.filter { it.busy }.map { it.url to it.name }
+
+    /** Reads the calendar at the address: from the CalDAV server if it is one of its calendars, else as an iCalendar file. */
+    // [impl->dsn~caldav-busy~1]
+    private suspend fun readCalendar(address: String): String {
+        val bridge = calDav
+        if (bridge == null || calDavLines.none { it.first == address }) return checkNotNull(fetch)(address)
+        // ponytail: the past year, for the calendar views; a query per shown week when somebody looks further back.
+        return withContext(Dispatchers.Default) { bridge.events(settings.calDav, address, today().minus(DatePeriod(years = 1))) }
+    }
 
     private val calendarAddresses: List<String> get() = calendarLines.map { it.first }
 
@@ -775,12 +793,12 @@ class TodoController(
      */
     // [impl->dsn~calendar-events~1]
     suspend fun refreshCalendarEvents(reload: Boolean) {
-        val fetch = fetch ?: return
+        if (fetch == null && calDav == null) return
         val (from, to) = shownDays ?: return
         val result = mutableListOf<CalendarEvent>()
         for (address in calendarAddresses.filter(::showsCalendar)) {
             val text = calendarTexts[address].takeUnless { reload } ?: try {
-                fetch(address).also { calendarTexts[address] = it }
+                readCalendar(address).also { calendarTexts[address] = it }
             } catch (e: Exception) {
                 // The message of the exception may name the address, which is a secret.
                 log("Calendar of ${hostOf(address)} was not read: ${e::class.simpleName}", null)
@@ -1297,11 +1315,10 @@ class TodoController(
         val problems = mutableListOf<String>()
         // [impl->dsn~sideline~1]
         val sideline = settings.sideline.lines().map(String::trim).filter(String::isNotEmpty)
-        val fetch = fetch
         if (calendars != null && fetch != null) updateSettings(this.settings.copy(calendars = calendars.trim()))
-        if (fetch != null) for ((address, _) in calendarAddresses(calendars.orEmpty())) {
+        for ((address, _) in (if (fetch == null) emptyList() else calendarAddresses(calendars.orEmpty())) + calDavLines) {
             try {
-                val text = fetch(address)
+                val text = readCalendar(address)
                 // The calendar views show what was planned with.
                 calendarTexts[address] = text
                 busyTimes(text, today(), today().plus(DatePeriod(years = 1)), TimeZone.currentSystemDefault(), sideline, sidelinedEvents)
@@ -1343,9 +1360,10 @@ class TodoController(
         }
         // [impl->dsn~outlook-mirror~1]
         OutlookCalendar.busyTimes(mirroredAppointments().filter { it.start.date >= today() }, sideline).forEach { (date, spans) -> busy[date] = busy[date].orEmpty() + spans }
-        val result = plan(settings, busy, problems) ?: return null
+        val planned = plan(settings, busy, problems) ?: return null
         // [impl->dsn~busy-plan~1]
         if (!planMember.isNullOrBlank()) updateAbsences()
+        val result = writeToCalDav(planned)
         // [impl->dsn~outlook-blocks~1]
         val weeks = this.settings.outlookWeeks
         if (bridge == null || weeks == 0) return result
@@ -1360,7 +1378,24 @@ class TodoController(
         }
     }
 
-    /** The blocks of the last plan of this run of the application, for the calendar of Outlook. */
+    /** Writes the blocks of the last plan to the calendar of the CalDAV server that takes it, if there is one, and adds to the result what changed or failed. */
+    // [impl->dsn~caldav-blocks~1]
+    private suspend fun writeToCalDav(result: PlanResult): PlanResult {
+        val bridge = calDav ?: return result
+        val calendar = settings.calDav.planCalendar ?: return result
+        val minute = minuteOfDay()
+        val window = OutlookCalendar.window(LocalDateTime(today(), LocalTime(minute / 60, minute % 60)), CalDav.WEEKS)
+        return try {
+            val change = withContext(Dispatchers.Default) { bridge.syncBlocks(settings.calDav, calendar.url, window, CalDav.blocks(plannedBlocks, window)) }
+            result.copy(summary = "${result.summary} ${calendar.name}: $change.")
+        } catch (e: Exception) {
+            // The cause may name the address of the calendar, and a log is passed on.
+            log("The plan was not written to the calendar of ${hostOf(calendar.url)}: ${e::class.simpleName}", null)
+            result.copy(problems = result.problems + "The plan was not written to the calendar ${calendar.name}: ${e.message ?: e}")
+        }
+    }
+
+    /** The blocks of the last plan of this run of the application, for the calendars that take the plan. */
     private var plannedBlocks: List<Block> = emptyList()
 
     /** What the last plan left out, by the names of the plan as the blocks are, with the barriers. */

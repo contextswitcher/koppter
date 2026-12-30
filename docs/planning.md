@@ -166,7 +166,7 @@ Nothing is planned into the times of their events; events of whole days, cancele
 
 Such an address lets everyone who has it read the calendar.
 It is therefore kept in the settings of the device and not in `koppter.yml`; each device needs it entered once.
-The application only reads the calendars and writes nothing to them.
+koppter only reads the calendars at such addresses and writes nothing to them.
 
 *Week* and *Today* show the events of these calendars with a bar on their left.
 A click on an event, or a click with the right mouse button, opens a menu:
@@ -175,6 +175,29 @@ A click on an event, or a click with the right mouse button, opens a menu:
   The event is kept by its UID in `calendar-sideline.txt` next to the `todo.txt` file ([decision 0059](decisions/0059-file-for-the-events-on-the-sideline.md)); *Take this event off the sideline* removes it.
 * *Sideline everything titled "…"* adds the title of the event to *Sideline* in the plan dialog, so that every event and appointment whose title contains it is on the sideline.
   For an entry that a word puts on the sideline, the item removes that word instead.
+
+### Calendars of a CalDAV server
+
+A calendar of Nextcloud, Radicale, Fastmail, iCloud or another CalDAV server needs no public address, and it can take the plan ([decision 0076](decisions/0076-calendars-of-a-caldav-server-through-okhttp.md)).
+On the desktop and on Android:
+
+1. In *Settings → Integrations → CalDAV*, enter the address of the server, the username and the password.
+   Many servers offer a password for one application, which iCloud requires.
+2. Click *Find calendars*.
+3. Choose *Busy times* for each calendar whose events keep their time free, and *Takes the plan* for at most one.
+4. Click *Save*.
+
+Each plan writes the blocks of the next three weeks to the calendar that takes the plan and replaces those that it wrote before; it changes no other event.
+The blocks are tentative and confidential, so that whoever shares the calendar sees the time as taken and not the task, if the server respects that.
+A calendar for the plan alone, created on the server, keeps the blocks apart from the appointments.
+*Remove koppter's blocks* deletes them again.
+
+![Calendars of a CalDAV server in the settings](screenshots/settings-caldav.png)
+
+The password is kept unencrypted in the settings of the device and is not synchronized; each device needs it entered once.
+An address has to start with `https://`.
+Google and Microsoft do not take a password: use the address of the calendar or [Outlook](outlook.md#calendar) for them.
+The web version has no CalDAV.
 
 ### Calendar of Outlook
 
@@ -207,4 +230,6 @@ On Windows, planning also works with the main calendar of an account of Outlook:
   The events carry the same id in every export, and the application leaves its own events out when it reads a calendar they were imported into.
 * The events of the calendars are not shown in the agenda and the week: only their times are read, when planning.
   A task is not coupled to an event either.
+* From a CalDAV server, the calendar views show events of the past year and later ones, and events moved on another device appear after the next plan or restart.
+* CalDAV has been tried with Radicale, not with the other servers named here; a server that accepts HTTP Digest only does not work.
 * Reading calendars and the import of `calendar.ics` have been tried with files written for the tests, not with the calendars of Outlook or Google.

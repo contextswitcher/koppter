@@ -992,6 +992,7 @@ controller::search,
                 override suspend fun count(calendar: String) = controller.countOutlookBlocks(calendar)
                 override suspend fun clear(calendar: String) = controller.clearOutlookBlocks(calendar)
             },
+            calDav = controller.calDav,
             onDismiss = { showSettings = false },
         )
     }

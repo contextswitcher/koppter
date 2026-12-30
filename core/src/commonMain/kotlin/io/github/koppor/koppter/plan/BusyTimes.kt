@@ -76,12 +76,12 @@ fun calendarName(ics: String): String? =
         ?.substringAfter(':')?.replace(Regex("\\\\(.)"), "$1")?.trim()?.takeIf(String::isNotEmpty)
 
 /** The lines of an iCalendar file, where a line that starts with a blank continues the line before it. */
-private fun unfolded(ics: String): List<String> = ics.replace("\r\n", "\n").replace(Regex("\n[ \t]"), "").lines()
+internal fun unfolded(ics: String): List<String> = ics.replace("\r\n", "\n").replace(Regex("\n[ \t]"), "").lines()
 
 private val DATE_TIME = Regex("^(\\d{4})(\\d{2})(\\d{2})T(\\d{2})(\\d{2})(\\d{2})(Z?)$")
 
 /** The local date and time in [zone] of a value such as `20261116T090000`, with `Z` for UTC or the zone that the parameters name. */
-private fun dateTime(parameters: String, value: String, zone: TimeZone): LocalDateTime? {
+internal fun dateTime(parameters: String, value: String, zone: TimeZone): LocalDateTime? {
     val (year, month, day, hour, minute, _, utc) = DATE_TIME.matchEntire(value.trim())?.destructured ?: return null
     val local = try {
         LocalDateTime(year.toInt(), month.toInt(), day.toInt(), hour.toInt(), minute.toInt())
@@ -111,7 +111,7 @@ fun sidelined(title: String, sideline: List<String>): Boolean = sideline.any { i
 private fun addEvent(event: Map<String, Pair<String, String>>, from: LocalDate, to: LocalDate, zone: TimeZone, result: MutableList<IcsEvent>) {
     fun value(name: String) = event[name]?.second?.trim()
     if (value("STATUS") == "CANCELLED" || value("TRANSP") == "TRANSPARENT" || value("X-MICROSOFT-CDO-BUSYSTATUS") == "FREE") return
-    if (value("UID").orEmpty().endsWith("@koppter")) return
+    if (value("UID").orEmpty().endsWith(Ics.UID_SUFFIX)) return
     val start = event["DTSTART"]?.let { dateTime(it.first, it.second, zone) } ?: return
     val minutes = event["DTEND"]?.let { dateTime(it.first, it.second, zone) }?.let { end ->
         start.date.daysUntil(end.date) * MINUTES_PER_DAY + end.time.toSecondOfDay() / 60 - start.time.toSecondOfDay() / 60

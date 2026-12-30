@@ -92,8 +92,8 @@ The answers to the questions on the product pages are left out, as these pages s
 
 | Aspect | SkedPal, according to its pages | koppter |
 | --- | --- | --- |
-| Calendars read | Accounts of Google, Office 365 and iCloud; subscribed calendars are not supported | Calendars published as iCalendar files, by their address; on Windows, the main calendar of the classic Outlook |
-| Plan written | Into a calendar named SkedPal of the account, or into a chosen one; with or without titles, as free or busy | `calendar.ics` for import; on Windows, into the calendar of Outlook as private and tentative appointments; into no other calendar |
+| Calendars read | Accounts of Google, Office 365 and iCloud; subscribed calendars are not supported | Calendars published as iCalendar files, by their address; the calendars of a CalDAV server; on Windows, the main calendar of the classic Outlook |
+| Plan written | Into a calendar named SkedPal of the account, or into a chosen one; with or without titles, as free or busy | `calendar.ics` for import; on Windows, into the calendar of Outlook as private and tentative appointments; into a calendar of a CalDAV server |
 | Events left out of the busy times | *Sideline* per event; free events and those of whole days | The sideline per event, per word of the title, or as a category in Outlook; free, canceled and whole-day events |
 | Events | Created in the application; added to the outline as a task | Not created: a task with `at:` has its time; an event is not coupled to a task |
 | Views | Day, week, month and a number of days; views kept under a name; colors by task, by zone, or by slack | *Today*, *Week*, *Agenda* for seven days and *Family*; no month; appointments of Outlook in the colors of their categories |
@@ -224,7 +224,7 @@ The comparison follows its README and the pages of its documentation in the repo
 | Times of the week | One work day with a start, an end and a lunch break | Time maps with four kinds of times, per project, context or task |
 | Deadline | A day by which a task is finished, marked on the schedule; the schedule does not plan towards it | `deadline:` next to `due:`, read by the plan and by the state icon |
 | Recurrence | Daily, weekly, monthly or yearly, or after completion; dates skipped; a pause; the tasks below it as a template | `rec:` after completion; `ice_recur.txt` by the calendar; a schedule pauses while its line is a comment |
-| Calendar | Events from iCalendar addresses, Google Calendar and CalDAV; the to-dos of CalDAV as tasks, in both directions if wanted | Calendars published as iCalendar files and the calendar of Outlook; writes the plan to `calendar.ics` and into Outlook |
+| Calendar | Events from iCalendar addresses, Google Calendar and CalDAV; the to-dos of CalDAV as tasks, in both directions if wanted | Calendars published as iCalendar files, those of a CalDAV server and the calendar of Outlook; writes the plan to `calendar.ics`, CalDAV and Outlook |
 | Time spent | Tracked per task and per day; time sheets, work summaries and work logs sent to Jira, GitLab, OpenProject or Redmine | `spent:` per task, and `timelog.txt` with a line per stretch of work |
 | Focus | Pomodoro, Flowtime and countdown sessions, a break reminder, a reminder when idle, and a small window with the running task on the desktop | *Start* and *Stop*, *Away*, and a bar above every view |
 | Issue trackers | Jira, GitHub, GitLab, Gitea, OpenProject, Linear, ClickUp, Redmine, Trello, Nextcloud Deck and Azure DevOps import the issues assigned to the user | None; tags lead to a task of ContextSwitcher, an item of Outlook and a page of OneNote |
@@ -261,7 +261,7 @@ The comparison follows its pages on Pro, on its applications and its help of Dec
 | Search | Smart Lists: saved searches with operators such as `due:`, `dueWithin:`, `tag:`, `location:` and `timeEstimate:`, joined by `AND`, `OR`, `NOT` and parentheses | A text, and a panel for priorities, projects, contexts and hashtags; filter expressions with dates and negation define the board columns; none has a name |
 | Reminders | By mail, text message and instant message, on the desktop, and on the phone with Pro; at a place on the phone | None |
 | Sharing | Lists shared with two others, with any number with Pro; tasks given to others | None; the git repository serves the devices of one person |
-| Calendar | Tasks as an iCalendar feed, which Google Calendar shows read-only | Reads calendars published as iCalendar files and the calendar of Outlook; writes the plan to `calendar.ics` and into Outlook |
+| Calendar | Tasks as an iCalendar feed, which Google Calendar shows read-only | Reads calendars published as iCalendar files, those of a CalDAV server and the calendar of Outlook; writes the plan to `calendar.ics`, CalDAV and Outlook |
 | Planning | None found on its pages | *Plan* gives each task times by priority, due date, duration, time map, limits, barrier and dependencies |
 | Completed tasks | Archived; those of the last seven days are kept, all with Pro | In the file for a week, then in `done.txt` |
 | Undo | A changed priority, from the status message | The completion of a task, for ten seconds; in a git repository, the history holds each change |
@@ -317,7 +317,7 @@ The comparison follows its README and its source code of December 2026: the colu
 | Priorities | High, medium, low and none | The letters `A` to `Z` of todo.txt |
 | Dependencies | Shown as rails beside the list and as a graph, in which tasks are linked; a cycle is detected; a list shows the tasks that are ready and what follows them | `id:` and `p:`, chosen in the edit dialog and read by the plan; the filter shows [only the next action of each project](getting-things-done.md); no graph |
 | Planning | By hand: a task is dragged onto the hours of a day; when it then overlaps tasks that depend on it, TaskFlow offers to move these | *Plan* gives each task times by priority, due date, duration, time map, limits, barrier and dependencies |
-| Calendar | Month, week and year with its own tasks; no calendar of another application found | Reads calendars published as iCalendar files and the calendar of Outlook; writes the plan to `calendar.ics` and into Outlook |
+| Calendar | Month, week and year with its own tasks; no calendar of another application found | Reads calendars published as iCalendar files, those of a CalDAV server and the calendar of Outlook; writes the plan to `calendar.ics`, CalDAV and Outlook |
 | Recurrence | Named in the README and offered by the server; not found in the source code of the current web interface | `rec:` after completion, `ice_recur.txt` by the calendar |
 | Reminders | Messages in a Discord channel | Notifications on Android and on a watch when a block starts |
 | Sharing | Projects with invited members, named in the README and offered by the server; not found in the source code of the current web interface | [Shared lists](synchronization.md) as git repositories |
@@ -345,7 +345,7 @@ Each line states what the linked page says; none of them except SkedPal has been
 | [Super Productivity](https://github.com/super-productivity/super-productivity) | Its own store on the device; MIT; see [above](#super-productivity) | Semi-automatic: today's tasks are chosen by hand and flow in the order of the list into the free time of the work hours | iCalendar addresses, Google Calendar and CalDAV, read |
 | [TaskFlow](https://github.com/pluto-han/TaskFlow) | Its own database on a server, or the storage of the browser; MIT; see [above](#taskflow) | By hand: a task is dragged onto the hours of a day; tasks that depend on it are moved on request | Its own |
 | [Taskline](https://alternativeto.net/software/taskline/about/) for Windows, according to AlternativeTo; commercial | The tasks of Outlook | Automatic | The calendar of Outlook |
-| koppter | The `todo.txt` file | Automatic, from priority, duration, time maps, barriers, limits and dependencies | Reads calendars published as iCalendar files and the calendar of Outlook; writes the plan to `calendar.txt` and `calendar.ics` and, on Windows, into the calendar of Outlook |
+| koppter | The `todo.txt` file | Automatic, from priority, duration, time maps, barriers, limits and dependencies | Reads calendars published as iCalendar files, those of a CalDAV server and the calendar of Outlook; writes the plan to `calendar.txt` and `calendar.ics` and into a calendar of a CalDAV server or, on Windows, of Outlook |
 
 [Timefold](https://timefold.ai) is not an application for tasks but a constraint solver, with an open source edition, for timetables and routes.
 The planner of koppter is a greedy one: it gives each task in the order of the list the earliest free times, and plans again with a task at the front that would otherwise be done after its due date.

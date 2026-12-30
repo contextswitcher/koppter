@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import io.github.koppor.koppter.caldav.HttpCalDav
 import io.github.koppor.koppter.plan.fetchCalendar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -214,6 +215,7 @@ fun main(args: Array<String>) {
         // The message is passed without arguments, so that tinylog does not read braces in it as placeholders.
         log = { message, cause -> if (cause == null) Logger.error(message as Any) else Logger.error(cause, message) },
         outlook = AnchorHubOutlook.installed(),
+        calDav = HttpCalDav(),
         // [impl->dsn~onenote-backlinks~1]
         oneNoteBacklinks = AnchorHubOneNote.installed()?.let { anchorHub -> anchorHub::sync },
         // [impl->dsn~latex-todos~1]

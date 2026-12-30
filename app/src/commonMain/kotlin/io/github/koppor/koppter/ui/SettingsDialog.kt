@@ -1,10 +1,7 @@
 package io.github.koppor.koppter.ui
 
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.foundation.text.KeyboardOptions
-import io.github.koppor.koppter.plan.Family
-import io.github.koppor.koppter.plan.MemberCalendar
-import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -14,56 +11,72 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryScrollableTabRow
-import androidx.compose.material3.Tab
-import androidx.compose.material3.Surface
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.Clipboard
-import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.platform.UriHandler
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.Clipboard
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import io.github.koppor.koppter.storage.defaultCommitterEmail
-import io.github.koppor.koppter.storage.defaultCommitterName
+import io.github.koppor.koppter.caldav.CalDav
+import io.github.koppor.koppter.caldav.CalDavBridge
+import io.github.koppor.koppter.caldav.CalDavSetup
+import io.github.koppor.koppter.outlook.OutlookCalendar
+import io.github.koppor.koppter.plan.Family
+import io.github.koppor.koppter.plan.MemberCalendar
 import io.github.koppor.koppter.storage.Appearance
 import io.github.koppor.koppter.storage.ColorTheme
 import io.github.koppor.koppter.storage.ConfigFile
-import io.github.koppor.koppter.todotxt.PriorityNames
 import io.github.koppor.koppter.storage.Settings
 import io.github.koppor.koppter.storage.SharedLists
-import kotlinx.coroutines.launch
-import io.github.koppor.koppter.outlook.OutlookCalendar
+import io.github.koppor.koppter.storage.defaultCommitterEmail
+import io.github.koppor.koppter.storage.defaultCommitterName
+import io.github.koppor.koppter.todotxt.PriorityNames
 import io.github.koppor.koppter.todotxt.ShareAction
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The message of a failure, followed by its causes where they say something else:
@@ -210,6 +223,8 @@ fun SettingsDialog(
     onDismiss: () -> Unit,
     /** Counts and deletes the blocks of koppter in the calendar of Outlook of an account; `null` where Outlook is not reached. */
     outlookBlocks: OutlookBlockActions? = null,
+    /** Reaches the CalDAV server of the settings; `null` where the platform cannot. */
+    calDav: CalDavBridge? = null,
     /** The name of this computer, which names its copy of the appointments of Outlook. */
     host: String? = null,
     /** Whether the device opens the TODOs of LaTeX documents, with the program that the settings name. */
@@ -264,12 +279,13 @@ fun SettingsDialog(
     var outlookBusyCalendars by remember { mutableStateOf(settings.outlookBusyCalendars) }
     var latexEditor by remember { mutableStateOf(settings.latexEditor) }
     var outlookWeeks by remember { mutableStateOf(settings.outlookWeeks.toString()) }
+    var calDavSetup by remember { mutableStateOf(settings.calDav) }
     var outlookMirror by remember { mutableStateOf(settings.outlookMirror) }
     val outlookWeeksValue = outlookWeeks.trim().toIntOrNull()?.takeIf { it >= 0 }
     var cloning by remember { mutableStateOf(false) }
     var fileMessage by remember { mutableStateOf("") }
     var fileFailed by remember { mutableStateOf(false) }
-    val tabs = listOfNotNull("File", "Tasks", "Colors", "Integrations".takeIf { outlookBlocks != null || syncsContextSwitcher || opensLatex }, "Device".takeIf { homeScreen != null })
+    val tabs = listOfNotNull("File", "Tasks", "Colors", "Integrations".takeIf { outlookBlocks != null || calDav != null || syncsContextSwitcher || opensLatex }, "Device".takeIf { homeScreen != null })
     var tab by remember { mutableStateOf(0) }
     // A tab starts at its top, not at the position of the tab before.
     val scroll = remember(tab) { ScrollState(0) }
@@ -285,7 +301,7 @@ fun SettingsDialog(
         fileMessage = "$shown: ${failureText(e)}" + if (ownKey) "\nIs the public SSH key of this device, shown below, registered with the server?" else ""
     }
 
-    val state = listOf(todoFile, sharedLists, calendarsOfMembers.toMap(), writeDates, contextSwitcherSync, topCount, columns, actions, priorities, links, contexts, newTaskDefaults, committerName, committerEmail, outlookCalendar, outlookBusyCalendars, outlookWeeks, outlookMirror, latexEditor, home)
+    val state = listOf(todoFile, sharedLists, calendarsOfMembers.toMap(), writeDates, contextSwitcherSync, topCount, columns, actions, priorities, links, contexts, newTaskDefaults, committerName, committerEmail, outlookCalendar, outlookBusyCalendars, outlookWeeks, outlookMirror, latexEditor, home, calDavSetup)
     val initial = remember { state }
 
     GuardedDialog(changed = state != initial, onDismiss = onDismiss) {
@@ -299,7 +315,7 @@ fun SettingsDialog(
                             todoFile = file, sharedLists = sharedLists.trim(), memberCalendars = if (memberCalendars == null) settings.memberCalendars else memberCalendarsText(), planMember = if (planMember == null) settings.planMember else planOf, writeDates = writeDates, topCount = topCountValue ?: settings.topCount,
                             committerName = committerName.trim(), committerEmail = committerEmail.trim(),
                             outlookCalendar = outlookCalendar.trim(), outlookBusyCalendars = outlookBusyCalendars.trim(), outlookWeeks = outlookWeeksValue ?: settings.outlookWeeks, outlookMirror = outlookMirror, latexEditor = latexEditor.trim(),
-                            contextSwitcherSync = contextSwitcherSync,
+                            contextSwitcherSync = contextSwitcherSync, calDav = calDavSetup.copy(server = calDavSetup.server.trim(), user = calDavSetup.user.trim()),
                         ),
                         columns?.trim(),
                         actions?.trim(),
@@ -648,8 +664,12 @@ fun SettingsDialog(
                                         )
                                     }
                                 }
-                                OutlookClearButton(outlookBlocks, outlookCalendar)
+                                ClearBlocksButton(
+                                    "Outlook", outlookCalendar.trim().ifEmpty { "the default account" }, "They go to the deleted items of Outlook",
+                                    "settings-outlook", { outlookBlocks.count(outlookCalendar) }, { outlookBlocks.clear(outlookCalendar) },
+                                )
                                 }
+                            if (calDav != null) CalDavSection(calDav, calDavSetup) { calDavSetup = it }
                             if (syncsContextSwitcher) {
                                 // [impl->dsn~contextswitcher-sync~1]
                                 Text("ContextSwitcher", style = MaterialTheme.typography.titleMedium)
@@ -972,24 +992,119 @@ interface OutlookBlockActions {
 }
 
 /**
- * Deletes the blocks of koppter from the calendar of Outlook after the user confirmed their number.
- * Which appointments are koppter's is decided by AnchorHub, by marks that only it sets.
+ * The account on a CalDAV server and, once its calendars were found, what each of them is used for.
+ * Other fields for the server or the user forget the calendars, as the password would otherwise go to the server of before.
  */
-// [impl->dsn~outlook-clear~1]
+// [impl->dsn~caldav-setup~1]
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun OutlookClearButton(actions: OutlookBlockActions, calendar: String) {
+private fun CalDavSection(bridge: CalDavBridge, setup: CalDavSetup, onChange: (CalDavSetup) -> Unit) {
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf("") }
-    var confirm by remember { mutableStateOf<Int?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    var searching by remember { mutableStateOf(false) }
+    Text("CalDAV", style = MaterialTheme.typography.titleMedium)
+    Text(
+        "Sign in, find the calendars, and choose which ones block time and which one takes the plan.",
+        style = MaterialTheme.typography.bodySmall,
+    )
+    CommitterField(
+        "Address of the server", setup.server, { onChange(setup.copy(server = it, calendars = emptyList())) }, "https://cloud.example.org", "settings-caldav-server",
+        "Such as Nextcloud, Radicale, Fastmail or iCloud (https://caldav.icloud.com). Google and Microsoft do not take a password here.",
+        enabled = !searching,
+    )
+    CommitterField("Username", setup.user, { onChange(setup.copy(user = it, calendars = emptyList())) }, "Empty", "settings-caldav-user", "", enabled = !searching)
+    CommitterField(
+        "Password", setup.password, { onChange(setup.copy(password = it)) }, "Empty", "settings-caldav-password",
+        "Best a password for this application alone, which many servers offer. It is kept unencrypted in the settings of this device and is not synchronized.",
+        secret = true, enabled = !searching,
+    )
+    FilledTonalButton(
+        onClick = {
+            searching = true
+            failed = false
+            message = "Searching"
+            scope.launch {
+                try {
+                    val found = withContext(Dispatchers.Default) { bridge.calendars(setup) }
+                    // The use that a calendar has stays.
+                    onChange(setup.copy(calendars = found.map { new -> setup.calendars.firstOrNull { it.url == new.url }?.copy(name = new.name) ?: new }))
+                    message = if (found.isEmpty()) "The account has no calendar for events." else "Found ${found.size}. Choose what each calendar is for, then Save."
+                } catch (e: Exception) {
+                    failed = true
+                    message = "Not found: ${e.message ?: e}"
+                }
+                searching = false
+            }
+        },
+        enabled = !searching && setup.server.isNotBlank() && setup.user.isNotBlank(),
+        modifier = Modifier.testTag("settings-caldav-find"),
+    ) { Text("Find calendars") }
+    if (message.isNotEmpty()) {
+        Text(
+            message, style = MaterialTheme.typography.bodySmall, color = if (failed) MaterialTheme.colorScheme.error else Color.Unspecified,
+            modifier = Modifier.testTag("settings-caldav-message"),
+        )
+    }
+    if (setup.calendars.isEmpty()) return
+    Text(
+        "Busy times: nothing is planned into the events, and Today and Week show them.\n" +
+            "Takes the plan: for one calendar only. Each plan writes its blocks of ${CalDav.WEEKS} weeks there and replaces those it wrote before; other events are not touched.",
+        style = MaterialTheme.typography.bodySmall,
+    )
+    setup.calendars.forEachIndexed { index, calendar ->
+        Column {
+            Text(calendar.name, style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(
+                    selected = calendar.busy,
+                    onClick = { onChange(setup.copy(calendars = setup.calendars.map { if (it == calendar) it.copy(busy = !it.busy) else it })) },
+                    label = { Text("Busy times") },
+                    leadingIcon = if (calendar.busy) ({ Icon(Icons.Default.Check, contentDescription = null, Modifier.size(18.dp)) }) else null,
+                    modifier = Modifier.testTag("settings-caldav-busy-$index"),
+                )
+                FilterChip(
+                    selected = calendar.plan,
+                    // One calendar takes the plan: choosing another one takes it from the first.
+                    onClick = { onChange(setup.copy(calendars = setup.calendars.map { it.copy(plan = it.url == calendar.url && !calendar.plan) })) },
+                    label = { Text("Takes the plan") },
+                    leadingIcon = if (calendar.plan) ({ Icon(Icons.Default.Check, contentDescription = null, Modifier.size(18.dp)) }) else null,
+                    modifier = Modifier.testTag("settings-caldav-plan-$index"),
+                )
+            }
+        }
+    }
+    // [impl->dsn~caldav-clear~1]
+    setup.planCalendar?.let { calendar ->
+        ClearBlocksButton(
+            calendar.name, calendar.name, "They are deleted on the server", "settings-caldav",
+            { withContext(Dispatchers.Default) { bridge.countBlocks(setup, calendar.url) } }, { withContext(Dispatchers.Default) { bridge.clearBlocks(setup, calendar.url) } },
+        )
+    }
+}
+
+/**
+ * Deletes the blocks of koppter from a calendar of [service] after the user confirmed their number.
+ * Which appointments are koppter's is decided by [count] and [clear]: AnchorHub knows them by marks that only it sets, CalDAV by their UID.
+ */
+// [impl->dsn~outlook-clear~1]
+// [impl->dsn~caldav-clear~1]
+@Composable
+private fun ClearBlocksButton(service: String, name: String, afterwards: String, tag: String, count: suspend () -> Int, clear: suspend () -> Int) {
+    val scope = rememberCoroutineScope()
+    var message by remember(name) { mutableStateOf("") }
+    var failed by remember { mutableStateOf(false) }
+    var confirm by remember(name) { mutableStateOf<Int?>(null) }
     var busy by remember { mutableStateOf(false) }
-    val name = calendar.trim().ifEmpty { "the default account" }
     fun run(action: suspend () -> Unit) {
         busy = true
+        failed = false
         scope.launch {
             try {
                 action()
             } catch (e: Exception) {
-                message = "Outlook did not answer: ${e.message ?: e}"
+                failed = true
+                message = "$service did not answer: ${e.message ?: e}"
             }
             busy = false
         }
@@ -998,27 +1113,30 @@ private fun OutlookClearButton(actions: OutlookBlockActions, calendar: String) {
         onClick = {
             message = ""
             run {
-                val count = actions.count(calendar)
-                if (count == 0) message = "There are no blocks of koppter in the calendar of $name." else confirm = count
+                val number = count()
+                if (number == 0) message = "There are no blocks of koppter in the calendar of $name." else confirm = number
             }
         },
         enabled = !busy,
-        modifier = Modifier.testTag("settings-outlook-clear"),
-    ) { Text("Remove koppter's blocks from Outlook") }
-    if (message.isNotEmpty()) Text(message, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("settings-outlook-message"))
-    confirm?.let { count ->
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+        modifier = Modifier.testTag("$tag-clear"),
+    ) { Text("Remove koppter's blocks from $service") }
+    if (message.isNotEmpty()) {
+        Text(message, style = MaterialTheme.typography.bodySmall, color = if (failed) MaterialTheme.colorScheme.error else Color.Unspecified, modifier = Modifier.testTag("$tag-clear-message"))
+    }
+    confirm?.let { number ->
         AlertDialog(
             properties = dialogProperties(),
             onDismissRequest = { confirm = null },
-            title = { Text("Remove $count blocks?") },
-            text = { Text("The calendar of $name has $count appointments that koppter wrote. They go to the deleted items of Outlook; other appointments are not touched.") },
+            title = { Text("Remove $number blocks?") },
+            text = { Text("The calendar of $name has $number appointments that koppter wrote. $afterwards; other appointments are not touched.") },
             confirmButton = {
                 Button(
                     onClick = {
                         confirm = null
-                        run { message = "Removed ${actions.clear(calendar)} blocks from the calendar of $name." }
+                        run { message = "Removed ${clear()} blocks from the calendar of $name." }
                     },
-                    modifier = Modifier.testTag("settings-outlook-clear-confirm"),
+                    modifier = Modifier.testTag("$tag-clear-confirm"),
                 ) { Text("Remove") }
             },
             dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancel") } },
@@ -1035,6 +1153,8 @@ private fun CommitterField(
     default: String,
     tag: String,
     help: String = "Empty: that of the git configuration, otherwise the value in gray.",
+    secret: Boolean = false,
+    enabled: Boolean = true,
 ) {
     Column {
         // The title stands above the field: as a label in it, it would hide the default until the field has the focus.
@@ -1043,7 +1163,10 @@ private fun CommitterField(
             value = value,
             onValueChange = onChange,
             placeholder = { Text(default, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) },
-            supportingText = { Text(help) },
+            supportingText = help.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
+            visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
+            keyboardOptions = if (secret) KeyboardOptions(keyboardType = KeyboardType.Password) else KeyboardOptions.Default,
+            enabled = enabled,
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag(tag),
         )

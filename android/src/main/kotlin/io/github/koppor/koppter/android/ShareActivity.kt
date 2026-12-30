@@ -18,6 +18,7 @@ import android.os.Bundle
 import android.widget.Toast
 import io.github.koppor.koppter.storage.Settings
 import io.github.koppor.koppter.storage.SharedLists
+import io.github.koppor.koppter.caldav.HttpCalDav
 import io.github.koppor.koppter.plan.fetchCalendar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -154,6 +155,7 @@ internal fun Context.todoController(gitSetup: GitSetup): TodoController {
         today = { java.time.LocalDate.now().let { LocalDate(it.year, it.monthValue, it.dayOfMonth) } },
         minuteOfDay = { java.time.LocalTime.now().toSecondOfDay() / 60 },
         fetch = { address -> withContext(Dispatchers.IO) { fetchCalendar(address) } },
+        calDav = HttpCalDav(),
         // [impl->dsn~failure-log~1]
         // The message is passed without arguments, so that tinylog does not read braces in it as placeholders.
         log = { message, cause -> if (cause == null) Logger.error(message as Any) else Logger.error(cause, message) },

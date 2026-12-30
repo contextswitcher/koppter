@@ -97,6 +97,10 @@ import io.github.koppor.koppter.outlook.Outlook
 import io.github.koppor.koppter.outlook.OutlookItem
 import io.github.koppor.koppter.outlook.BusyStatus
 import io.github.koppor.koppter.outlook.OutlookBlock
+import io.github.koppor.koppter.caldav.CalDavBlock
+import io.github.koppor.koppter.caldav.CalDavBridge
+import io.github.koppor.koppter.caldav.CalDavCalendar
+import io.github.koppor.koppter.caldav.CalDavSetup
 import io.github.koppor.koppter.outlook.OutlookBridge
 import io.github.koppor.koppter.outlook.OutlookBusy
 import io.github.koppor.koppter.outlook.OutlookCalendar
@@ -142,6 +146,23 @@ private class MemoryStorage(var text: String) : TodoStorage, CompanionFiles {
 }
 
 /** Outlook as AnchorHub would show it, with what was asked of it. */
+/** A CalDAV server with two calendars, of which one has a busy fortnight. */
+private class FakeCalDav(var fails: Boolean = false) : CalDavBridge {
+    var synced: Triple<String, ClosedRange<LocalDateTime>, List<CalDavBlock>>? = null
+    var cleared = 0
+    override fun calendars(setup: CalDavSetup) =
+        if (fails) error("cloud.example.org does not accept the username and the password") else listOf(CalDavCalendar("https://cloud.example.org/work/", "Work"), CalDavCalendar("https://cloud.example.org/plan/", "Plan"))
+    override fun events(setup: CalDavSetup, url: String, from: LocalDate) =
+        if (fails) error("no answer") else "BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:trip\nDTSTART:20261112T000000\nDTEND:20261126T000000\nSUMMARY:Trip\nEND:VEVENT\nEND:VCALENDAR"
+    override fun syncBlocks(setup: CalDavSetup, url: String, window: ClosedRange<LocalDateTime>, blocks: List<CalDavBlock>): String {
+        if (fails) error("no answer")
+        synced = Triple(url, window, blocks)
+        return "${blocks.size} blocks written, 0 removed"
+    }
+    override fun countBlocks(setup: CalDavSetup, url: String) = 3
+    override fun clearBlocks(setup: CalDavSetup, url: String) = 3.also { cleared++ }
+}
+
 private class FakeOutlook(
     val items: List<OutlookItem> = emptyList(),
     val appointments: List<OutlookBusy> = emptyList(),
@@ -2201,6 +2222,70 @@ class AppTest {
         assertEquals(listOf(Triple("edit {file}:{line}", "/papers/fair/intro.tex", 2)), opened)
     }
 
+    // [utest->dsn~caldav-busy~1]
+    // [utest->dsn~caldav-blocks~1]
+    @Test
+    fun planningAvoidsTheBusyCalendarOfCalDavAndWritesTheBlocksToTheOneThatTakesThePlan() {
+        val server = FakeCalDav()
+        val setup = CalDavSetup("https://cloud.example.org", "me", "secret", listOf(CalDavCalendar("https://cloud.example.org/work/", "Work", busy = true), CalDavCalendar("https://cloud.example.org/plan/", "Plan", plan = true)))
+        val logged = mutableListOf<String>()
+        val controller = TodoController(Settings(calDav = setup), { storage }, today = { LocalDate(2026, 11, 12) }, minuteOfDay = { 8 * 60 }, calDav = server, log = { message, _ -> logged += message })
+        val result = runBlocking { controller.planWithCalendars(controller.planSettings!!, null) }!!
+        val (url, window, blocks) = server.synced!!
+        assertEquals("https://cloud.example.org/plan/", url)
+        assertEquals(LocalDateTime(2026, 11, 12, 8, 0)..LocalDateTime(2026, 12, 3, 0, 0), window)
+        assertTrue(blocks.isNotEmpty() && blocks.all { it.start >= LocalDateTime(2026, 11, 26, 0, 0) && it.uid.endsWith("@koppter") }, blocks.toString())
+        assertTrue(result.summary.endsWith("Plan: ${blocks.size} blocks written, 0 removed."), result.summary)
+        assertEquals(listOf("Work"), controller.viewCalendars.map { it.name })
+
+        // Without the server, the plan is made all the same, and the user learns what is missing.
+        server.fails = true
+        val offline = runBlocking { controller.planWithCalendars(controller.planSettings!!, null) }!!
+        assertEquals(2, offline.problems.count { "no answer" in it }, offline.problems.toString())
+        assertTrue(logged.none { "secret" in it || "/plan/" in it }, logged.toString())
+    }
+
+    // [utest->dsn~caldav-setup~1]
+    // [utest->dsn~caldav-clear~1]
+    @Test
+    fun theCalendarsOfACalDavServerAreFoundAndChosenInTheSettings() = runComposeUiTest {
+        val server = FakeCalDav(fails = true)
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) }, calDav = server)
+        setContent { App(controller, "todo.txt") }
+        onNodeWithTag("open-settings").performClick()
+        onNodeWithTag("settings-tab-integrations").performClick()
+        onNodeWithTag("settings-caldav-find").assertIsNotEnabled()
+        onNodeWithTag("settings-caldav-server").performScrollTo().performTextInput(" https://cloud.example.org ")
+        onNodeWithTag("settings-caldav-user").performScrollTo().performTextInput("me")
+        onNodeWithTag("settings-caldav-password").performScrollTo().performTextInput("secret")
+        onNodeWithText("••••••").assertExists()
+        onNodeWithTag("settings-caldav-find").performScrollTo().performClick()
+        waitUntil { onAllNodesWithText("does not accept the username", substring = true).fetchSemanticsNodes().isNotEmpty() }
+
+        server.fails = false
+        onNodeWithTag("settings-caldav-find").performScrollTo().performClick()
+        waitUntil { onAllNodesWithTag("settings-caldav-plan-1").fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithTag("settings-caldav-busy-0").performScrollTo().performClick()
+        // One calendar takes the plan: the second choice replaces the first.
+        onNodeWithTag("settings-caldav-plan-0").performScrollTo().performClick()
+        onNodeWithTag("settings-caldav-plan-1").performScrollTo().performClick()
+        onNodeWithTag("settings-caldav-clear").performScrollTo().performClick()
+        waitUntil { onAllNodesWithTag("settings-caldav-clear-confirm").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(0, server.cleared)
+        onNodeWithTag("settings-caldav-clear-confirm").performClick()
+        waitUntil { server.cleared == 1 }
+        onNodeWithTag("settings-save").performClick()
+        val saved = controller.settings.calDav
+        assertEquals("https://cloud.example.org", saved.server)
+        assertEquals(listOf(true to false, false to true), saved.calendars.map { it.busy to it.plan })
+
+        // Another server gets neither the calendars nor, through them, the password of the first.
+        onNodeWithTag("open-settings").performClick()
+        onNodeWithTag("settings-tab-integrations").performClick()
+        onNodeWithTag("settings-caldav-server").performScrollTo().performTextInput("x")
+        onAllNodesWithTag("settings-caldav-plan-1").assertCountEquals(0)
+    }
+
     // [utest->dsn~outlook-blocks~1]
     // [utest->dsn~outlook-busy~1]
     @Test
@@ -2351,9 +2436,9 @@ class AppTest {
         onNodeWithText("Remove 7 blocks?").assertExists()
         assertEquals(0, outlook.cleared)
         onNodeWithTag("settings-outlook-clear-confirm").performClick()
-        waitUntil { onAllNodesWithTag("settings-outlook-message").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil { onAllNodesWithTag("settings-outlook-clear-message").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(1, outlook.cleared)
-        onNodeWithTag("settings-outlook-message").assertTextEquals("Removed 7 blocks from the calendar of the default account.")
+        onNodeWithTag("settings-outlook-clear-message").assertTextEquals("Removed 7 blocks from the calendar of the default account.")
 
         // Without blocks, there is nothing to confirm.
         onNodeWithTag("settings-outlook-clear").performScrollTo().performClick()

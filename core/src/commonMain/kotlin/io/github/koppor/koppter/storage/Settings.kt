@@ -1,5 +1,8 @@
 package io.github.koppor.koppter.storage
 
+import io.github.koppor.koppter.caldav.CalDavCalendar
+import io.github.koppor.koppter.caldav.CalDavSetup
+
 /**
  * The palette the colors of the application come from.
  * [dark] is the variant of a palette that has only one, which the setting of the variant does not change; `null` for a palette with both.
@@ -89,6 +92,8 @@ data class Settings(
      * Planning keeps their times free all the same.
      */
     val hiddenCalendars: String = "",
+    /** The account on a CalDAV server and the use of its calendars; a setting of the device, as it holds a password. */
+    val calDav: CalDavSetup = CalDavSetup(),
 ) {
     // [impl->dsn~settings-file~1]
     /**
@@ -132,6 +137,12 @@ data class Settings(
         APP_STARTS to appStarts,
         PLAN_MEMBER to planMember,
         HIDDEN_CALENDARS to hiddenCalendars,
+        // [impl->dsn~caldav-setup~1]
+        CALDAV_SERVER to calDav.server,
+        CALDAV_USER to calDav.user,
+        CALDAV_PASSWORD to calDav.password,
+        // One calendar per line: its use, its address, which has no blank, and its name.
+        CALDAV_CALENDARS to calDav.calendars.joinToString("\n") { "${if (it.busy) "b" else "-"}${if (it.plan) "p" else "-"} ${it.url} ${it.name.replace(Regex("\\s+"), " ")}" },
     )
 
     companion object {
@@ -164,6 +175,10 @@ data class Settings(
         private const val APP_STARTS = "appStarts"
         private const val PLAN_MEMBER = "planMember"
         private const val HIDDEN_CALENDARS = "hiddenCalendars"
+        private const val CALDAV_SERVER = "calDavServer"
+        private const val CALDAV_USER = "calDavUser"
+        private const val CALDAV_PASSWORD = "calDavPassword"
+        private const val CALDAV_CALENDARS = "calDavCalendars"
 
         /** What [hiddenCalendars] names the calendar of Outlook by; it is no address. */
         const val OUTLOOK_SOURCE = "outlook"
@@ -202,6 +217,13 @@ data class Settings(
             appStarts = properties[APP_STARTS].orEmpty(),
             planMember = properties[PLAN_MEMBER].orEmpty(),
             hiddenCalendars = properties[HIDDEN_CALENDARS].orEmpty(),
+            calDav = CalDavSetup(
+                properties[CALDAV_SERVER].orEmpty(),
+                properties[CALDAV_USER].orEmpty(),
+                properties[CALDAV_PASSWORD].orEmpty(),
+                properties[CALDAV_CALENDARS].orEmpty().lines().map { it.split(' ', limit = 3) }.filter { it.size == 3 }
+                    .map { (use, url, name) -> CalDavCalendar(url, name, busy = 'b' in use, plan = 'p' in use) },
+            ),
         )
     }
 }

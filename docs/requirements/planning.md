@@ -638,6 +638,22 @@ Covers:
 
 Needs: impl, utest
 
+### Calendars of a CalDAV server
+`req~caldav~1`
+
+On the desktop and on Android, koppter works with the calendars of an account on a CalDAV server.
+The user enters the server, the username and the password once per device, lets koppter find the calendars, and chooses which of them are busy times and which one takes the plan.
+What fails is told in the color of an error below the button that was used, with its cause; Cancel changes no setting.
+Nothing is planned into the events of the busy calendars, and the calendar views show them.
+Each plan replaces the blocks that koppter wrote before and touches no other event; the blocks can be removed as well.
+The password goes over an encrypted connection only and appears in no log.
+
+Covers:
+
+* `feat~planning~1`
+
+Needs: dsn
+
 ### calendar.txt
 `dsn~calendar-txt~1`
 
@@ -679,6 +695,60 @@ The addresses of the calendars are a setting of the device, as they are secrets;
 Covers:
 
 * `req~busy-times~1`
+
+Needs: impl, utest
+
+### Account of CalDAV
+`dsn~caldav-setup~1`
+
+`Settings.calDav` holds the server, the username, the password and the calendars with their use; changing the server or the username in the dialog forgets the calendars, so that the password does not go to the server of before.
+`HttpCalDav.calendars` asks the address for `current-user-principal`, then `/.well-known/caldav` of the server, follows it to `calendar-home-set` and lists the calendars that take events.
+It signs in with HTTP Basic, refuses an address without `https` unless it is this computer, and refuses an answer with a document type.
+`SettingsFile` makes the file of the settings readable for the user alone where the system has such permissions.
+`CalDavSetup.toString` leaves out the password.
+
+Covers:
+
+* `req~caldav~1`
+* `adr~caldav-through-okhttp~1`
+
+Needs: impl, utest
+
+### Busy times of CalDAV
+`dsn~caldav-busy~1`
+
+`HttpCalDav.events` queries the events from one year ago on and joins them to one text, which `TodoController` treats as the iCalendar file at the address of the calendar: `busyTimes`, the sideline, and showing and hiding in the calendar views work as for `dsn~busy-times~1`.
+
+Covers:
+
+* `req~caldav~1`
+
+Needs: impl, utest
+
+### Blocks in a calendar of CalDAV
+`dsn~caldav-blocks~1`
+
+`TodoController.planWithCalendars` passes the blocks that start between now and the end of the day before today plus three weeks to `HttpCalDav.syncBlocks`.
+A block has the UID of its event in `calendar.ics`, times in UTC, the status tentative and the class confidential.
+Blocks of the calendar with the same UID, start and end stay; new ones are written before the obsolete ones are deleted.
+A resource counts as a block only if the UID of each of its events ends with `@koppter` (`CalDav.blockOf`).
+The summary of the plan tells what changed; a failure is a problem of the plan.
+
+Covers:
+
+* `req~caldav~1`
+* `adr~caldav-through-okhttp~1`
+
+Needs: impl, utest
+
+### Removing the blocks from a calendar of CalDAV
+`dsn~caldav-clear~1`
+
+The button *Remove koppter's blocks from* with the name of the calendar, below the calendars, counts the blocks of koppter in the calendar that takes the plan, past ones included, and deletes them after a confirmation with their number.
+
+Covers:
+
+* `req~caldav~1`
 
 Needs: impl, utest
 

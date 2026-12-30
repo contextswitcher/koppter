@@ -38,6 +38,10 @@ import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import io.github.koppor.koppter.outlook.OutlookBlock
 import io.github.koppor.koppter.outlook.Outlook
+import io.github.koppor.koppter.caldav.CalDavBridge
+import io.github.koppor.koppter.caldav.CalDavBlock
+import io.github.koppor.koppter.caldav.CalDavCalendar
+import io.github.koppor.koppter.caldav.CalDavSetup
 import io.github.koppor.koppter.outlook.OutlookBridge
 import io.github.koppor.koppter.outlook.OutlookBusy
 import io.github.koppor.koppter.outlook.OutlookCalendar
@@ -233,10 +237,19 @@ class ScreenshotTest {
         override fun sideline(entryId: String, on: Boolean) = Unit
     }
 
+    /** A CalDAV server that is not asked: the settings name its calendars. */
+    private val calDav = object : CalDavBridge {
+        override fun calendars(setup: CalDavSetup) = setup.calendars
+        override fun events(setup: CalDavSetup, url: String, from: LocalDate) = ""
+        override fun syncBlocks(setup: CalDavSetup, url: String, window: ClosedRange<LocalDateTime>, blocks: List<CalDavBlock>) = ""
+        override fun countBlocks(setup: CalDavSetup, url: String) = 0
+        override fun clearBlocks(setup: CalDavSetup, url: String) = 0
+    }
+
     private fun DesktopComposeUiTest.start(settings: Settings = Settings(), homeScreen: Boolean? = null, browser: Boolean = false, members: Boolean = false, update: (() -> Unit)? = null, updateLabel: String = "Restart to update", updateNews: List<Pair<String, String>> = emptyList(), withOutlook: Boolean = false, link: String? = null, contextSwitcherTasks: ContextSwitcherTasks? = null) {
         val shown = if (members) SharedLists(storage, family) else storage
         // With members, the settings have the field for their calendars, which a platform that reads calendars shows.
-        val controller = TodoController(settings, { shown }, today = { LocalDate(2026, 11, 12) }, minuteOfDay = { 14 * 60 + 10 }, fetch = if (members) ({ "" }) else if (settings.calendars.isNotBlank()) ({ LECTURES }) else ({ error("HTTP 404") }), outlook = outlook.takeIf { withOutlook }, host = "OFFICE-PC".takeIf { withOutlook }, contextSwitcherTasks = contextSwitcherTasks)
+        val controller = TodoController(settings, { shown }, today = { LocalDate(2026, 11, 12) }, minuteOfDay = { 14 * 60 + 10 }, fetch = if (members) ({ "" }) else if (settings.calendars.isNotBlank()) ({ LECTURES }) else ({ error("HTTP 404") }), outlook = outlook.takeIf { withOutlook }, host = "OFFICE-PC".takeIf { withOutlook }, contextSwitcherTasks = contextSwitcherTasks, calDav = calDav.takeIf { settings.calDav.server.isNotEmpty() })
         // As many as a device has, so that the list is cut, and a name that is too long for its place.
         val apps = (
             "Books Calculator Calendar Camera Chrome Clock Contacts Drive evcc Files Gallery Gmail Health Hue Keep Maps Messages Music News Notes Phone Photos Podcasts Radio " +
@@ -503,6 +516,22 @@ class ScreenshotTest {
             onNodeWithTag("open-settings").performClick()
             onNodeWithTag("settings-tab-integrations").performClick()
             onNodeWithTag("settings-outlook-mirror").performScrollTo()
+        }
+        // [utest->dsn~caldav-setup~1]
+        val account = CalDavSetup("https://cloud.example.org", "robin", "secret")
+        screen("settings-caldav", settings = Settings(calDav = account)) {
+            onNodeWithTag("open-settings").performClick()
+            onNodeWithTag("settings-tab-integrations").performClick()
+        }
+        val calendars = listOf(
+            CalDavCalendar("https://cloud.example.org/personal/", "Personal", busy = true),
+            CalDavCalendar("https://cloud.example.org/work/", "Lectures and office hours", busy = true),
+            CalDavCalendar("https://cloud.example.org/plan/", "Plan", plan = true),
+        )
+        screen("settings-caldav-calendars", settings = Settings(calDav = account.copy(calendars = calendars))) {
+            onNodeWithTag("open-settings").performClick()
+            onNodeWithTag("settings-tab-integrations").performClick()
+            onNodeWithTag("settings-caldav-clear").performScrollTo()
         }
         // [utest->dsn~skip-occurrence~1]
         screen("skip-menu") {

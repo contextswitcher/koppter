@@ -1,4 +1,4 @@
-personal_ws-1.1 en 185 utf-8
+personal_ws-1.1 en 191 utf-8
 TaskFlow
 TypeScript
 WebAssembly
@@ -184,3 +184,9 @@ direnv
 NixOS
 Zensical
 Tody
+Fastmail
+Radicale
+dav
+OAuth
+OkHttp
+vdirsyncer

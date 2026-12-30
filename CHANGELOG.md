@@ -10,6 +10,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 ### Added
 
 - The board shows the tasks as an Eisenhower matrix with the four quadrants *Urgent and important*, *Important*, *Urgent* and *Neither*. The priorities A and B are important, a due date or deadline within three days is urgent, and dragging a task to another quadrant changes its priority or due date.
+- koppter works with the calendars of a CalDAV server such as Nextcloud, Radicale, Fastmail or iCloud, on the desktop and on Android: the events of the chosen calendars are busy times and appear in *Today* and *Week*, and one calendar can take the plan. The account is entered in *Settings → Integrations*.
 
 ## [2026-12-29]
 

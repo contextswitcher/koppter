@@ -28,6 +28,8 @@ kotlin {
         jvmMain.dependencies {
             implementation(libs.jgit)
             implementation(libs.jgit.ssh)
+            // HTTP with the methods of WebDAV, which the client of the platform refuses on Android.
+            implementation(libs.okhttp)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

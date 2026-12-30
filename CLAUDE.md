@@ -50,10 +50,12 @@
 * `:core` — Kotlin Multiplatform, targets JVM and `wasmJs`.
   `commonMain`: todo.txt model, parser, filter, sort, storage interface, settings.
   `commonMain` `plan`: time maps, barriers, planner (tasks with `at:` keep their time, decision 0021; `tt:` adds travel blocks, decision 0023), `calendar.txt` and iCalendar writer (decision 0019); the todo.txt file leads and planning never changes it.
+  `commonMain` `caldav`: account, blocks and the interface of CalDAV (decision 0076); `HttpCalDav` in `jvmMain` speaks it through OkHttp, whose types stay out of the public API as well.
   `commonMain` `sync`: `mergeLines` (three-way line merge), `taskDates` (dates from history).
   `jvmMain`: file storage, settings file, `GitStorage` (JGit; used automatically when the file lies in a git working tree), `GitSetup` (SSH key, known hosts and clone for devices without `~/.ssh`).
   JGit types stay out of the public API of `:core`.
   `KOPPTER_SSH_TEST_URL=git@github.com:owner/repo.git ./gradlew :core:jvmTest --tests '*SshRemoteTest*'` checks SSH against a real server.
+  `KOPPTER_CALDAV_TEST_URL=http://localhost:5232 ./gradlew :core:jvmTest --tests '*HttpCalDavTest*'` checks CalDAV against one, such as Radicale with the user and password `koppter`.
 * `:app` — Compose Multiplatform. `commonMain`: all screens and `TodoController` (state and operations).
   `desktopMain`: entry point. `desktopTest`: UI tests (`runComposeUiTest`, headless); `ScreenshotTest` writes `app/build/screenshots/`.
   The README and the documentation show copies in `docs/screenshots/`: after a change of the user interface, run `./gradlew :app:desktopTest --tests '*ScreenshotTest*'` and copy the images there.

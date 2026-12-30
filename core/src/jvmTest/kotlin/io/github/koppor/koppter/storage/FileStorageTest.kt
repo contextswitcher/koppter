@@ -1,5 +1,7 @@
 package io.github.koppor.koppter.storage
 
+import io.github.koppor.koppter.caldav.CalDavCalendar
+import io.github.koppor.koppter.caldav.CalDavSetup
 import java.nio.file.Files
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.readText
@@ -52,7 +54,7 @@ class FileStorageTest {
     fun settingsSurviveSavingAndLoading() {
         val file = SettingsFile(directory.resolve("config/settings.properties"))
         assertEquals(Settings(), file.load())
-        val settings = Settings(todoFile = "C:\\Users\\me\\todo.txt", writeDates = true, topCount = 5)
+        val settings = Settings(todoFile = "C:\\Users\\me\\todo.txt", writeDates = true, topCount = 5, calDav = CalDavSetup("https://cloud.example.org", "me", " p=\\ä\n", listOf(CalDavCalendar("https://cloud.example.org/a/", "My calendar", busy = true), CalDavCalendar("https://cloud.example.org/b/", "", plan = true))))
         file.save(settings)
         assertEquals(settings, file.load())
     }
