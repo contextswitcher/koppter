@@ -300,6 +300,38 @@ What koppter does not have and Dæly has is, in the order of its use to a family
 Reminders are named by the comparison with [Remember The Milk](#remember-the-milk) as well.
 None of these is planned yet.
 
+## TaskFlow
+
+[TaskFlow](https://taskflow.hancongzhang.com) is a web application for tasks that depend on each other, under the MIT license; its source code is at [github.com/pluto-han/TaskFlow](https://github.com/pluto-han/TaskFlow).
+koppter offers its colors and [exchanges tasks with it](installing.md#exchange-with-taskflow).
+The comparison follows its README and its source code of December 2026: the column for TaskFlow states what these say, and TaskFlow itself has not been tried for this document.
+
+| Aspect | TaskFlow, according to its README and source code | koppter |
+| --- | --- | --- |
+| Platforms | The browser | Android, Wear OS, and Windows, Linux and macOS desktops, and the browser without synchronization |
+| Price | Free and open source; the server can be hosted by the user | Free and open source |
+| Data | A PostgreSQL database on the server, or the storage of the browser without an account; an export as JSON | The `todo.txt` file and the files next to it |
+| Synchronization | Through the server, in real time; none with the storage of the browser | git, a folder of the device, or a storage service through the platform |
+| Capture | A line with `@folder`, `@due:`, `@priority:`, an estimate such as `1h30m`, and dates such as `tomorrow` or `next fri` | The line and the dialog that add a task, with the notation of todo.txt and dates in words; links `koppter://new`; sharing on Android |
+| Outline | Folders in folders; no task below a task | Projects and contexts with levels; no task below a task |
+| Priorities | High, medium, low and none | The letters `A` to `Z` of todo.txt |
+| Dependencies | Shown as rails beside the list and as a graph, in which tasks are linked; a cycle is detected; a list shows the tasks that are ready and what follows them | `id:` and `p:`, chosen in the edit dialog and read by the plan; the filter shows [only the next action of each project](getting-things-done.md); no graph |
+| Planning | By hand: a task is dragged onto the hours of a day; when it then overlaps tasks that depend on it, TaskFlow offers to move these | *Plan* gives each task times by priority, due date, duration, time map, limits, barrier and dependencies |
+| Calendar | Month, week and year with its own tasks; no calendar of another application found | Reads calendars published as iCalendar files and the calendar of Outlook; writes the plan to `calendar.ics` and into Outlook |
+| Recurrence | Named in the README and offered by the server; not found in the source code of the current web interface | `rec:` after completion, `ice_recur.txt` by the calendar |
+| Reminders | Messages in a Discord channel | Notifications on Android and on a watch when a block starts |
+| Sharing | Projects with invited members, named in the README and offered by the server; not found in the source code of the current web interface | [Shared lists](synchronization.md) as git repositories |
+| Completed tasks | A log with a heat map of twelve weeks | In the file for a week, then in `done.txt` |
+| Undo | Changes, from a list of them | The completion of a task, for ten seconds; in a git repository, the history holds each change |
+| Keyboard | `j` and `k` move the marked task, Space completes it, Enter opens it; a command palette finds tasks, folders and commands | Keys open the views, the search and the dialog of a new task; none acts on a task of the list |
+| Assistants | An MCP endpoint of the server that reads and changes tasks, folders and dependencies, with a token per assistant | A [skill](skills.md) that tells an agent how to write tasks into the file |
+| Import | The exports of Todoist, and its own | A `todo.txt` file, a ZIP archive of it with its notes, and the export of TaskFlow, in the web version |
+
+TaskFlow shows which task can be done next according to the dependencies and leaves the choice of the hour to the user; koppter reads the dependencies as one of several conditions of its plan.
+What koppter does not have and TaskFlow has is, in the order of its use to someone who has koppter already: undo of every change, a graph of the dependencies, the tasks that follow a task shown below it, keys that act on a task, a command palette, a log of the completed tasks, and an MCP endpoint.
+Undo of every change and keys that act on a task are named by the comparison with [tuxedo](#tuxedo) as well.
+None of these is planned yet.
+
 ## Planning applications
 
 These applications put tasks into a calendar.
@@ -311,6 +343,7 @@ Each line states what the linked page says; none of them except SkedPal has been
 | [Mitra](https://github.com/a11delavar/mitra) | Its own database on the server of the user; AGPL-3.0 | By hand: a task with a due date and an estimate is dragged into the week | Its own, or synchronized in both directions with CalDAV, Google Calendar, Apple Calendar, Notion, Todoist and Tempo |
 | [TimeFinder](https://www.heise.de/tests/Planungshelfer-TimeFinder-fuer-Mac-iPhone-und-iPad-im-Test-11310515.html) for Mac, iPhone and iPad, according to the open part of the review by heise of June 2026 | A list beside the day | By hand: a task dragged onto the day becomes an appointment; a longer appointment moves the later tasks of the day | The appointments of the day are shown next to the tasks |
 | [Super Productivity](https://github.com/super-productivity/super-productivity) | Its own store on the device; MIT; see [above](#super-productivity) | Semi-automatic: today's tasks are chosen by hand and flow in the order of the list into the free time of the work hours | iCalendar addresses, Google Calendar and CalDAV, read |
+| [TaskFlow](https://github.com/pluto-han/TaskFlow) | Its own database on a server, or the storage of the browser; MIT; see [above](#taskflow) | By hand: a task is dragged onto the hours of a day; tasks that depend on it are moved on request | Its own |
 | [Taskline](https://alternativeto.net/software/taskline/about/) for Windows, according to AlternativeTo; commercial | The tasks of Outlook | Automatic | The calendar of Outlook |
 | koppter | The `todo.txt` file | Automatic, from priority, duration, time maps, barriers, limits and dependencies | Reads calendars published as iCalendar files and the calendar of Outlook; writes the plan to `calendar.txt` and `calendar.ics` and, on Windows, into the calendar of Outlook |
 
