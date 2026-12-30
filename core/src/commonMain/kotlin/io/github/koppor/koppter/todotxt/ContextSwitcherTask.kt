@@ -21,7 +21,7 @@ data class ContextSwitcherCategory(val name: String, val project: String? = null
 /** A new task of ContextSwitcher: the [name] of its file without extension and the [text] of the file for a category. */
 data class ContextSwitcherTask(val name: String, val text: (ContextSwitcherCategory) -> String)
 
-private val FRONTMATTER = Regex("^---\\r?\\n(.*?)^---\\s*$", setOf(RegexOption.MULTILINE, RegexOption.DOT_MATCHES_ALL))
+private val FRONTMATTER = Regex("^---\\r?\\n([\\s\\S]*?)^---\\s*$", RegexOption.MULTILINE)
 
 // With the variants for one machine, such as `remote-windows:`, which ContextSwitcher reads in a task as well.
 private val REMOTE = Regex("^remote(?:-[^\\s:]+)?:\\s.*$", RegexOption.MULTILINE)

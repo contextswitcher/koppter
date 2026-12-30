@@ -10,6 +10,7 @@ enum class ColorTheme(val title: String, val dark: Boolean? = null) {
     MUTED_SLATE("Muted Slate", dark = true),
     DAWN("Dawn", dark = false),
     MATRIX("Matrix", dark = true),
+    TASKFLOW("TaskFlow"),
 }
 
 /** Whether the colors are light or dark. */

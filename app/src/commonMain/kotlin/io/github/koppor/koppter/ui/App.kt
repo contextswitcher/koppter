@@ -151,6 +151,12 @@ private const val RELOAD_INTERVAL_MILLIS = 2_000L
 /** Short enough that a device left open sees the changes of others before the user edits the same task. */
 private val SYNC_INTERVAL = 5.minutes
 
+/** What the settings say about the file where the application runs in a browser. */
+// [impl->dsn~web-files~1]
+const val BROWSER_FILE_NOTE = "The tasks are kept in this browser only. Clearing the data of this site deletes them: download the file regularly." +
+    "\nChoose file adds a copy of a file as a list of its own and shows it; the tasks that are here stay." +
+    "\nDownload file saves the todo.txt file, without the notes and the other files next to it."
+
 /**
  * @param chooseFile lets the user pick the todo.txt file with the file dialog of the platform and returns its location,
  *   or `null` if the user canceled.
@@ -174,6 +180,8 @@ fun App(
     /** The version and commit of the build, shown at the bottom of the settings; `null` where the platform does not tell it. */
     version: String? = null,
     chooseFileNote: String? = null,
+    /** Saves a copy of the todo.txt file outside the application; `null` on a platform where the user reaches the file itself. */
+    downloadFile: (() -> Unit)? = null,
     /** Lets the user choose images for a note and gives their bytes, scaled down, none if none was chosen; `null` on a platform without that. */
     pickImage: (suspend () -> List<ByteArray>)? = null,
     /** As [pickImage], with the camera of the device. */
@@ -283,7 +291,7 @@ fun App(
             LocalOpensOutlook provides controller.readsOutlook,
             LocalArchive provides (controller::archiveTasks).takeIf { controller.archives },
         ) {
-            MainScreen(controller, defaultTodoFile, chooseFile, chooseFolder, chooseFileNote, git, shareLog, version, pickImage, takePhoto, update, updateLabel, updateNews, backHandler, leave, homeScreen, onHomeScreen, apps)
+            MainScreen(controller, defaultTodoFile, chooseFile, chooseFolder, chooseFileNote, downloadFile, git, shareLog, version, pickImage, takePhoto, update, updateLabel, updateNews, backHandler, leave, homeScreen, onHomeScreen, apps)
         }
     }
 }
@@ -343,6 +351,7 @@ private fun MainScreen(
     chooseFile: (suspend () -> String?)?,
     chooseFolder: (suspend () -> String?)?,
     chooseFileNote: String?,
+    downloadFile: (() -> Unit)?,
     git: GitSetupActions?,
     shareLog: (() -> Unit)?,
     version: String?,
@@ -934,6 +943,7 @@ controller::search,
             chooseFile = chooseFile,
             chooseFolder = chooseFolder,
             chooseFileNote = chooseFileNote,
+            downloadFile = downloadFile,
             git = git,
             shareLog = shareLog,
             version = version,

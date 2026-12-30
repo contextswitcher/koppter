@@ -233,7 +233,7 @@ class ScreenshotTest {
         override fun sideline(entryId: String, on: Boolean) = Unit
     }
 
-    private fun DesktopComposeUiTest.start(settings: Settings = Settings(), homeScreen: Boolean? = null, members: Boolean = false, update: (() -> Unit)? = null, updateLabel: String = "Restart to update", updateNews: List<Pair<String, String>> = emptyList(), withOutlook: Boolean = false, link: String? = null, contextSwitcherTasks: ContextSwitcherTasks? = null) {
+    private fun DesktopComposeUiTest.start(settings: Settings = Settings(), homeScreen: Boolean? = null, browser: Boolean = false, members: Boolean = false, update: (() -> Unit)? = null, updateLabel: String = "Restart to update", updateNews: List<Pair<String, String>> = emptyList(), withOutlook: Boolean = false, link: String? = null, contextSwitcherTasks: ContextSwitcherTasks? = null) {
         val shown = if (members) SharedLists(storage, family) else storage
         // With members, the settings have the field for their calendars, which a platform that reads calendars shows.
         val controller = TodoController(settings, { shown }, today = { LocalDate(2026, 11, 12) }, minuteOfDay = { 14 * 60 + 10 }, fetch = if (members) ({ "" }) else if (settings.calendars.isNotBlank()) ({ LECTURES }) else ({ error("HTTP 404") }), outlook = outlook.takeIf { withOutlook }, host = "OFFICE-PC".takeIf { withOutlook }, contextSwitcherTasks = contextSwitcherTasks)
@@ -252,7 +252,14 @@ class ScreenshotTest {
         }
         setContent {
             CompositionLocalProvider(LocalUriHandler provides links) {
-                App(controller, "todo.txt", git = git, homeScreen = homeScreen, apps = { apps }, update = update, updateLabel = updateLabel, updateNews = updateNews)
+                if (browser) App(
+                    controller,
+                    "todo.txt",
+                    chooseFile = { null },
+                    chooseFileNote = BROWSER_FILE_NOTE,
+                    downloadFile = {},
+                )
+                else App(controller, "todo.txt", git = git, homeScreen = homeScreen, apps = { apps }, update = update, updateLabel = updateLabel, updateNews = updateNews)
             }
         }
         link?.let { runOnUiThread { controller.openLink(it) } }
@@ -403,11 +410,11 @@ class ScreenshotTest {
 
     private fun reviewScreens(size: String, width: Int, height: Int) {
         // Each dialog in an application of its own: a dialog taller than the window is not closed reliably by a click in a test.
-        fun screen(name: String, homeScreen: Boolean? = null, members: Boolean = false, settings: Settings = Settings(), updateLabel: String? = null, updateNews: List<Pair<String, String>> = emptyList(), extra: String = "", withOutlook: Boolean = false, link: String? = null, plan: String? = null, contextSwitcherTasks: ContextSwitcherTasks? = null, open: DesktopComposeUiTest.() -> Unit) = runDesktopComposeUiTest(width = width, height = height) {
+        fun screen(name: String, homeScreen: Boolean? = null, browser: Boolean = false, members: Boolean = false, settings: Settings = Settings(), updateLabel: String? = null, updateNews: List<Pair<String, String>> = emptyList(), extra: String = "", withOutlook: Boolean = false, link: String? = null, plan: String? = null, contextSwitcherTasks: ContextSwitcherTasks? = null, open: DesktopComposeUiTest.() -> Unit) = runDesktopComposeUiTest(width = width, height = height) {
             storage.extra = extra
             val shared = storage.companions.getValue("calendar.txt")
             plan?.let { storage.companions["calendar.txt"] = it }
-            start(settings, homeScreen = homeScreen, members = members, update = updateLabel?.let { {} }, updateLabel = updateLabel.orEmpty(), updateNews = updateNews, withOutlook = withOutlook, link = link, contextSwitcherTasks = contextSwitcherTasks)
+            start(settings, homeScreen = homeScreen, browser = browser, members = members, update = updateLabel?.let { {} }, updateLabel = updateLabel.orEmpty(), updateNews = updateNews, withOutlook = withOutlook, link = link, contextSwitcherTasks = contextSwitcherTasks)
             open()
             save("review/$size-$name.png")
             storage.companions["calendar.txt"] = shared
@@ -825,6 +832,9 @@ class ScreenshotTest {
             waitUntil { onAllNodesWithText("Not cloned", substring = true).fetchSemanticsNodes().isNotEmpty() }
             onNodeWithText("Then choose Clone here.", substring = true).performScrollTo()
         }
+        screen("list-taskflow", settings = Settings(theme = ColorTheme.TASKFLOW)) {}
+        // [utest->dsn~web-files~1]
+        screen("settings-web", browser = true) { onNodeWithTag("open-settings").performClick() }
         screen("list-matrix", settings = Settings(theme = ColorTheme.MATRIX)) {}
         screen("settings-colors", settings = Settings(theme = ColorTheme.DAWN)) {
             onNodeWithTag("open-settings").performClick()

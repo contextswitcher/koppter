@@ -94,7 +94,7 @@ Needs: req
 ## Platforms
 `feat~platforms~1`
 
-The application runs on Android and on Windows and Linux desktops.
+The application runs on Android, on Windows and Linux desktops, and in a browser.
 
 Needs: req
 

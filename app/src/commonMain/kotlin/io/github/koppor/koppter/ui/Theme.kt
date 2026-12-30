@@ -35,6 +35,8 @@ private class Palette(
     val yellow: Color,
     val project: Color,
     val context: Color,
+    /** What is fine: a green. */
+    val fine: Color = project,
 )
 
 // Nord: https://www.nordtheme.com/docs/colors-and-palettes
@@ -144,6 +146,39 @@ private val MATRIX = Palette(
     context = Color(0xFFFFB56E),
 )
 
+// The colors of the web application TaskFlow with its green accent: https://taskflow.pluto-han.workers.dev
+private val TASKFLOW_LIGHT = Palette(
+    dark = false,
+    background = Color(0xFFFFFFFF), // bg-canvas
+    raised = Color(0xFFF6F6F7), // bg-sidebar
+    variant = Color(0xFFEAECEF), // bg-selected
+    text = Color(0xFF141517), // text-primary
+    subtle = Color(0xFF525866), // text-secondary
+    accent = Color(0xFF1B7A52), // accent-primary
+    red = Color(0xFFDC2626), // status-danger
+    orange = Color(0xFFB45309), // status-warn
+    yellow = Color(0xFFE08A2E), // accent-primary of its amber accent
+    // Not the green, which marks a task that is due today.
+    project = Color(0xFF6366F1), // cal-thesis-border
+    context = Color(0xFFE08A2E), // accent-primary of its amber accent
+    fine = Color(0xFF1B7A52), // accent-primary
+)
+private val TASKFLOW_DARK = Palette(
+    dark = true,
+    background = Color(0xFF141517),
+    raised = Color(0xFF1B1D21), // bg-elevated, as the sidebar is darker than the background
+    variant = Color(0xFF24272D),
+    text = Color(0xFFECEEF2),
+    subtle = Color(0xFF9BA1AE),
+    accent = Color(0xFF3FB984),
+    red = Color(0xFFF87171),
+    orange = Color(0xFFE08A2E),
+    yellow = Color(0xFFFBBF24), // status-warn
+    project = Color(0xFF818CF8),
+    context = Color(0xFFE08A2E),
+    fine = Color(0xFF3FB984),
+)
+
 /** The contrast ratio of two colors as WCAG defines it, from 1 to 21. */
 internal fun contrast(a: Color, b: Color): Float {
     val (low, high) = listOf(a.luminance(), b.luminance()).sorted()
@@ -160,10 +195,11 @@ private fun palette(theme: ColorTheme, dark: Boolean) = when (theme) {
     ColorTheme.MUTED_SLATE -> MUTED_SLATE
     ColorTheme.DAWN -> DAWN
     ColorTheme.MATRIX -> MATRIX
+    ColorTheme.TASKFLOW -> if (dark) TASKFLOW_DARK else TASKFLOW_LIGHT
 }
 
 /** The green of the palette, for what is fine; the Material color scheme has no role for it. */
-fun fineColor(theme: ColorTheme, dark: Boolean): Color = palette(theme, dark).project
+fun fineColor(theme: ColorTheme, dark: Boolean): Color = palette(theme, dark).fine
 
 /** The color for a state that needs no attention, see [fineColor]. */
 val LocalFineColor = staticCompositionLocalOf { Color.Unspecified }

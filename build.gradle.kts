@@ -27,3 +27,8 @@ requirementTracing {
         ".github/workflows",
     )
 }
+
+// Dependabot updates Kotlin and Compose without the lock file of their npm packages; that must not fail its pull requests.
+plugins.withType<org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnPlugin> {
+    the<org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnRootEnvSpec>().yarnLockMismatchReport = org.jetbrains.kotlin.gradle.targets.js.yarn.YarnLockMismatchReport.WARNING
+}

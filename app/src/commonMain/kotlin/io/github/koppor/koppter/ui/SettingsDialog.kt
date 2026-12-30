@@ -171,6 +171,8 @@ fun SettingsDialog(
     chooseFolder: (suspend () -> String?)?,
     /** What the user has to know about a file chosen with [chooseFile]; `null` if there is nothing. */
     chooseFileNote: String?,
+    /** Saves a copy of the todo.txt file outside the application; `null` on a platform where the user reaches the file itself. */
+    downloadFile: (() -> Unit)?,
     git: GitSetupActions?,
     /** Passes the log to another application; `null` on a platform where the user reaches the log file. */
     shareLog: (() -> Unit)?,
@@ -334,8 +336,10 @@ fun SettingsDialog(
                                 supportingText = {
                                     Text(
                                         "Empty: $defaultTodoFile" +
-                                            (if (git == null) "" else "\nAn address such as git@github.com:user/todo.git is cloned with the button Clone, which then shows the tasks of the clone. The address of a page of a repository of GitHub, GitLab or Codeberg becomes that form.") +
-                                            "\nA file in a git repository is committed after every change and synchronized with the remote repository." +
+                                            // [impl->dsn~web-files~1]
+                                            // Without git, as in a browser, the sentences on it would promise what does not happen.
+                                            (if (git == null) "" else "\nAn address such as git@github.com:user/todo.git is cloned with the button Clone, which then shows the tasks of the clone. The address of a page of a repository of GitHub, GitLab or Codeberg becomes that form." +
+                                                "\nA file in a git repository is committed after every change and synchronized with the remote repository.") +
                                             "\nThe files next to the todo.txt file belong to it: notes, ice_recur.txt, ${ConfigFile.NAME} and calendar.txt.",
                                     )
                                 },
@@ -374,6 +378,8 @@ fun SettingsDialog(
                                             Text(title)
                                         }
                                     }
+                                    // [impl->dsn~web-files~1]
+                                    if (downloadFile != null) OutlinedButton(onClick = downloadFile, modifier = Modifier.testTag("settings-download-file")) { Text("Download file") }
                                     if (git != null) {
                                         // [impl->dsn~git-setup-dialog~1]
                                         OutlinedButton(
@@ -428,7 +434,9 @@ fun SettingsDialog(
                                 if (chooseFileNote != null) Text(chooseFileNote, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("settings-choose-file-note"))
                             }
                             // [impl->dsn~shared-lists-setting~1]
-                            SharedListsSection(sharedLists, { sharedLists = it }, git, chooseFolder, onGitFailed, clipboard, uriHandler)
+                            // [impl->dsn~web-files~1]
+                            // Without git and without folders there is no way to add a list.
+                            if (git != null || chooseFolder != null || sharedLists.isNotBlank()) SharedListsSection(sharedLists, { sharedLists = it }, git, chooseFolder, onGitFailed, clipboard, uriHandler)
                             // [impl->dsn~busy-plan~1]
                             if (planMember != null) {
                                 // [impl->dsn~plan-of-a-member~1]

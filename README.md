@@ -5,7 +5,7 @@
 koppter is a to-do list for your phone and your computer.
 It fits your tasks into the free times of your week, around your appointments, so that you see what to do next.
 It needs no account: your tasks stay in a file of your own.
-It runs on Android, Windows, Linux and macOS.
+It runs on Android, Windows, Linux and macOS, and in the [browser](https://contextswitcher.github.io/koppter/app/).
 
 Behind the scenes, that file is plain text with one task per line, such as:
 
@@ -72,6 +72,7 @@ The Gradle wrapper downloads everything else, including that JDK and the Android
 ```shell
 ./gradlew :app:run                 # desktop application
 just run-loop                      # desktop application that updates itself from git
+./gradlew :app:wasmJsBrowserDevelopmentRun   # web version, in the browser
 ./gradlew :android:assembleDebug   # android/build/outputs/apk/debug/android-debug.apk
 ./gradlew :wear:assembleDebug      # wear/build/outputs/apk/debug/wear-debug.apk
 ```

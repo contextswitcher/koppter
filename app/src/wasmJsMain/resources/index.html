@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>koppter</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <style>html, body { margin: 0; height: 100%; overflow: hidden; }</style>
+  <script>
+    // Weeks start on Monday (decision 0049): the calendar of Material asks this property alone, and not every browser has it.
+    Object.defineProperty(Intl.Locale.prototype, 'weekInfo', { get: () => ({ firstDay: 1 }) });
+  </script>
+  <script src="koppter.js" defer></script>
+</head>
+<body>
+  <noscript>koppter needs JavaScript and WebAssembly.</noscript>
+</body>
+</html>

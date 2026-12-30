@@ -4417,6 +4417,21 @@ class AppTest {
         onNodeWithTag("open-settings").performClick()
         onNodeWithText("The files next to the todo.txt file belong to it", substring = true).assertExists()
         onNodeWithTag("settings-choose-file-note").assertTextEquals("A chosen file is opened alone.")
+        onNodeWithTag("settings-download-file").assertDoesNotExist()
+    }
+
+    // [utest->dsn~web-files~1]
+    @Test
+    fun aPlatformThatKeepsTheFileToItselfOffersACopyAndSaysNothingAboutGit() = runComposeUiTest {
+        val controller = TodoController(Settings(), { storage }, today = { LocalDate(2026, 11, 12) })
+        var copies = 0
+        setContent { App(controller, "todo.txt", chooseFile = { null }, downloadFile = { copies++ }) }
+
+        onNodeWithTag("open-settings").performClick()
+        onNodeWithText("git repository", substring = true).assertDoesNotExist()
+        onNodeWithText("Shared lists").assertDoesNotExist()
+        onNodeWithTag("settings-download-file").performScrollTo().performClick()
+        assertEquals(1, copies)
     }
 
     // [utest->dsn~keyboard-shortcuts~1]

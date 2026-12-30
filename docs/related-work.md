@@ -192,7 +192,7 @@ The comparison follows its README of November 2026: the column for tuxedo states
 | Dates in words | Dates, recurrence, the start before the due date, priority, project and context | Dates and times; no recurrence |
 | Notes | `note:` names a file in a directory of notes, which the editor of the user opens | `note:` names a file in `notes` next to the `todo.txt` file, which the edit dialog edits |
 | Tags that are not shown | A setting lists the tags to leave out of the rows | None |
-| Appearance | Five themes and those of files of the user; three densities; line numbers | The palettes Nord and Everforest and three of the themes of tuxedo |
+| Appearance | Five themes and those of files of the user; three densities; line numbers | The palettes Nord and Everforest, the colors of TaskFlow and three of the themes of tuxedo |
 | Capture on a phone | A page that the phone opens from a QR code writes to `inbox.txt`, which is merged into the `todo.txt` file | The Android application, to which other applications share a text |
 | Synchronization | None; left to other tools | git, a folder of the device, or a storage service through the platform |
 | Changes by other programs | Read within a quarter of a second | Read within two seconds |
@@ -214,7 +214,7 @@ The comparison follows its README and the pages of its documentation in the repo
 
 | Aspect | Super Productivity, according to its pages | koppter |
 | --- | --- | --- |
-| Platforms | Linux, macOS, Windows, Android, iOS and the browser | Android, Wear OS, and Windows, Linux and macOS desktops; no iOS and no web application |
+| Platforms | Linux, macOS, Windows, Android, iOS and the browser | Android, Wear OS, and Windows, Linux and macOS desktops, and the browser without synchronization; no iOS |
 | Price | Free and open source | Free and open source |
 | Data | The store of the application on the device; an export and the automatic backups are files of JSON that restore the whole state | The `todo.txt` file and the files next to it |
 | Synchronization | SuperSync, its own service, which can be hosted, Dropbox, WebDAV or a local file; changes of two devices are merged field by field, else the newer one wins | git, a folder of the device, or a storage service through the platform; lines are merged three ways |
@@ -249,7 +249,7 @@ The comparison follows its pages on Pro, on its applications and its help of Dec
 
 | Aspect | Remember The Milk, according to its pages | koppter |
 | --- | --- | --- |
-| Platforms | The browser, macOS, Windows, Linux, iPhone, iPad, Android and Apple Watch | Android, Wear OS, and Windows, Linux and macOS desktops; no iOS and no web application |
+| Platforms | The browser, macOS, Windows, Linux, iPhone, iPad, Android and Apple Watch | Android, Wear OS, and Windows, Linux and macOS desktops, and the browser without synchronization; no iOS |
 | Price | Free; Pro costs 49.99 US dollars a year | Free and open source |
 | Data | Its service; an export as JSON or as iCalendar | The `todo.txt` file and the files next to it |
 | Work without a connection | In the web application, with Pro | Yes |

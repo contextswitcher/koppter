@@ -315,11 +315,24 @@ Needs: dsn
 ### Color themes
 `req~color-themes~1`
 
-The user chooses the colors of the application: the palette Nord or Everforest, each light, dark or as the system is set, or one of the themes Muted Slate, Dawn and Matrix of the task manager tuxedo, each in its only variant.
+The user chooses the colors of the application: the palette Nord or Everforest, each light, dark or as the system is set, the colors of the web application TaskFlow in the same variants, or one of the themes Muted Slate, Dawn and Matrix of the task manager tuxedo, each in its only variant.
 
 Covers:
 
 * `feat~task-list~1`
+
+Needs: dsn
+
+### Use in a browser
+`req~web-version~1`
+
+The application runs in a browser without an installation and without an account.
+The tasks stay in the browser and are there again at the next visit; a choice of the settings is kept as well.
+The user takes a todo.txt file into the browser and saves the one of the browser as a file; a file taken in never replaces the tasks that are there.
+
+Covers:
+
+* `feat~platforms~1`
 
 Needs: dsn
 
@@ -1428,6 +1441,49 @@ Covers:
 
 * `req~choose-file~1`
 * `req~external-changes~1`
+
+Needs: impl, utest
+
+### Target for the browser
+`dsn~web-target~1`
+
+`:core` and `:app` have the target `wasmJs`; `./gradlew :app:wasmJsBrowserDistribution` writes the page to `app/build/dist/wasmJs/productionExecutable`.
+Its entry point passes no actions for git, Outlook, OneNote, LaTeX and calendars by address, so that the screens do not offer them.
+`index.html` states Monday as the first day of the week, for which the calendar of Material asks the browser.
+The workflow for the documentation publishes the page below `app/`.
+
+Covers:
+
+* `req~web-version~1`
+* `adr~web-version-with-local-storage~1`
+
+Needs: impl
+
+### Storage in a browser
+`dsn~web-storage~1`
+
+`KeyValueStorage` keeps the todo.txt file, each file next to it and each setting as one text of the local storage; files that are no text are encoded in Base64.
+The version is the text itself, so that a change in another tab is noticed.
+If the browser keeps no more data, the change fails with a message as on the other platforms.
+
+Covers:
+
+* `req~web-version~1`
+* `adr~web-version-with-local-storage~1`
+
+Needs: impl, utest
+
+### Files in and out of a browser
+`dsn~web-files~1`
+
+*Choose file* copies a file into the local storage under its own name, with a number if that name is taken, and shows it.
+*Download file* stands next to it and saves the todo.txt file that is shown.
+A note below the buttons says that clearing the data of the site deletes the tasks, that a chosen file replaces nothing, and that the download leaves out the files next to the todo.txt file.
+The settings leave out what they say about git and the shared lists where the platform has no git and no folders.
+
+Covers:
+
+* `req~web-version~1`
 
 Needs: impl, utest
 

@@ -47,7 +47,7 @@
 
 ## Architecture
 
-* `:core` — Kotlin Multiplatform, JVM target.
+* `:core` — Kotlin Multiplatform, targets JVM and `wasmJs`.
   `commonMain`: todo.txt model, parser, filter, sort, storage interface, settings.
   `commonMain` `plan`: time maps, barriers, planner (tasks with `at:` keep their time, decision 0021; `tt:` adds travel blocks, decision 0023), `calendar.txt` and iCalendar writer (decision 0019); the todo.txt file leads and planning never changes it.
   `commonMain` `sync`: `mergeLines` (three-way line merge), `taskDates` (dates from history).
@@ -59,6 +59,7 @@
   The README and the documentation show copies in `docs/screenshots/`: after a change of the user interface, run `./gradlew :app:desktopTest --tests '*ScreenshotTest*'` and copy the images there.
   The tasks in that test are invented; never put real data into it.
   Android library target: compiled from the same `commonMain`.
+  `wasmJsMain`: the web version (decision 0074), published below `app/` of the documentation site; `./gradlew :app:wasmJsBrowserDistribution` builds it.
   The icon is drawn in `docs/logo.svg`; after a change, export it with `inkscape docs/logo.svg -w 256 -o app/src/desktopMain/resources/koppter.png` repeat the paths in `android/src/icon/res/drawable/ic_launcher_foreground.xml` and `android/src/main/res/drawable/ic_notification.xml`, and run `app/packaging/icons.sh` for the icons of the desktop packages.
   `just run-loop` (`scripts/run-loop.sh`, `.cmd`) runs the application from the checkout; its exit code 55, from *Restart to update*, makes the loop pull, build and start it again.
   `./gradlew :app:packageDistributionForCurrentOS` builds the package of the system it runs on (deb, msi or dmg) into `app/build/compose/binaries/`.

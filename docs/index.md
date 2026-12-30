@@ -6,6 +6,7 @@ koppter is a to-do list for your phone and your computer.
 It fits your tasks into the free times of your week, around your appointments, so that you see what to do next.
 It needs no account: your tasks stay in a file of your own.
 It runs on Android, Windows, Linux and macOS; [Installing](installing.md) tells how to get it.
+To try it, open the [web version](installing.md#in-the-browser).
 
 Behind the scenes, that file is plain text with one task per line, such as:
 
@@ -142,6 +143,7 @@ Details: [Dates in words](format.md#dates-in-words).
 ## Themes
 
 The colors are those of the palette [Nord](https://www.nordtheme.com/) or [Everforest](https://github.com/sainnhe/everforest), light or dark; the settings choose, and by default the application follows the system ([decision 0015](decisions/0015-colors-from-published-palettes.md)).
+Further choices are the colors of the web application [TaskFlow](https://taskflow.pluto-han.workers.dev), light or dark, and three themes of tuxedo with one variant each.
 The screenshots above show Nord in its light variant.
 
 ![Task list in the dark variant of Nord](screenshots/nord-dark.png)

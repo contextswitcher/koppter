@@ -19,6 +19,18 @@ A watch has neither a browser nor a file manager: its file is installed from a c
 The desktop packages bring their own Java runtime.
 They are not signed: Windows and macOS warn before they open them, and macOS opens the application only after it is allowed under *Privacy & Security* in the system settings.
 
+## In the browser
+
+The [web version](https://contextswitcher.github.io/koppter/app/) needs no installation and no account.
+It keeps the tasks in the storage of the browser: they are there again at the next visit in the same browser, and nowhere else.
+Clearing the data of the site deletes them.
+
+*Download file* in the settings saves the `todo.txt` file; notes and the other files next to it stay in the browser.
+*Choose file* copies a `todo.txt` file into the browser and shows it; the file itself does not change.
+The tasks that were there before are kept: an empty *todo.txt file* in the settings shows them again.
+
+The web version has no synchronization, no shared lists and no images from the device, and it reads neither calendars by their address nor Outlook, OneNote and LaTeX documents.
+
 ## Settings
 
 The settings after the installation, with the board columns by filter and the public SSH key for the git repository.

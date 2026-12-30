@@ -1,6 +1,8 @@
 // [impl->adr~kotlin-multiplatform~1]
-// Platform-independent todo.txt logic. Only a JVM target for now: it serves
-// the desktop app and, as a JVM library, the Android app.
+// Platform-independent todo.txt logic. The JVM target serves the desktop app
+// and, as a JVM library, the Android app; the other one the web version.
+
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -10,6 +12,11 @@ kotlin {
     jvmToolchain(25)
 
     jvm()
+
+    // [impl->dsn~web-target~1]
+    // The logic is tested on the JVM, which needs no browser in the build.
+    @OptIn(ExperimentalWasmDsl::class)
+    wasmJs { browser { testTask { enabled = false } } }
 
     sourceSets {
         commonMain.dependencies {

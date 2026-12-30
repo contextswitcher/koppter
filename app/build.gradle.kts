@@ -2,6 +2,7 @@
 // The application: Compose UI shared by all targets, plus the desktop entry point.
 
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -14,6 +15,17 @@ kotlin {
     jvmToolchain(25)
 
     jvm("desktop")
+
+    // [impl->dsn~web-target~1]
+    @OptIn(ExperimentalWasmDsl::class)
+    wasmJs {
+        outputModuleName = "koppter"
+        browser {
+            commonWebpackConfig { outputFileName = "koppter.js" }
+            testTask { enabled = false }
+        }
+        binaries.executable()
+    }
 
     // [impl->dsn~android-shell~1]
     android {
@@ -79,6 +91,8 @@ val writeVersion by tasks.registering {
     doLast { file.get().asFile.writeText(line) }
 }
 kotlin.sourceSets.named("desktopMain") { resources.srcDir(writeVersion) }
+// The icon of the page of the web version.
+tasks.named<ProcessResources>("wasmJsProcessResources") { from(rootProject.file("docs/logo.svg")) }
 // The line changes with every commit and no test reads it: without this, each commit would run all tests again.
 normalization { runtimeClasspath { ignore("koppter-version.txt") } }
 

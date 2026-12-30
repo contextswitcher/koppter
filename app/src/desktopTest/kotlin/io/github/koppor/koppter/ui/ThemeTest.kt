@@ -15,6 +15,8 @@ class ThemeTest {
         assertEquals(Color(0xFF2E3440), colorScheme(ColorTheme.NORD, dark = true).background)
         assertEquals(Color(0xFF8DA101), colorScheme(ColorTheme.EVERFOREST, dark = false).primary)
 
+        assertEquals(Color(0xFF1B7A52), colorScheme(ColorTheme.TASKFLOW, dark = false).primary)
+
         for (theme in ColorTheme.entries) {
             val variants = theme.dark?.let { listOf(it) } ?: listOf(false, true)
             if (theme.dark == null) assertTrue(colorScheme(theme, dark = true).background.luminance() < colorScheme(theme, dark = false).background.luminance())
