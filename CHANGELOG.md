@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Calendar Versioning](https://calver.org/) with the scheme `YYYY-0M-0D`.
 
+## [Unreleased]
+
+### Fixed
+
+- On Android, changes are saved to the git repository and synchronized again after the system stopped koppter in the middle of a commit. Before, each change and each synchronization failed with "Exception caught during execution of add command".
+
 ## [2026-12-30]
 
 ### Added
@@ -781,6 +787,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/) with the 
 - The release of a day on GitHub carries the signed Android application as an APK file.
 - Project infrastructure: Gradle build with a Kotlin Multiplatform `core` module, requirements tracing, decision records and continuous integration.
 
+[Unreleased]: https://github.com/contextswitcher/koppter/compare/v2026-12-30...HEAD
 [2026-12-30]: https://github.com/contextswitcher/koppter/compare/v2026-12-29...v2026-12-30
 [2026-12-29]: https://github.com/contextswitcher/koppter/compare/v2026-12-28...v2026-12-29
 [2026-12-28]: https://github.com/contextswitcher/koppter/compare/v2026-12-27...v2026-12-28

@@ -55,8 +55,17 @@ class GitSetup(private val directory: Path, private val ownKey: Boolean = true) 
     // [impl->dsn~missing-clone~1]
     fun storageFor(file: Path, committerName: String = "", committerEmail: String = ""): TodoStorage {
         val absolute = file.toAbsolutePath().normalize()
-        val inClone = listOf(repositoryDirectory, sharedDirectory).any { absolute.startsWith(it.toAbsolutePath().normalize()) }
-        if (inClone && GitStorage.repositoryOf(absolute) == null) return MissingClone(absolute)
+        if (inClone(absolute) && GitStorage.repositoryOf(absolute) == null) return MissingClone(absolute)
+        return open(file, committerName, committerEmail)
+    }
+
+    private fun inClone(file: Path): Boolean =
+        listOf(repositoryDirectory, sharedDirectory).any { file.toAbsolutePath().normalize().startsWith(it.toAbsolutePath().normalize()) }
+
+    private fun open(file: Path, committerName: String, committerEmail: String): TodoStorage {
+        // With a key of its own, the application runs on a phone, where no other program reaches its clones.
+        // Elsewhere, a lock may belong to a git command that is still running.
+        if (ownKey && inClone(file)) GitStorage.removeLeftoverLocks(file)
         return storageForFile(file, if (ownKey) ssh else null, committerName, committerEmail)
     }
 
@@ -67,13 +76,13 @@ class GitSetup(private val directory: Path, private val ownKey: Boolean = true) 
      */
     // [impl->dsn~clone-by-address~1]
     fun storageForAddress(url: String, committerName: String = "", committerEmail: String = ""): TodoStorage =
-        ClonedStorage(url, repositoryDirectory, { clone(url) }) { storageForFile(repositoryDirectory.resolve(TODO_FILE), if (ownKey) ssh else null, committerName, committerEmail) }
+        ClonedStorage(url, repositoryDirectory, { clone(url) }) { open(repositoryDirectory.resolve(TODO_FILE), committerName, committerEmail) }
 
     /** As [storageForAddress], for the repository of a shared list, whose clone lies where [cloneShared] puts it. */
     // [impl->dsn~shared-list-clone~1]
     fun storageForSharedAddress(url: String, committerName: String = "", committerEmail: String = ""): TodoStorage {
         val clone = sharedDirectoryFor(url)
-        return ClonedStorage(url, clone, { cloneShared(url) }) { storageForFile(clone.resolve(TODO_FILE), if (ownKey) ssh else null, committerName, committerEmail) }
+        return ClonedStorage(url, clone, { cloneShared(url) }) { open(clone.resolve(TODO_FILE), committerName, committerEmail) }
     }
 
     /**

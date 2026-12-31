@@ -385,6 +385,24 @@ class GitStorage(
         /** By the directory of the repository; an entry stays for the life of the application, which opens few repositories. */
         private val SHARED = java.util.concurrent.ConcurrentHashMap<java.io.File, Shared>()
 
+        /** Set when the class is loaded, which is before the application uses git for the first time. */
+        private val STARTED = System.currentTimeMillis()
+
+        /**
+         * Removes the locks that an earlier run of the application left behind when it was stopped during a git operation; each later commit would fail on them.
+         * Only for a repository that no other program uses.
+         */
+        // [impl->dsn~leftover-locks~1]
+        internal fun removeLeftoverLocks(file: Path) {
+            val directory = repositoryOf(file)?.use { it.directory } ?: return
+            // Without an index, a clone was stopped before its checkout: a commit would then record the missing files as deleted.
+            if (!directory.resolve("index").exists()) return
+            // Git allows no branch name that ends with ".lock". The objects are many and have no locks.
+            directory.walk().onEnter { it.name != "objects" }
+                .filter { it.isFile && it.name.endsWith(".lock") && it.lastModified() < STARTED }
+                .forEach { it.delete() }
+        }
+
         init {
             // [impl->dsn~reflog-email~1]
             // Without an email address of the git user, JGit makes one up for the reflog from the name of the host,

@@ -123,6 +123,34 @@ class GitSetupTest {
         assertEquals("Call Mom\n", setup.storageForAddress(url).read())
     }
 
+    /** The locks in the clone after opening its storage, with locks of an earlier run and one of this run. */
+    private fun locksAfterOpening(setup: GitSetup, url: String, prepare: (java.io.File) -> Unit = {}): Set<String> {
+        val git = setup.clone(url).resolveSibling(".git").toFile()
+        listOf("index.lock", "HEAD.lock", "refs/heads/main.lock").forEach { git.resolve(it).apply { createNewFile(); setLastModified(1_000_000) } }
+        git.resolve("config.lock").apply { createNewFile(); setLastModified(System.currentTimeMillis() + 60_000) }
+        prepare(git)
+        setup.storageForAddress(url)
+        return git.walk().filter { it.name.endsWith(".lock") }.map { it.name }.toSet()
+    }
+
+    // [utest->dsn~leftover-locks~1]
+    @Test
+    fun locksLeftByAnEarlierRunAreRemovedAndTheNextChangeIsCommitted() {
+        val url = origin("locked")
+        assertEquals(setOf("config.lock"), locksAfterOpening(setup, url))
+        val storage = setup.storageForAddress(url)
+        storage.write("Call Mom\nCall Dad\n", "Add task: Call Dad")
+        Git.open(setup.repositoryDirectory.toFile()).use { assertEquals("Add task: Call Dad", it.log().call().first().shortMessage) }
+    }
+
+    // [utest->dsn~leftover-locks~1]
+    @Test
+    fun locksStayWhereAnotherProgramMayHoldThemOrTheCloneIsIncomplete() {
+        val all = setOf("index.lock", "HEAD.lock", "main.lock", "config.lock")
+        assertEquals(all, locksAfterOpening(GitSetup(root.resolve("desktop"), ownKey = false), origin("on-desktop")))
+        assertEquals(all, locksAfterOpening(setup, origin("incomplete")) { it.resolve("index").delete() })
+    }
+
     // [utest->dsn~missing-clone~1]
     @Test
     fun aMissingCloneOrTodoFileFailsInsteadOfShowingNoTasks() {

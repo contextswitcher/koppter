@@ -220,6 +220,20 @@ Covers:
 
 Needs: impl, utest
 
+### Leftover locks
+`dsn~leftover-locks~1`
+
+Android may stop the application during a git operation, which leaves the lock files of the repository behind, such as `index.lock`; each later commit then fails.
+On a device where the clones belong to the application alone, `GitSetup` therefore removes the lock files that are older than the running application when it opens the storage of a clone.
+Locks stay on a desktop, where another git program may hold them, and in a clone without an index, whose checkout did not finish.
+
+Covers:
+
+* `req~git-sync~1`
+* `req~commit-per-change~1`
+
+Needs: impl, utest
+
 ### Rescue branch
 `dsn~rescue-branch~1`
 
